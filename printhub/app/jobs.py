@@ -104,7 +104,7 @@ class Jobs:
         job = {"id": jid, "state": "queued", "title": title, "source": source, "design_id": None,
                "instance_id": None, "plate": plate, "plates_count": None, "error": None,
                "created": time.time(), "updated": time.time(), "progress": None, "license": None,
-               "result": None, "_": {"name": f"p2st-{jid}-{threemf.slugify(title)}", "slice_blocking": []}}
+               "profile": None, "result": None, "_": {"name": f"p2st-{jid}-{threemf.slugify(title)}", "slice_blocking": []}}
         job.update(kw)
         self.jobs[jid] = job
         self.store.save(job)
@@ -218,7 +218,7 @@ class Jobs:
         title = str(design.get("title") or job["title"])
         job["_"]["name"] = f"p2st-{job['id']}-{threemf.slugify(title)}"
         lic = design.get("license")
-        self._set(job, "downloading", title=title, instance_id=inst.get("id"),
+        self._set(job, "downloading", title=title, instance_id=inst.get("id"), profile=str(inst.get("title") or "") or None,
                   license=(lic.get("name") if isinstance(lic, dict) else lic))
         url = await self.mw.download_url(inst["id"])
         dest = self.job_dir(job["id"]) / "in.3mf"

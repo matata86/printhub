@@ -101,3 +101,30 @@ class Whitelist(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class PickProfile(unittest.TestCase):
+    def test_author_beats_foreign_p2s_profile(self):
+        design = {"designCreator": {"uid": 7}, "instances": [
+            {"id": 1, "title": "author A1", "score": 0.98, "instanceCreator": {"uid": 7},
+             "extention": {"modelInfo": {"compatibility": {"devModelName": "C12"}, "otherCompatibility": [{"devModelName": "N7"}]}}},
+            {"id": 2, "title": "pins only P2S", "score": 0, "instanceCreator": {"uid": 9}},
+            {"id": 3, "title": "other user", "score": 0.99, "instanceCreator": {"uid": 8}},
+        ]}
+        self.assertEqual(pick_p2s_instance(design)["id"], 1)
+
+    def test_best_score_among_others(self):
+        design = {"designCreator": {"uid": 7}, "instances": [
+            {"id": 1, "title": "a", "score": 0.5, "instanceCreator": {"uid": 8}},
+            {"id": 2, "title": "b", "score": 0.9, "instanceCreator": {"uid": 9}},
+        ]}
+        self.assertEqual(pick_p2s_instance(design)["id"], 2)
+
+    def test_normalized_fields(self):
+        from app.makerworld.client import normalize_instance
+        design = {"designCreator": {"uid": 7}}
+        n = normalize_instance({"id": 1, "title": "x", "instanceCreator": {"uid": 7, "name": "Autor"},
+                                "ratingScoreTotal": 2966, "ratingCount": 619, "downloadCount": 38864,
+                                "extention": {"modelInfo": {"plates": [{}, {}]}}}, design)
+        self.assertEqual((n["creator"], n["by_designer"], n["rating"], n["rating_count"], n["downloads"], n["plates"]),
+                         ("Autor", True, 4.8, 619, 38864, 2))

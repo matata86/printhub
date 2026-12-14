@@ -133,6 +133,13 @@ const I18N = {
     'License not specified': 'Licence neuvedena',
     'Search “{tag}”': 'Hledat „{tag}“',
     'Print profiles': 'Tiskové profily',
+    'Model author': 'Autor modelu',
+    'Top rated': 'Nejlépe hodnocený',
+    'by {name}': 'od {name}',
+    '{n} ratings': '{n} hodnocení',
+    'No ratings yet': 'Zatím bez hodnocení',
+    'Other profile': 'Jiný profil',
+    'Profile: {name}': 'Profil: {name}',
     'No profile': 'Žádný profil',
     'This model has no profile that can be sliced.': 'Model nemá profil, který by šel slicovat.',
     'Nozzle': 'Tryska',
@@ -364,6 +371,13 @@ const I18N = {
     'License not specified': 'Lizenz nicht angegeben',
     'Search “{tag}”': 'Nach „{tag}“ suchen',
     'Print profiles': 'Druckprofile',
+    'Model author': 'Modellautor',
+    'Top rated': 'Am besten bewertet',
+    'by {name}': 'von {name}',
+    '{n} ratings': '{n} Bewertungen',
+    'No ratings yet': 'Noch keine Bewertungen',
+    'Other profile': 'Anderes Profil',
+    'Profile: {name}': 'Profil: {name}',
     'No profile': 'Kein Profil',
     'This model has no profile that can be sliced.': 'Dieses Modell hat kein Profil, das sich slicen lässt.',
     'Nozzle': 'Düse',
@@ -1190,7 +1204,7 @@ function carousel(pics, link) {
     arrows, dots, counter);
 }
 
-function profileCard(d, i, best, hl) {
+function profileCard(d, i, best, hl, top) {
   const btn = h('button', { class: 'btn block ' + (best ? 'filled' : 'tonal'), onclick: () => act(btn, async () => {
     const r = await api('api/jobs', { method: 'POST', json: { design_id: d.id, instance_id: i.id, plate: 1 } });
     location.hash = `#/job/${enc(r.job_id)}`;
@@ -1202,8 +1216,14 @@ function profileCard(d, i, best, hl) {
       i.thumb ? h('img', { class: 'thumb', src: thumbUrl(i.thumb), loading: 'lazy', alt: '' }) : h('div', { class: 'thumb' }),
       h('div', { class: 'info' },
         h('span', { class: 'name', text: i.title || t('Profile {id}', { id: i.id }) }),
-        h('span', null, compat),
+        h('div', { class: 'tags' }, compat,
+          i.by_designer ? h('span', { class: 'badge accent' }, icon('user'), t('Model author')) : null,
+          top ? h('span', { class: 'badge info' }, icon('star'), t('Top rated')) : null),
+        i.creator ? h('span', { class: 'printers', text: t('by {name}', { name: i.creator }) }) : null,
         h('div', { class: 'meta' },
+          i.rating != null ? h('span', { title: t('{n} ratings', { n: i.rating_count }) }, icon('star'), `${Number(i.rating).toLocaleString(LANG)} (${compact(i.rating_count)})`)
+            : h('span', null, icon('star'), t('No ratings yet')),
+          i.downloads ? h('span', null, icon('download'), compact(i.downloads)) : null,
           i.time_s != null ? h('span', null, icon('clock'), fmtTime(i.time_s)) : null,
           i.weight_g != null ? h('span', null, icon('weight'), fmtGrams(i.weight_g)) : null,
           i.plates ? h('span', null, icon('plate'), tn(i.plates, '{n} plate|{n} plates')) : null,
@@ -1226,8 +1246,12 @@ async function viewModel(id, hlInst) {
   }
   if (g !== gen) return;
   const link = safeHttps(d.url);
-  const rank = (x) => (x.p2s ? 2 : x.p2s_other ? 1 : 0);
-  const insts = (d.instances || []).slice().sort((a, b) => rank(b) - rank(a));
+  // MakerWorld order (best rated first); the recommended one matches the server's default pick
+  const insts = (d.instances || []).slice().sort((a, b) => (b.score || 0) - (a.score || 0));
+  const key = (x) => [x.by_designer ? 1 : 0, x.p2s ? 2 : x.p2s_other ? 1 : 0, x.score || 0];
+  const cmp = (a, b) => { const ka = key(a), kb = key(b); for (let n = 0; n < 3; n++) if (ka[n] !== kb[n]) return ka[n] - kb[n]; return 0; };
+  const rec = insts.reduce((m, x) => (m && cmp(m, x) >= 0 ? m : x), null);
+  const top = insts.find((x) => x.rating_count > 0);
   const pics = (d.gallery && d.gallery.length) ? d.gallery : (d.thumb ? [d.thumb] : []);
   const st = d.stats || {};
 
@@ -1262,7 +1286,7 @@ async function viewModel(id, hlInst) {
     desc,
     (d.tags || []).length ? h('div', { class: 'tags' }, d.tags.map((tag) => h('button', { class: 'tag', type: 'button', text: `#${tag}`, title: t('Search “{tag}”', { tag }), onclick: () => searchTag(tag) }))) : null,
     h('div', { class: 'section-title' }, icon('layers'), h('h3', { text: t('Print profiles') }), h('span', { class: 'count', text: String(insts.length) })),
-    insts.length ? insts.map((i, n) => profileCard(d, i, n === 0, String(i.id) === String(hlInst)))
+    insts.length ? insts.map((i) => profileCard(d, i, i === rec, String(i.id) === String(hlInst), i === top))
       : emptyState('layers', t('No profile'), t('This model has no profile that can be sliced.')),
   ));
   if (hlInst) {
@@ -1589,7 +1613,8 @@ async function viewJob(id) {
     kids.push(h('div', { class: 'row' }, h('a', { class: 'icon-btn tonal', href: '#/jobs', 'aria-label': t('Back to jobs') }, icon('back')),
       h('span', { style: 'flex:1' }), badge(st)));
     kids.push(h('div', { class: 'page-head' }, h('h2', { text: job.title || t('Job {id}', { id: job.id }) }),
-      job.source ? h('span', { class: 'muted small', text: job.source }) : null));
+      job.source ? h('span', { class: 'muted small', text: job.profile ? `${job.source} · ${t('Profile: {name}', { name: job.profile })}` : job.source }) : null,
+      job.design_id ? h('a', { class: 'btn text', style: 'align-self:flex-start;margin-left:-12px', href: `#/model/${enc(job.design_id)}` + (job.instance_id ? `/${enc(job.instance_id)}` : '') }, icon('layers'), t('Other profile')) : null));
     kids.push(stepper(job));
 
     if (['queued', 'downloading', 'slicing', 'uploading', 'starting'].includes(st)) {

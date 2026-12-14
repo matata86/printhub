@@ -14,7 +14,7 @@ from ..logsafe import mask_email
 from ..settings import USER_AGENT
 from ..store import AuthStore
 from .errors import MwAuthError, MwCooloff, MwError, MwLimit
-from .urls import host_allowed, instance_compat, is_p2s_instance, is_p2s_other
+from .urls import by_designer, host_allowed, instance_compat, is_p2s_instance, is_p2s_other
 
 log = logging.getLogger("p2st.mw")
 
@@ -107,7 +107,8 @@ def normalize_design(data: dict) -> dict:
 
 
 def normalize_instance(inst: dict, design: dict) -> dict:
-    plates = _pick(inst, "plates", "plateCount", "plateNum")
+    info = (inst.get("extention") or inst.get("extension") or {}).get("modelInfo") or {}
+    plates = _pick(inst, "plates", "plateCount", "plateNum") or info.get("plates")
     if isinstance(plates, list):
         plates = len(plates)
     names = []
@@ -116,6 +117,9 @@ def normalize_instance(inst: dict, design: dict) -> dict:
         if n and n not in names:
             names.append(str(n))
     need_ams = inst.get("needAms")
+    creator = inst.get("instanceCreator") if isinstance(inst.get("instanceCreator"), dict) else {}
+    num = lambda k: inst[k] if isinstance(inst.get(k), (int, float)) and not isinstance(inst.get(k), bool) else None
+    total, count = num("ratingScoreTotal"), num("ratingCount")
     return {
         "id": inst.get("id"),
         "title": str(_pick(inst, "title", "name", default="")),
@@ -127,6 +131,13 @@ def normalize_instance(inst: dict, design: dict) -> dict:
         "weight_g": float(inst["weight"]) if isinstance(inst.get("weight"), (int, float)) and inst["weight"] else None,
         "plates": int(plates) if isinstance(plates, (int, float)) else None,
         "need_ams": bool(need_ams) if need_ams is not None else None,
+        "creator": str(creator.get("name") or creator.get("handle") or "") or None,
+        "by_designer": by_designer(inst, design),
+        "rating": round(total / count, 1) if total and count else None,
+        "rating_count": int(count or 0),
+        "score": num("score") or 0,
+        "downloads": num("downloadCount"),
+        "prints": num("printCount"),
     }
 
 

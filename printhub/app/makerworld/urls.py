@@ -98,12 +98,26 @@ def is_p2s_other(inst: dict, design: dict) -> bool:
     return any(_is_p2s_entry(e) for e in split_compat(inst, design)[1])
 
 
-def pick_p2s_instance(design: dict) -> dict | None:
-    """Primary P2S instance (N7 or name containing P2S), else one merely compatible with P2S, else the first.
+def by_designer(inst: dict, design: dict) -> bool:
+    """Profile published by the model's own author."""
+    uid = (design.get("designCreator") or {}).get("uid")
+    return uid is not None and (inst.get("instanceCreator") or {}).get("uid") == uid
 
+
+def _score(inst: dict) -> float:
+    s = inst.get("score")
+    return float(s) if isinstance(s, (int, float)) else 0.0
+
+
+def pick_p2s_instance(design: dict) -> dict | None:
+    """Default profile: the author's own first, then made for P2S, then merely P2S-compatible, then best rated.
+
+    A P2S profile by another user (often a single plate of a bigger set) must not win over the author's profile.
     Anything but a primary P2S instance gets re-sliced for P2S by the job pipeline.
     """
     insts = design.get("instances") or []
-    return (next((i for i in insts if is_p2s_instance(i, design)), None)
-            or next((i for i in insts if is_p2s_other(i, design)), None)
-            or (insts[0] if insts else None))
+    if not insts:
+        return None
+    return max(insts, key=lambda i: (by_designer(i, design),
+                                     2 if is_p2s_instance(i, design) else 1 if is_p2s_other(i, design) else 0,
+                                     _score(i)))

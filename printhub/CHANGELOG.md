@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.7
+- Print profiles: each card shows who published it ("by …"), a "Model author" badge for the designer's own profiles, the star rating with the number of ratings, downloads and the real plate count. The list follows MakerWorld's order (best rated first) and the best rated one is marked "Top rated".
+- Default profile (link or share without a profile): the model author's own profile wins, then one made for P2S, then the best rated. A P2S profile by another user (often a single plate of a bigger set) no longer gets picked over the author's.
+- Job page: shows the profile name and an "Other profile" button that opens the model's profile list.
+
 ## 0.6.6
 - Status bar: an empty AMS slot is a small dashed dot again, not a tall dashed oval (the page empty-state style leaked into it). The empty-state class is now `empty-state`.
 
