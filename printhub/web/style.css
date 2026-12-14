@@ -243,10 +243,10 @@ input[type="search"]::-webkit-search-cancel-button { display: none; }
 .note a { color: inherit; font-weight: 700; }
 
 /* empty states, skeletons */
-.empty { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 10px; padding: 36px 16px; color: var(--muted); }
-.empty .bubble { width: 72px; height: 72px; border-radius: 50%; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent-on); }
-.empty .bubble .ico { width: 34px; height: 34px; }
-.empty b { color: var(--text); font-size: 1.05rem; }
+.empty-state { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 10px; padding: 36px 16px; color: var(--muted); }
+.empty-state .bubble { width: 72px; height: 72px; border-radius: 50%; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent-on); }
+.empty-state .bubble .ico { width: 34px; height: 34px; }
+.empty-state b { color: var(--text); font-size: 1.05rem; }
 .sk { background: linear-gradient(90deg, var(--surface2) 25%, var(--surface-hi) 50%, var(--surface2) 75%) !important; background-size: 300% 100%; animation: shimmer 1.4s ease infinite; border-radius: var(--r-s); }
 @keyframes shimmer { from { background-position: 100% 0; } to { background-position: 0 0; } }
 .sk-line { height: 12px; margin-top: 8px; }

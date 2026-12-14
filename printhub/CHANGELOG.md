@@ -1,5 +1,8 @@
 # Changelog
 
+## Unreleased
+- Status bar: an empty AMS slot is a small dashed dot again, not a tall dashed oval (the page empty-state style leaked into it). The empty-state class is now `empty-state`.
+
 ## 0.6.5
 - Slicing: a one-plate MakerWorld project whose plate lists no objects (`model_settings.config` without `<model_instance>`) no longer fails with "The supplied file couldn't be read because it's empty". All objects of the build are put on plate 1 before slicing.
 

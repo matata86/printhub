@@ -735,7 +735,7 @@ function ring(pct, size, sw, cls, ...inner) {
     svg, h('div', { class: 'in' }, inner));
 }
 const lbar = (pct) => h('div', { class: 'lbar' }, h('i', { style: `width:${Math.max(0, Math.min(100, pct))}%` }));
-const emptyState = (ic, title, text, ...extra) => h('div', { class: 'empty' },
+const emptyState = (ic, title, text, ...extra) => h('div', { class: 'empty-state' },
   h('div', { class: 'bubble' }, icon(ic)), h('b', { text: title }), text ? h('span', { text }) : null, extra);
 const note = (tone, ic, ...kids) => h('div', { class: 'note ' + tone }, icon(ic), h('div', null, kids));
 const pageHead = (eyebrow, title, sub) => h('div', { class: 'page-head' },
