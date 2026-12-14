@@ -214,3 +214,19 @@ class FillEmptyPlate(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             p = self._make(d, self.CFG.replace("</config>", "  <plate/>\n</config>").replace("<plate/>", "<plate></plate>"))
             self.assertFalse(threemf.fill_empty_plate(p))
+
+
+class BedType(unittest.TestCase):
+    def test_set_and_read(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / "in.3mf"
+            with zipfile.ZipFile(p, "w") as zf:
+                zf.writestr("Metadata/project_settings.config", '{"curr_bed_type": "Textured PEI Plate", "layer_height": "0.2"}')
+                zf.writestr("Metadata/plate_1.png", b"\x89PNG")
+            self.assertEqual(threemf.bed_type(p), "Textured PEI Plate")
+            self.assertTrue(threemf.set_bed_type(p, "Cool Plate"))
+            self.assertFalse(threemf.set_bed_type(p, "Cool Plate"))
+            self.assertEqual(threemf.bed_type(p), "Cool Plate")
+            with zipfile.ZipFile(p) as zf:
+                self.assertEqual(zf.read("Metadata/plate_1.png"), b"\x89PNG")
+                self.assertIn('"layer_height": "0.2"', zf.read("Metadata/project_settings.config").decode())

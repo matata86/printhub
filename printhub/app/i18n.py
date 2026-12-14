@@ -120,6 +120,8 @@ CATALOG = {
     "The model has only {plates} plates, plate {plate} does not exist.": (
         "Model má jen {plates} desek, deska {plate} neexistuje.", "Das Modell hat nur {plates} Platten, Platte {plate} existiert nicht."),
     "The job cannot be re-sliced now.": ("Úlohu teď nelze přeslicovat.", "Der Auftrag kann jetzt nicht neu geslict werden."),
+    "Unknown build plate type.": ("Neznámý typ podložky.", "Unbekannter Druckplattentyp."),
+    "A file from the printer is already sliced, the build plate cannot be changed.": ("Soubor z tiskárny je už naslicovaný, podložku nelze změnit.", "Eine Datei vom Drucker ist bereits geslict, die Druckplatte lässt sich nicht ändern."),
     "The original file of the job is no longer available.": (
         "Původní soubor úlohy už není k dispozici.", "Die Originaldatei des Auftrags ist nicht mehr verfügbar."),
     "Stop a running print on the printer.": ("Probíhající tisk zastavte na tiskárně.", "Stoppen Sie einen laufenden Druck am Drucker."),

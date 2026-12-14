@@ -101,7 +101,7 @@ class Slicer:
 
     async def slice(self, src: Path, plate: int, dest: Path, request_id: str,
                     filament_type: str = "PLA", filament_color: str | None = None, on_progress=None,
-                    profiles: dict | None = None) -> dict:
+                    profiles: dict | None = None, bed_type: str | None = None) -> dict:
         """Slice src into dest: with P2S stub profiles (STL always, 3MF when `profiles` is given), else as designed."""
         is_stl = src.suffix.lower() == ".stl"
         fd = aiohttp.FormData()
@@ -112,6 +112,8 @@ class Slicer:
         fd.add_field("requestId", request_id)
         if is_stl and profiles is None:
             profiles = default_profiles(filament_type, filament_color)
+            if bed_type:
+                profiles["process"]["curr_bed_type"] = bed_type
         if is_stl:
             fd.add_field("arrange", "1")  # booleans only when true
         if profiles:

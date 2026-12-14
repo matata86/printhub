@@ -353,8 +353,9 @@ async def job_preview(request: web.Request) -> web.StreamResponse:
 
 async def job_slice(request: web.Request) -> web.Response:
     jobs = request.app[JOBS]
-    plate = int_of((await body(request)).get("plate"), "plate", 1)
-    jobs.reslice(request.match_info["id"], plate)
+    data = await body(request)
+    bed = data.get("bed_type")
+    jobs.reslice(request.match_info["id"], int_of(data.get("plate"), "plate", 1), bed if isinstance(bed, str) else None)
     return web.json_response({"ok": True})
 
 

@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.6.9
+- Job page: build plate picker (Textured PEI, Cool Plate, Cool Plate SuperTack, Engineering, High Temp, 3D Effect). The current choice comes from the sliced file; a new one is written into the project (`curr_bed_type`) and the job is re-sliced, so bed temperature and first-layer Z offset follow the plate. Not offered for files already sliced on the printer. The print confirmation shows the plate.
+
 ## 0.6.8
 - Print profiles: the "Top rated" badge no longer stretches over the whole card width (it shared the `info` class with the card column).
 

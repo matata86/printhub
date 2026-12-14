@@ -104,7 +104,7 @@ class Jobs:
         job = {"id": jid, "state": "queued", "title": title, "source": source, "design_id": None,
                "instance_id": None, "plate": plate, "plates_count": None, "error": None,
                "created": time.time(), "updated": time.time(), "progress": None, "license": None,
-               "profile": None, "result": None, "_": {"name": f"p2st-{jid}-{threemf.slugify(title)}", "slice_blocking": []}}
+               "profile": None, "bed_type": None, "result": None, "_": {"name": f"p2st-{jid}-{threemf.slugify(title)}", "slice_blocking": []}}
         job.update(kw)
         self.jobs[jid] = job
         self.store.save(job)
@@ -251,6 +251,8 @@ class Jobs:
             return
         if not is_stl and await asyncio.to_thread(threemf.fill_empty_plate, src):
             log.info("job %s: plate without objects, all objects put on plate 1", job["id"])
+        if not is_stl and job.get("bed_type") and await asyncio.to_thread(threemf.set_bed_type, src, job["bed_type"]):
+            log.info("job %s: build plate set to %s", job["id"], job["bed_type"])
         self._set(job, "queued" if self.sem.locked() else "slicing", plates_count=plates, progress=None)
         slots = await self._slots()
         foreign = None if is_stl else await asyncio.to_thread(threemf.foreign_settings, src)
@@ -263,7 +265,7 @@ class Jobs:
             inner = asyncio.create_task(self.slicer.slice(
                 src, plate, out, request_id=f"p2st{job['id']}", filament_type=(pref or {}).get("type") or "PLA",
                 filament_color=(pref or {}).get("color"), on_progress=lambda p: job.update(progress=p),
-                profiles=profiles))
+                profiles=profiles, bed_type=job.get("bed_type") if is_stl else None))
             try:
                 hdr = await asyncio.shield(inner)
             except asyncio.CancelledError:
@@ -295,18 +297,23 @@ class Jobs:
             "warnings": ([reslice_warn] if reslice_warn else []) + res["warnings"],
             "blocking": blocking + ams_block,
             "slice_blocking": blocking,  # cannot be fixed by choosing another AMS slot
+            "bed_type": res["bed_type"],
         }
         self._set(job, "ready", result=result, progress=100, plate=plate, **kw)
 
     # --- user actions ----------------------------------------------------------------------------
 
-    def reslice(self, jid: str, plate: int) -> dict:
+    def reslice(self, jid: str, plate: int, bed_type: str | None = None) -> dict:
         job = self.get(jid)
         if job["state"] not in ("ready", "error", "cancelled"):
             raise ApiError(409, tr("The job cannot be re-sliced now."))
         if not self._input(jid):
             raise ApiError(409, tr("The original file of the job is no longer available."))
-        self._set(job, "queued", plate=plate, result=None, progress=None)
+        if bed_type and bed_type not in threemf.BED_TYPES:
+            raise ApiError(400, tr("Unknown build plate type."))
+        if bed_type and job["source"] == "printer":
+            raise ApiError(409, tr("A file from the printer is already sliced, the build plate cannot be changed."))
+        self._set(job, "queued", plate=plate, result=None, progress=None, **({"bed_type": bed_type} if bed_type else {}))
         self._spawn(jid, self._pipeline(jid))
         return job
 

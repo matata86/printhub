@@ -204,15 +204,49 @@ def fill_empty_plate(path) -> bool:
             inst = "".join(f'  <model_instance>\n      <metadata key="object_id" value="{i}"/>\n'
                            f'      <metadata key="instance_id" value="0"/>\n    </model_instance>\n  ' for i in ids)
             cfg = cfg.replace("</plate>", inst + "</plate>", 1)
-            tmp = Path(path).with_suffix(".tmp")
-            with zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED) as out:
-                for info in zf.infolist():
-                    if info.filename == "Metadata/model_settings.config":
-                        out.writestr(info, cfg.encode("utf-8"))
-                    else:
-                        with zf.open(info) as src, out.open(info, "w") as dst:
-                            shutil.copyfileobj(src, dst)
+            tmp = _rewrite(zf, path, "Metadata/model_settings.config", cfg.encode("utf-8"))
     except (KeyError, zipfile.BadZipFile, UnicodeDecodeError, ValueError):
+        return False
+    tmp.replace(path)
+    return True
+
+
+def _rewrite(zf: zipfile.ZipFile, path, name: str, data: bytes) -> Path:
+    """Copy of the open 3MF next to path with one entry replaced; the caller moves it over path."""
+    tmp = Path(path).with_suffix(".tmp")
+    with zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED) as out:
+        for info in zf.infolist():
+            if info.filename == name:
+                out.writestr(info, data)
+            else:
+                with zf.open(info) as src, out.open(info, "w") as dst:
+                    shutil.copyfileobj(src, dst)
+    return tmp
+
+
+# curr_bed_type values Bambu Studio knows (02.09); the P2S profile does not restrict them
+BED_TYPES = ("Textured PEI Plate", "Cool Plate", "Supertack Plate", "Engineering Plate", "High Temp Plate", "3D Effect Plate")
+
+
+def bed_type(path) -> str | None:
+    try:
+        with zipfile.ZipFile(path) as zf:
+            v = read_settings(zf).get("curr_bed_type")
+    except (zipfile.BadZipFile, OSError):
+        return None
+    return v if isinstance(v, str) and v else None
+
+
+def set_bed_type(path, bed: str) -> bool:
+    """Write curr_bed_type into the project settings of an unsliced 3MF; True when it changed."""
+    try:
+        with zipfile.ZipFile(path) as zf:
+            s = read_settings(zf)
+            if not s or s.get("curr_bed_type") == bed:
+                return False
+            s["curr_bed_type"] = bed
+            tmp = _rewrite(zf, path, "Metadata/project_settings.config", json.dumps(s, indent=4).encode("utf-8"))
+    except zipfile.BadZipFile:
         return False
     tmp.replace(path)
     return True
@@ -248,5 +282,5 @@ def analyse(path, plate: int) -> dict:
         warnings = list(info["warnings"])
         if len(info["filaments"]) > 3:
             warnings.append(tr("Four filaments on one plate: slicing used to fail, check the result."))
-        return {"info": info, "blocking": blocking, "warnings": warnings,
+        return {"info": info, "blocking": blocking, "warnings": warnings, "bed_type": settings.get("curr_bed_type") or None,
                 "slice_info": xml_text, "preview": preview_png(zf, plate)}

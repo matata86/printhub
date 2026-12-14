@@ -134,6 +134,8 @@ const I18N = {
     'Search “{tag}”': 'Hledat „{tag}“',
     'Print profiles': 'Tiskové profily',
     'Model author': 'Autor modelu',
+    'Build plate': 'Podložka',
+    'Build plate: {name}': 'Podložka: {name}',
     'Top rated': 'Nejlépe hodnocený',
     'by {name}': 'od {name}',
     '{n} ratings': '{n} hodnocení',
@@ -372,6 +374,8 @@ const I18N = {
     'Search “{tag}”': 'Nach „{tag}“ suchen',
     'Print profiles': 'Druckprofile',
     'Model author': 'Modellautor',
+    'Build plate': 'Druckplatte',
+    'Build plate: {name}': 'Druckplatte: {name}',
     'Top rated': 'Am besten bewertet',
     'by {name}': 'von {name}',
     '{n} ratings': '{n} Bewertungen',
@@ -1204,6 +1208,10 @@ function carousel(pics, link) {
     arrows, dots, counter);
 }
 
+// curr_bed_type values of Bambu Studio and their labels
+const BEDS = [['Textured PEI Plate', 'Textured PEI'], ['Cool Plate', 'Cool Plate'], ['Supertack Plate', 'Cool Plate SuperTack'],
+  ['Engineering Plate', 'Engineering'], ['High Temp Plate', 'High Temp'], ['3D Effect Plate', '3D Effect']];
+
 function profileCard(d, i, best, hl, top) {
   const btn = h('button', { class: 'btn block ' + (best ? 'filled' : 'tonal'), onclick: () => act(btn, async () => {
     const r = await api('api/jobs', { method: 'POST', json: { design_id: d.id, instance_id: i.id, plate: 1 } });
@@ -1641,18 +1649,27 @@ async function viewJob(id) {
         h('div', { class: 'stat' }, icon('weight'), h('b', { text: fmtGrams(r.weight_g) }), h('span', { text: t('filament') })),
         job.plates_count > 1 ? h('div', { class: 'stat' }, icon('plate'), h('b', { text: `${job.plate} / ${job.plates_count}` }), h('span', { text: t('plate') })) : null));
     }
-    if (['ready', 'error', 'cancelled'].includes(st) && job.plates_count > 1) {
-      const pb = h('button', { class: 'btn tonal', disabled: (sel.plate || job.plate) === job.plate && st === 'ready', onclick: () => act(pb, async () => {
-        await api(`api/jobs/${enc(job.id)}/slice`, { method: 'POST', json: { plate: sel.plate } });
+    const curBed = (r && r.bed_type) || job.bed_type;
+    const canBed = job.source !== 'printer';
+    if (['ready', 'error', 'cancelled'].includes(st) && (job.plates_count > 1 || canBed)) {
+      const same = (sel.plate || job.plate) === job.plate && (sel.bedType || curBed) === curBed;
+      const pb = h('button', { class: 'btn tonal', disabled: same && st === 'ready', onclick: () => act(pb, async () => {
+        await api(`api/jobs/${enc(job.id)}/slice`, { method: 'POST', json: { plate: sel.plate || job.plate, bed_type: sel.bedType || null } });
+        sel.bedType = null;
         sel.map = null;
         tick();
       }) }, icon('sparkle'), t('Re-slice'));
-      kids.push(h('div', { class: 'card' }, h('div', { class: 'card-head' }, h('h3', null, icon('plate'), t('Plate'))),
-        h('div', { class: 'chips', style: 'flex-wrap:wrap;margin-bottom:12px' }, Array.from({ length: job.plates_count }, (_, i) => {
-          const on = (sel.plate || job.plate) === i + 1;
-          return h('button', { class: 'chip' + (on ? ' on' : ''), type: 'button', onclick: () => { sel.plate = i + 1; draw(); } },
-            on ? icon('check', 's') : null, t('Plate {n}', { n: i + 1 }));
-        })), platePeek(sel.plate || job.plate), pb));
+      const chip = (on, label, click) => h('button', { class: 'chip' + (on ? ' on' : ''), type: 'button', 'aria-pressed': String(on), onclick: click },
+        on ? icon('check', 's') : null, label);
+      kids.push(h('div', { class: 'card' },
+        job.plates_count > 1 ? [h('div', { class: 'card-head' }, h('h3', null, icon('plate'), t('Plate'))),
+          h('div', { class: 'chips', style: 'flex-wrap:wrap;margin-bottom:12px' }, Array.from({ length: job.plates_count }, (_, i) =>
+            chip((sel.plate || job.plate) === i + 1, t('Plate {n}', { n: i + 1 }), () => { sel.plate = i + 1; draw(); }))),
+          platePeek(sel.plate || job.plate)] : null,
+        canBed ? [h('div', { class: 'card-head' }, h('h3', null, icon('layers'), t('Build plate'))),
+          h('div', { class: 'chips', style: 'flex-wrap:wrap;margin-bottom:12px' }, BEDS.map(([v, label]) =>
+            chip((sel.bedType || curBed) === v, label, () => { sel.bedType = v; draw(); })))] : null,
+        pb));
     }
 
     if (r) {
@@ -1713,7 +1730,9 @@ async function viewJob(id) {
 
   async function onPrint() {
     const r = job.result;
+    const bed = BEDS.find(([v]) => v === r.bed_type);
     const lines = [['clock', `${fmtTime(r.time_s)} · ${fmtGrams(r.weight_g)}`],
+      ...(bed ? [['layers', t('Build plate: {name}', { name: bed[1] })]] : []),
       ...used().map((f) => ['spool', t('Filament {id} ({type}) → slot A{slot}', { id: f.id, type: f.type || '?', slot: mapped(f) + 1 })]),
       ['video', t('Timelapse: {value}', { value: sel.timelapse ? t('yes') : t('no') })],
       ['level', t('Bed leveling: {value}', { value: sel.bed ? t('yes') : t('no') })],
