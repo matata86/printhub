@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.6.6
 - Status bar: an empty AMS slot is a small dashed dot again, not a tall dashed oval (the page empty-state style leaked into it). The empty-state class is now `empty-state`.
 
 ## 0.6.5
