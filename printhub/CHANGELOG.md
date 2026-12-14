@@ -1,5 +1,8 @@
 # Changelog
 
+## Unreleased
+- Slicing: a one-plate MakerWorld project whose plate lists no objects (`model_settings.config` without `<model_instance>`) no longer fails with "The supplied file couldn't be read because it's empty". All objects of the build are put on plate 1 before slicing.
+
 ## 0.6.4
 - Live print notification: progress-only updates are sent at most every 5 % and 3 minutes (the countdown keeps running on the phone). Short prints used to send an update every poll, and a day of printing ran into the Home Assistant cloud limit of 500 notifications a day.
 

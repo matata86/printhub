@@ -184,3 +184,33 @@ class PlateContents(unittest.TestCase):
             self.assertEqual(threemf.plate_objects(p, 9), [])
             self.assertEqual(threemf.plate_png(p, 2), b"\x89PNG-two")
             self.assertIsNone(threemf.plate_png(p, 1))  # no fallback to another plate
+
+
+class FillEmptyPlate(unittest.TestCase):
+    CFG = ('<config>\n  <object id="2"><metadata key="name" value="a"/></object>\n'
+           '  <object id="4"><metadata key="name" value="b"/></object>\n'
+           '  <plate>\n    <metadata key="plater_id" value="1"/>\n  </plate>\n</config>')
+    MODEL = ('<model><resources/><build><item objectid="2" printable="1"/>'
+             '<item objectid="4" printable="1"/></build></model>')
+
+    def _make(self, d, cfg):
+        p = Path(d) / "in.3mf"
+        with zipfile.ZipFile(p, "w") as zf:
+            zf.writestr("3D/3dmodel.model", self.MODEL)
+            zf.writestr("Metadata/model_settings.config", cfg)
+            zf.writestr("Metadata/plate_1.png", b"\x89PNG")
+        return p
+
+    def test_empty_plate_gets_all_build_items(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = self._make(d, self.CFG)
+            self.assertTrue(threemf.fill_empty_plate(p))
+            self.assertEqual(threemf.plate_objects(p, 1), ["a", "b"])
+            with zipfile.ZipFile(p) as zf:
+                self.assertEqual(zf.read("Metadata/plate_1.png"), b"\x89PNG")
+            self.assertFalse(threemf.fill_empty_plate(p))  # already filled: unchanged
+
+    def test_two_plates_untouched(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = self._make(d, self.CFG.replace("</config>", "  <plate/>\n</config>").replace("<plate/>", "<plate></plate>"))
+            self.assertFalse(threemf.fill_empty_plate(p))

@@ -1,7 +1,9 @@
 """3MF helpers: slice_info parsing, output sanity checks, previews, names."""
 import json
 import re
+import shutil
 import unicodedata
+from pathlib import Path
 import xml.etree.ElementTree as ET
 import zipfile
 
@@ -180,6 +182,40 @@ def plate_objects(path, plate: int) -> list[str]:
             ids = [meta(i, "object_id") for i in p.findall("model_instance")]
             return [names[i] for i in ids if names.get(i)]
     return []
+
+
+def fill_empty_plate(path) -> bool:
+    """Put every build item on the plate of a one-plate project whose plate lists no objects.
+
+    Some MakerWorld downloads carry a model_settings.config plate without any <model_instance>;
+    Bambu Studio CLI then skips all objects and fails with "the supplied file is empty".
+    Rewrites the 3MF in place; True when it was changed.
+    """
+    try:
+        with zipfile.ZipFile(path) as zf:
+            cfg = read_limited(zf, "Metadata/model_settings.config").decode("utf-8")
+            model = read_limited(zf, "3D/3dmodel.model").decode("utf-8")
+            if cfg.count("<plate>") != 1 or "<model_instance>" in cfg:
+                return False
+            build = re.search(r"<build\b.*?</build>", model, re.S)
+            ids = re.findall(r'<item\b[^>]*\bobjectid="(\d+)"', build.group(0)) if build else []
+            if not ids:
+                return False
+            inst = "".join(f'  <model_instance>\n      <metadata key="object_id" value="{i}"/>\n'
+                           f'      <metadata key="instance_id" value="0"/>\n    </model_instance>\n  ' for i in ids)
+            cfg = cfg.replace("</plate>", inst + "</plate>", 1)
+            tmp = Path(path).with_suffix(".tmp")
+            with zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED) as out:
+                for info in zf.infolist():
+                    if info.filename == "Metadata/model_settings.config":
+                        out.writestr(info, cfg.encode("utf-8"))
+                    else:
+                        with zf.open(info) as src, out.open(info, "w") as dst:
+                            shutil.copyfileobj(src, dst)
+    except (KeyError, zipfile.BadZipFile, UnicodeDecodeError, ValueError):
+        return False
+    tmp.replace(path)
+    return True
 
 
 def preview_png(zf: zipfile.ZipFile, plate: int) -> bytes | None:

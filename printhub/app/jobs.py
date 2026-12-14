@@ -249,6 +249,8 @@ class Jobs:
             await asyncio.to_thread(shutil.copyfile, src, out)
             await self._finish(job, out, plate, await self._slots(), {}, None, plates_count=plates)
             return
+        if not is_stl and await asyncio.to_thread(threemf.fill_empty_plate, src):
+            log.info("job %s: plate without objects, all objects put on plate 1", job["id"])
         self._set(job, "queued" if self.sem.locked() else "slicing", plates_count=plates, progress=None)
         slots = await self._slots()
         foreign = None if is_stl else await asyncio.to_thread(threemf.foreign_settings, src)
