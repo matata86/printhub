@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.6.8
+- Print profiles: the "Top rated" badge no longer stretches over the whole card width (it shared the `info` class with the card column).
+
 ## 0.6.7
 - Print profiles: each card shows who published it ("by …"), a "Model author" badge for the designer's own profiles, the star rating with the number of ratings, downloads and the real plate count. The list follows MakerWorld's order (best rated first) and the best rated one is marked "Top rated".
 - Default profile (link or share without a profile): the model author's own profile wins, then one made for P2S, then the best rated. A P2S profile by another user (often a single plate of a bigger set) no longer gets picked over the author's.

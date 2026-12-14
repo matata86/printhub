@@ -4,7 +4,7 @@ import os
 from dataclasses import dataclass
 from pathlib import Path
 
-VERSION = "0.6.7"
+VERSION = "0.6.8"
 USER_AGENT = "p2s-ha-addon/0.1"  # identity towards MakerWorld, kept stable across releases
 
 

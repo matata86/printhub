@@ -1218,7 +1218,7 @@ function profileCard(d, i, best, hl, top) {
         h('span', { class: 'name', text: i.title || t('Profile {id}', { id: i.id }) }),
         h('div', { class: 'tags' }, compat,
           i.by_designer ? h('span', { class: 'badge accent' }, icon('user'), t('Model author')) : null,
-          top ? h('span', { class: 'badge info' }, icon('star'), t('Top rated')) : null),
+          top ? h('span', { class: 'badge soft' }, icon('star'), t('Top rated')) : null),
         i.creator ? h('span', { class: 'printers', text: t('by {name}', { name: i.creator }) }) : null,
         h('div', { class: 'meta' },
           i.rating != null ? h('span', { title: t('{n} ratings', { n: i.rating_count }) }, icon('star'), `${Number(i.rating).toLocaleString(LANG)} (${compact(i.rating_count)})`)
