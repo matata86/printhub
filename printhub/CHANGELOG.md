@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.7.4
+- Boxes: crosshatch infill instead of grid. Grid lines cross within one layer and the crossings showed through the floor as small bumps.
+
 ## 0.7.3
 - Boxes: the space between batteries is a closed block instead of open gaps, so no dirt falls in. Boxes with batteries are printed with 8 % infill.
 
