@@ -129,7 +129,7 @@ class Api(unittest.IsolatedAsyncioTestCase):
                     self.assertEqual((await (await c.get("/api/gridfinity/stock")).json())["items"], [])
                 with zipfile.ZipFile(c.app[CFG].media_dir / "p2s" / res["path"].split("/")[-1].split("?")[0]) as z:
                     conf = json.loads(z.read("Metadata/project_settings.config"))
-                self.assertEqual(conf["different_settings_to_system"], ["brim_type;enable_prime_tower;sparse_infill_density;sparse_infill_pattern;wall_loops", "", "", ""])
+                self.assertEqual(conf["different_settings_to_system"], ["brim_type;enable_prime_tower;sparse_infill_density;wall_loops", "", "", ""])
                 self.assertEqual(conf["wall_loops"], "2")
                 self.assertEqual(len(conf["filament_diameter"]), 2)  # else Studio loses the preset of the lip
             finally:

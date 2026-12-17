@@ -356,10 +356,8 @@ async def build(spec: dict, path: Path, studio: bool = False) -> int:
 
 
 def profiles(spec: dict, bed_type: str | None = None) -> dict:
-    """P2S profiles for boxes: 2 walls and 15 % infill are enough (BATTERY_INFILL in boxes with batteries); no brim, 6 cells would not fit on the plate with it.
-
-    Crosshatch instead of the preset's grid: grid lines cross within one layer, the crossings pile up and show through the floor."""
-    over = {"wall_loops": "2", "sparse_infill_density": "15%", "sparse_infill_pattern": "crosshatch", "brim_type": "no_brim", "enable_prime_tower": "0",
+    """P2S profiles for boxes: 2 walls and 15 % infill are enough (BATTERY_INFILL in boxes with batteries); no brim, 6 cells would not fit on the plate with it."""
+    over = {"wall_loops": "2", "sparse_infill_density": "15%", "brim_type": "no_brim", "enable_prime_tower": "0",
             "curr_bed_type": bed_type or "Textured PEI Plate"}  # the slicer's own default, Cool Plate, refuses PETG
     return {"printer": _stub(MACHINE, "machine"), "process": process_stub(0.20, over),
             "filaments": [filament_stub(f["type"], f["color"]) for f in spec["filaments"]]}

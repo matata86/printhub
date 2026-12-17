@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.7.5
+- Boxes: back to grid infill. A further box with grid came out with a clean floor, so crosshatch only cost print time.
+
 ## 0.7.4
 - Boxes: crosshatch infill instead of grid. Grid lines cross within one layer and the crossings showed through the floor as small bumps.
 
