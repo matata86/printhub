@@ -119,10 +119,11 @@ class Api(unittest.IsolatedAsyncioTestCase):
                 with mock.patch.object(HA, "ws_call", mock.AsyncMock(side_effect=lambda m: {"path": m["path"] + "?authSig=x"})):
                     res = await (await c.post("/api/gridfinity/studio", json={"boxes": [{**OK, "count": 2}], "filaments": FILS})).json()
                 self.assertEqual(res["name"], "6x3x3_2.3mf")
-                items = [{"label": "A PLA", "material": "PLA Matte", "hex": "#102030", "grams": 500.4}, {"label": "B PETG", "material": "PETG", "hex": "#FFFFFF", "grams": 9},
-                         {"label": "empty", "material": "PETG", "hex": "#FFFFFF", "grams": 0}, {"label": "no color", "material": "PETG", "hex": None, "grams": 9}]
+                items = [{"label": "A PLA", "material": "PLA Matte", "hex": "102030", "grams": 500.4}, {"label": "B PETG", "material": "PETG", "hex": "FFFFFF", "grams": 9},
+                         {"label": "empty", "material": "PETG", "hex": "FFFFFF", "grams": 0}, {"label": "no color", "material": "PETG", "hex": None, "grams": 9}]
                 with mock.patch.object(HA, "ws_call", mock.AsyncMock(return_value={"items": items})):
                     stock = (await (await c.get("/api/gridfinity/stock")).json())["items"]
+                self.assertTrue(all(i["color"][0] == "#" and len(i["color"]) == 7 for i in stock))  # the integration sends hex without "#"
                 self.assertEqual([(i["type"], i["name"], i["grams"]) for i in stock], [("PETG", "B PETG", 9), ("PLA", "A PLA", 500)])
                 with mock.patch.object(HA, "ws_call", mock.AsyncMock(side_effect=HAError("no integration"))):
                     self.assertEqual((await (await c.get("/api/gridfinity/stock")).json())["items"], [])

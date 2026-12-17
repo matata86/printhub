@@ -411,9 +411,9 @@ async def grid_stock(request: web.Request) -> web.Response:
         items = (await request.app[HAK].ws_call({"type": "filament_stock/items"}) or {}).get("items") or []
     except HAError:
         items = []  # integration not installed
-    out = [{"type": t, "color": i["hex"], "name": i.get("label") or "", "grams": round(i.get("grams") or 0)} for i in items
+    out = [{"type": t, "color": "#" + i["hex"], "name": i.get("label") or "", "grams": round(i.get("grams") or 0)} for i in items
            if (t := gridfinity.base_type(i.get("material") or "")) in gridfinity.KNOWN_TYPES
-           and gridfinity.COLOR.fullmatch(i.get("hex") or "") and (i.get("grams") or 0) > 0]
+           and gridfinity.COLOR.fullmatch(f"#{i.get('hex')}") and (i.get("grams") or 0) > 0]
     return web.json_response({"items": sorted(out, key=lambda i: (i["type"] != "PETG", i["type"], i["name"].lower()))})
 
 

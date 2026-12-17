@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.7.2
+- Boxes: fixed the empty list of spools from the stock under "Other" filament.
+
 ## 0.7.1
 - Boxes: batteries stand in a straight, evenly spaced grid over the whole compartment (no staggered rows, no blocks with wider gaps). A box may hold fewer of them than in 0.7.0.
 - Boxes: CR2032 works from box height 3 and coin cells stand in one continuous row. A shallow row is deepened at the expense of its neighbour.
