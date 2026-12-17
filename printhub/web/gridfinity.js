@@ -11,6 +11,7 @@ const GRID_I18N = {
     'Compartments in each row': 'Přihrádky v řadách',
     '{w} × {d} × {h} mm.': '{w} × {d} × {h} mm.',
     '{h} mm with the batteries in, no other box fits on top.': 'S bateriemi celkem {h} mm, další krabička se na ni nepostaví.',
+    'Undo': 'Zpět', 'Redo': 'Vpřed',
     'Dividers': 'Přepážky',
     'What a click on the plan does': 'Co dělá kliknutí do půdorysu',
     'Click a grid line to add a divider. Click a divider to remove only that part of it, click the gap to put it back. Click an edge to open that side for joining.': 'Klikněte na čáru mřížky: přidá se přepážka. Klik na přepážku odebere jen její část mezi kříženími, klik do mezery ji vrátí. Klik na okraj otevře stranu pro napojení.',
@@ -91,6 +92,7 @@ const GRID_I18N = {
     'Compartments in each row': 'Fächer je Reihe',
     '{w} × {d} × {h} mm.': '{w} × {d} × {h} mm.',
     '{h} mm with the batteries in, no other box fits on top.': 'Mit Batterien {h} mm, darauf passt keine weitere Box.',
+    'Undo': 'Rückgängig', 'Redo': 'Wiederholen',
     'Dividers': 'Trennwände',
     'What a click on the plan does': 'Was ein Klick in den Grundriss bewirkt',
     'Click a grid line to add a divider. Click a divider to remove only that part of it, click the gap to put it back. Click an edge to open that side for joining.': 'Klicke auf eine Rasterlinie, um eine Trennwand hinzuzufügen. Ein Klick auf eine Trennwand entfernt nur diesen Teil, ein Klick in die Lücke setzt ihn zurück. Ein Klick auf den Rand öffnet die Seite zum Verbinden.',
@@ -179,10 +181,12 @@ const viewGridfinity = (() => {
 
   // Rows front to back: d = depth in cells, x = divider positions in cells, b = filling of each compartment ('' = none, a battery,
   // or a list of holes in a solid block), o = [[from, to]] in cells where the divider behind the row is missing.
-  let S = { nx: 3, ny: 2, height: 3, narrow: false, scoop: true, lip: true, join: [false, false, false, false],
+  let S = { nx: 3, ny: 2, height: 3, narrow: false, scoop: false, lip: true, join: [false, false, false, false],
     rows: [{ d: 1, x: [1, 2], b: ['', '', ''], o: [] }, { d: 1, x: [], b: [''], o: [] }] };
   let name = '', count = 1, tool = '', sel = null, // sel = [row, compartment, hole or -1] of the edited block
     list = stored('list', []), slots = stored('slots', [null, null]);
+  let past = [], future = [], now = ''; // undo and redo: JSON of [S, name] after every change
+  const snap = () => JSON.stringify([S, name]);
   let info = { top: 0, counts: {} }, good = '', error = '', off = null, yaw = -0.45, pitch = 0.75, zoom = 1;
   if (!Array.isArray(list)) list = [];
 
@@ -570,7 +574,7 @@ const viewGridfinity = (() => {
     const btn = (d, text, aria) => h('button', { type: 'button', class: 'icon-btn tonal', 'aria-label': t(aria, { name: title }), onclick: () => { set(clamp(get() + d, lo, hi, step)); sync(); } }, text);
     const less = btn(-1, '−', 'Less: {name}'), more = btn(1, '+', 'More: {name}');
     const el = h('div', { class: 'gf-num' }, h('span', { text: title }), h('div', null, less, val, more));
-    function sync() { val.value = get(); less.disabled = get() <= lo; more.disabled = get() >= hi; }
+    function sync() { val.value = val.defaultValue = get(); less.disabled = get() <= lo; more.disabled = get() >= hi; }
     el.sync = sync;
     sync();
     return el;
@@ -602,6 +606,17 @@ const viewGridfinity = (() => {
       changed();
     });
     const size = h('p', { class: 'muted small', role: 'status' });
+    const undo = h('button', { type: 'button', class: 'icon-btn tonal', 'aria-label': t('Undo'), title: `${t('Undo')} (Ctrl+Z)`, onclick: () => travel(past, future) }, icon('undo'));
+    const redo = h('button', { type: 'button', class: 'icon-btn tonal', 'aria-label': t('Redo'), title: `${t('Redo')} (Ctrl+Y)`, onclick: () => travel(future, past) }, icon('redo'));
+    const keys = (e) => {
+      const k = e.key.toLowerCase(), at = e.target;
+      if (!(e.ctrlKey || e.metaKey) || e.altKey || (k !== 'z' && k !== 'y') || document.querySelector('dialog[open]')) return;
+      if (at.matches && at.matches('input') && (at.type === 'number' ? at.value !== at.defaultValue : ['text', 'search'].includes(at.type))) return; // the field undoes its own typing
+      e.preventDefault();
+      if (k === 'y' || e.shiftKey) travel(future, past); else travel(past, future);
+    };
+    document.addEventListener('keydown', keys);
+    cleanup.push(() => document.removeEventListener('keydown', keys));
     const tools = h('div', { class: 'chips', style: 'flex-wrap:wrap', role: 'group', 'aria-label': t('What a click on the plan does') });
     const hint = h('p', { class: 'muted small' });
     const plan = svgEl('svg', { class: 'gf-plan', role: 'group', 'aria-label': t('Plan of the box') });
@@ -633,7 +648,7 @@ const viewGridfinity = (() => {
       } }, icon('refresh'), t('Make the counterpart')));
 
     const fils = h('div', { class: 'stack' });
-    const nameIn = h('input', { type: 'text', maxlength: '60', placeholder: t('Name (optional)'), 'aria-label': t('Name (optional)'), oninput: () => { name = nameIn.value; } });
+    const nameIn = h('input', { type: 'text', maxlength: '60', placeholder: t('Name (optional)'), 'aria-label': t('Name (optional)'), oninput: () => { name = nameIn.value; now = snap(); } });
     const pieces = number(t('Pieces'), 1, 20, () => count, (v) => { count = v; });
     const add = h('button', { type: 'button', class: 'btn tonal', onclick: () => {
       const box = data(), shape = JSON.stringify(box), old = list.find(({ count: c, name: n, ...b }) => JSON.stringify(b) === shape);
@@ -668,13 +683,13 @@ const viewGridfinity = (() => {
 
     put(view, page(pageHead('Gridfinity', t('Gridfinity boxes')), h('div', { class: 'gf' },
       h('div', { class: 'stack' },
-        h('div', { class: 'card stack' }, h('div', { class: 'gf-nums' }, nx, ny, hi), size, tools, hint, problem, plan, h('p', { class: 'muted small gf-front', text: t('front of the drawer') }), block,
+        h('div', { class: 'card stack' }, h('div', { class: 'gf-nums' }, nx, ny, hi), h('div', { class: 'gf-top' }, size, h('div', { class: 'gf-undo' }, undo, redo)), tools, hint, problem, plan, h('p', { class: 'muted small gf-front', text: t('front of the drawer') }), block,
           h('div', { class: 'gf-nums' }, rows), h('p', { class: 'muted small', text: t('Compartments in each row') }), perRow),
-        h('div', { class: 'card stack' }, head('box', t('Preview')),
-          gl ? [shown, big] : note('warn', 'alert', t('This browser cannot show the 3D preview.')))),
-      h('div', { class: 'stack' },
+        h('div', { class: 'stack' }, h('div', { class: 'card stack' }, head('box', t('Preview')),
+          gl ? [shown, big] : note('warn', 'alert', t('This browser cannot show the 3D preview.'))),
         h('div', { class: 'card' }, head('layers', t('Shape')), narrow, scoop, lip),
-        h('div', { class: 'card stack' }, head('link', t('Join another box')), joins, joinNote),
+        h('div', { class: 'card stack' }, head('link', t('Join another box')), joins, joinNote))),
+      h('div', { class: 'stack' },
         h('div', { class: 'card' }, fils),
         h('div', { class: 'card stack' }, head('box', t('This box')), h('div', { class: 'field box' }, nameIn), pieces, h('div', { class: 'actions' }, add, save)),
         h('div', { class: 'card stack' }, queue, print, studio, opened),
@@ -813,6 +828,7 @@ const viewGridfinity = (() => {
     function draw() {
       [nx, ny, hi, rows, pieces, narrow, scoop, lip].forEach((c) => c.sync());
       nameIn.value = name;
+      undo.disabled = !past.length; redo.disabled = !future.length;
       const w = width() * CELL - 0.5 + 0.2 * (S.join[0] + S.join[1]), d = S.ny * CELL - 0.5 + 0.2 * (S.join[2] + S.join[3]);
       size.textContent = t('{w} × {d} × {h} mm.', { w: mm(w), d: mm(d), h: mm(S.height * 7 + LIP) })
         + (info.top > S.height * 7 ? ' ' + t('{h} mm with the batteries in, no other box fits on top.', { h: mm(info.top) }) : '');
@@ -826,9 +842,19 @@ const viewGridfinity = (() => {
       drawBlock();
       drawFilaments();
     }
+    function travel(from, to) {
+      if (drag || !from.length) return;
+      to.push(now);
+      now = from.pop();
+      [S, name] = JSON.parse(now);
+      copies = 0;
+      changed();
+    }
     function changed() {
       ghost = null;
       settle();
+      const next = snap();
+      if (next !== now) { past.push(now); past.splice(0, past.length - 100); future = []; now = next; }
       const at = document.activeElement, label2 = at && view.contains(at) ? at.getAttribute('aria-label') : null;
       draw();
       if (label2 && !at.isConnected) [...view.querySelectorAll('[aria-label]')].find((e) => e.getAttribute('aria-label') === label2)?.focus(); // redrawn control keeps the focus
@@ -916,6 +942,7 @@ const viewGridfinity = (() => {
 
     api('api/gridfinity/stock').then((r) => { if (g === gen && r.items.length) { stock = r.items; drawFilaments(); } }).catch(() => {}); // optional
 
+    now = snap();
     drawTools();
     if (gl && off) gl.mesh(off);
     draw();

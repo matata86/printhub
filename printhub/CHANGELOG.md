@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.9.0
+- Boxes: undo and redo, with buttons or Ctrl+Z and Ctrl+Y (Ctrl+Shift+Z).
+- Boxes: the page uses the full width of a desktop screen, with the plan, the preview and the settings side by side.
+- Boxes: the scoop is off by default.
+
 ## 0.8.0
 - Boxes: a click on a divider between rows removes only the part you clicked, so compartments can be merged one by one. A click on the gap puts it back.
 - Boxes: new filling "Solid with holes". A compartment becomes a solid block and you place circles, ellipses, rectangles, oval slots and hexagons in it: drag them on the plan, set their size, depth and angle, or let copies arrange themselves evenly.

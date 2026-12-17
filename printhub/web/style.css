@@ -494,6 +494,15 @@ dialog h3 { text-align: center; font-size: 1.2rem; margin-bottom: 12px; }
 .gf { display: grid; gap: 16px; align-items: start; }
 .gf > *, .gf .card { min-width: 0; }
 @media (min-width: 840px) { .gf { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); } }
+@media (min-width: 1180px) { /* plan, preview and settings side by side */
+  main:has(.gf) { max-width: 1760px; }
+  .gf { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1.1fr) minmax(320px, .9fr); }
+  .gf > .stack:first-child { display: contents; }
+  .gf .gf-plan { max-height: 64vh; }
+}
+.gf-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.gf-undo { display: flex; gap: 6px; }
+.gf-undo .icon-btn:disabled { opacity: .35; }
 .gf-nums { display: flex; flex-wrap: wrap; gap: 10px 14px; }
 .gf-num { display: flex; flex-direction: column; gap: 4px; font-size: .82rem; color: var(--muted); }
 .gf-num > div { display: flex; align-items: center; }
