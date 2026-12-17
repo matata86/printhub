@@ -2,7 +2,9 @@
 // Example: openscad -o x.stl -D nx=3 -D ny=2 -D height=6 -D 'rows=[[1,[1,2],["AA",""]]]' gridfinity.scad
 nx = 2; ny = 2;        // grid cells of 42 mm
 height = 3;            // units of 7 mm
-rows = [[1, [1]]];     // rows front to back: [[depth, [widths left to right], [battery per compartment]], ...]; depths and widths are ratios, the battery list is optional
+rows = [[1, [1]]];     // rows front to back: [[depth, [widths left to right], [filling per compartment]], ...]; depths and widths are ratios, the last list is optional
+                       // filling: "" = none, "AA" = battery, [[shape, x, y, width, length, depth, angle], ...] = solid block with holes, in mm from the front left corner of area()
+open = [];             // removed parts of dividers [[r, i, k], ...]: between compartment i of row r and compartment k of row r+1; fillings of merged compartments belong to the front one
 narrow = false;        // true = the rightmost column is 39.5 mm instead of 42 (drawers that are not a multiple of 42)
 scoop = 8;             // radius of the scoop at the front of a compartment, 0 = none
 t = 1.2;               // outer wall
@@ -96,14 +98,17 @@ BATTERIES = [["AA", 14.5, 14.5, 50.5, "round", zf], ["AAA", 10.5, 10.5, 44.5, "r
              ["9V", 26.5, 17.5, 48.5, "block", 1], ["18650", 19, 19, 71, "round", zf], ["21700", 21.7, 21.7, 75, "round", zf]];
 bw = 0.9;              // wall between two batteries, 2 lines (calibration knob: more = easier to grab, fewer batteries)
 hold = 15;             // how deep a standing battery sits, the rest sticks out for the fingers
-function battery(r, i) = is_undef(rows[r][2]) || rows[r][2][i] == "" ? undef : BATTERIES[search([rows[r][2][i]], BATTERIES)[0]];
+function solid(r, i) = !is_undef(rows[r][2]) && is_list(rows[r][2][i]);
+function battery(r, i) = is_undef(rows[r][2]) || !is_string(rows[r][2][i]) || rows[r][2][i] == "" ? undef : BATTERIES[search([rows[r][2][i]], BATTERIES)[0]];
 function coin(b) = b[4] == "coin";
 function floor_z(b) = b[5];
 function top_z(b) = coin(b) ? zf + b[3]*.55 : min(zp, floor_z(b) + hold);   // top of the block
+// a compartment and the ones merged with it towards the back [[row, compartment], ...]; only for filled ones, they are rectangles
+function stack(r, i) = let (k = [for (o = open) if (o[0] == r && o[1] == i) o[2]]) concat([[r, i]], len(k) == 0 ? [] : stack(r+1, k[0]));
 // free area of a compartment [x0, x1, y0, y1]: clear of the clips and wedges of a joint, 1.5 mm from an outer wall (lip overhang)
-function area(r, i) = let (n = len(rows[r][1])-1, m = len(rows)-1, j = 6.6 + (coin(battery(r, i)) ? 0 : bw))
-    [px(r, i) + (i > 0 ? 0 : L ? j : 1.5), px(r, i+1) - tp - (i < n ? 0 : P ? j : 1.5),
-     py(r) + (r > 0 ? 0 : F ? j : 1.5), py(r+1) - tp - (r < m ? 0 : B ? j : 1.5)];
+function area(r, i) = let (n = len(rows[r][1])-1, m = len(rows)-1, s = stack(r, i), e = r + len(s) - 1, j = 6.6 + (coin(battery(r, i)) ? 0 : bw))
+    [max([for (q = s) px(q[0], q[1])]) + (i > 0 ? 0 : L ? j : 1.5), min([for (q = s) px(q[0], q[1]+1)]) - tp - (i < n ? 0 : P ? j : 1.5),
+     py(r) + (r > 0 ? 0 : F ? j : 1.5), py(e+1) - tp - (e < m ? 0 : B ? j : 1.5)];
 // the part of it above each foot, for holes that go down into the feet (3.4 mm from the grid lines leaves a 1 mm wall): allowed centers of an item of size s along one axis
 function feet_x(o, s) = [for (i = [0:nx-1]) let (a = max(o[0], zx(i) + 3.4) + s/2, b = min(o[1], zx(i) + sx(i) - 3.4) - s/2) if (b >= a) [a, b, zx(i) + sx(i)/2]];
 function feet_y(o, s) = [for (j = [0:ny-1]) let (y = (j - ny/2)*u, a = max(o[2], y + 3.4) + s/2, b = min(o[3], y + u - 3.4) - s/2) if (b >= a) [a, b, y + u/2]];
@@ -136,15 +141,43 @@ module outline(b, c) if (b[4] == "round") circle(d = b[1]+c, $fn = fn); else squ
 // battery with the total clearance c, its bottom on the floor
 module cell(b, c) translate([0, 0, floor_z(b)]) if (coin(b)) translate([0, 0, (b[1]+c)/2]) rotate([90, 0, 0]) cylinder(d = b[1]+c, h = b[2]+c, center = true, $fn = fn);
     else linear_extrude(b[3]) outline(b, c);
-module cradle(r, i) { b = battery(r, i); o = area(r, i); n = len(rows[r][1])-1;
-    ax = i == 0 && L ? o[0] - (coin(b) ? 0 : bw) : px(r, i) - .5; bx = i == n && P ? o[1] + (coin(b) ? 0 : bw) : px(r, i+1) - tp + .5;   // up to the walls, at a joint it ends earlier
-    ay = r == 0 && F ? o[2] - (coin(b) ? 0 : bw) : py(r) - .5; by = r == len(rows)-1 && B ? o[3] + (coin(b) ? 0 : bw) : py(r+1) - tp + .5;
+// solid block in a compartment (and the ones merged with it) up to the walls; at a joint it ends earlier
+module block(r, i, top) { o = area(r, i); s = stack(r, i); w = coin(battery(r, i)) ? 0 : bw;
+    for (k = [0:len(s)-1]) let (q = s[k][0], c = s[k][1],
+        ax = c == 0 && L ? o[0] - w : px(q, c) - .5, bx = c == len(rows[q][1])-1 && P ? o[1] + w : px(q, c+1) - tp + .5,
+        ay = k > 0 ? py(q) - tp - .5 : q == 0 && F ? o[2] - w : py(q) - .5, by = q == len(rows)-1 && B ? o[3] + w : py(q+1) - tp + .5)
+        translate([ax, ay, zf - eps]) cube([bx - ax, by - ay, top - zf + eps]);
+}
+module cradle(r, i) { b = battery(r, i);
     difference() {
-        translate([0, 0, zf - eps]) linear_extrude(top_z(b) - zf + eps) translate([ax, ay]) square([bx - ax, by - ay]);
+        block(r, i, top_z(b));
         at_spots(r, i) if (coin(b)) hull() { cell(b, bc); translate([0, 0, b[3]]) cell(b, bc); }   // open upwards, the battery lifts straight out
             else { cell(b, bc); translate([0, 0, top_z(b) - .4]) linear_extrude(.41, scale = 1 + .8/b[1]) outline(b, bc); }
     }
 }
+// hole of a solid block, a = [shape, x, y, width, length, ...]; circle and hexagon (across flats) use the width only
+module hole(a) { w = a[3]; d = a[4];
+    if (a[0] == "circle") circle(d = w, $fn = fn);
+    else if (a[0] == "ellipse") scale([w, d]) circle(d = 1, $fn = fn);
+    else if (a[0] == "rect") square([w, d], center = true);
+    else if (a[0] == "hex") circle(d = w/cos(30), $fn = 6);
+    else hull() for (m = [-1, 1]) translate(w > d ? [m*(w-d)/2, 0] : [0, m*(d-w)/2]) circle(d = min(w, d), $fn = fn);
+}
+module holes(r, i) { o = area(r, i); v = rows[r][2][i];
+    difference() {
+        block(r, i, zp);
+        if (len(v) > 0) intersection() {                  // a hole never reaches a wall or a joint
+            translate([o[0], o[2], 0]) cube([o[1] - o[0], o[3] - o[2], H]);
+            for (a = v) translate([o[0] + a[1], o[2] + a[2], 0]) rotate(a[6]) {
+                translate([0, 0, max(zf, zp - a[5])]) linear_extrude(H) hole(a);
+                translate([0, 0, zp - .4]) linear_extrude(.41, scale = [1 + .8/a[3], 1 + .8/(a[0] == "circle" || a[0] == "hex" ? a[3] : a[4])]) hole(a);
+            }
+        }
+    }
+}
+// removed parts of the divider in front of row j, d = how far behind the divider, only = one compartment of the row
+module gaps(j, d, only = -1) for (o = open) if (o[0] == j-1 && (only < 0 || o[2] == only)) let (x0 = max(px(j-1, o[1]), px(j, o[2])), x1 = min(px(j-1, o[1]+1), px(j, o[2]+1)) - tp)
+    translate([x0, py(j) - tp - 1, 0]) cube([x1 - x0, tp + 1 + d, H]);
 module each_battery() for (r = [0:len(rows)-1], i = [0:len(rows[r][1])-1]) if (!is_undef(battery(r, i))) { $r = r; $i = i; $b = battery(r, i); children(); }
 module foot_holes() each_battery() if ($b[5] < zf) at_spots($r, $i) cell($b, bc);
 module all_cells() each_battery() at_spots($r, $i) cell($b, 0);
@@ -158,14 +191,21 @@ module hollow() difference() {
     for (j = [0:len(rows)-1]) {
         y0 = py(j); y1 = py(j+1) - tp;
         dx = rows[j][1];
-        if (j > 0) translate([-Wt, y0 - tp, 0]) cube([2*Wt, tp, zp]);
+        if (j > 0) difference() {
+            translate([-Wt, y0 - tp, 0]) cube([2*Wt, tp, zp]);
+            gaps(j, 1);
+        }
         if (len(dx) > 1) for (i = [1:len(dx)-1])
             translate([px(j, i) - tp, y0 - tp, 0]) cube([tp, y1 - y0 + 2*tp, zp]);
         for (i = [0:len(dx)-1]) if (!is_undef(battery(j, i))) cradle(j, i);
-        else if (sc > 0 && !(j == 0 && F)) translate([px(j, i) - tp, y0 - eps, zf - eps]) difference() {
-            w = px(j, i+1) - px(j, i) + tp;
-            cube([w, sc, sc]);
-            translate([-1, sc, sc]) rotate([0, 90, 0]) cylinder(r = sc, h = w + 2, $fn = fn);
+        else if (solid(j, i)) holes(j, i);
+        else if (sc > 0 && !(j == 0 && F)) difference() {
+            translate([px(j, i) - tp, y0 - eps, zf - eps]) difference() {
+                w = px(j, i+1) - px(j, i) + tp;
+                cube([w, sc, sc]);
+                translate([-1, sc, sc]) rotate([0, 90, 0]) cylinder(r = sc, h = w + 2, $fn = fn);
+            }
+            if (j > 0) gaps(j, sc + 1, i);                // no scoop where the divider is missing
         }
     }
     sides() side_ends() translate([-5, 0, 0]) cube([6, wo + 3, zp]);   // post for the wedge

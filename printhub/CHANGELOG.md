@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.8.0
+- Boxes: a click on a divider between rows removes only the part you clicked, so compartments can be merged one by one. A click on the gap puts it back.
+- Boxes: new filling "Solid with holes". A compartment becomes a solid block and you place circles, ellipses, rectangles, oval slots and hexagons in it: drag them on the plan, set their size, depth and angle, or let copies arrange themselves evenly.
+
 ## 0.7.5
 - Boxes: back to grid infill. A further box with grid came out with a clean floor, so crosshatch only cost print time.
 

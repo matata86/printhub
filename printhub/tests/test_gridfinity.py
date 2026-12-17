@@ -35,6 +35,31 @@ class Check(unittest.TestCase):
         with self.assertRaises(g.GridError):
             g.check(None)
 
+    def test_filling(self):
+        hole = ["rect", 10, 12.345, 20, 8, 5, 30]
+        box = g.check({**OK, "rows": [[1, [1], [[hole]]], [2, [1], [[]]]]})
+        self.assertEqual([r[2] for r in box["rows"]], [[[["rect", 10, 12.35, 20, 8, 5, 30]]], [[]]])
+        self.assertEqual(g.check(box), box)
+        self.assertEqual(g.default_name(box), "6x3x3 holes")
+        for bad in (["cube", *hole[1:]], hole[:6], [*hole[:6], float("nan")], [*hole[:6], "0"], [*hole[:3], 1, 8, 5, 0], "AA"):
+            with self.assertRaises(g.GridError, msg=str(bad)):
+                g.check({**OK, "rows": [[1, [1], [[bad]]]]})
+
+    def test_open(self):
+        rows = [[1, [1, 2], ["AA", ""]], [1, [1, 2]], [1, [1, 1, 1]]]
+        box = g.check({**OK, "rows": rows, "open": [[0, 0, 0], [1, 1, 2], [0, 0, 0]]})
+        self.assertEqual(box["open"], [[0, 0, 0], [1, 1, 2]])
+        self.assertEqual(g.check(box), box)
+        self.assertNotIn("open", g.check({**OK, "open": []}))
+        for joined in ([[0, 0, 1]], [[2, 0, 0]], [[0, 2, 0]], [[0, 0]], [[0, 0, True]], "x", [[0, 0, -1]]):
+            with self.assertRaises(g.GridError, msg=str(joined)):
+                g.check({**OK, "rows": rows, "open": joined})
+        for r in ([[1, [1], ["AA"]], [1, [1, 1]]],                         # L shape
+                  [[1, [1, 1], ["", ""]], [1, [1], ["AA"]]],               # filling behind
+                  [[1, [1], ["AA"]], [1, [1]], [1, [1, 1]]]):              # L shape one row further
+            with self.assertRaises(g.GridError, msg=str(r)):
+                g.check({**OK, "rows": r, "open": [[0, 0, 0], [1, 0, 0]][:len(r) - 1]})
+
     def test_print(self):
         spec = g.check_print({"boxes": [{**OK, "count": 2}, {**OK, "count": 1}, {**OK, "nx": 3, "count": 1, "name": "<a>"}], "filaments": FILS})
         self.assertEqual([x["count"] for x in spec["boxes"]], [3, 1])
@@ -159,6 +184,42 @@ class Model(unittest.IsolatedAsyncioTestCase):
             await g.preview(g.check({**one, "nx": 1, "ny": 1, "rows": [[1, [1, 1], ["18650", ""]]]}))
         with self.assertRaisesRegex(g.GridError, "height 3"):
             await g.preview(g.check({**one, "height": 2, "rows": [[1, [1], ["CR2032"]]]}))
+
+    @staticmethod
+    def solid_at(tris, vs, x, y, z):
+        """Is the point inside the mesh? Counts the faces above it."""
+        n = 0
+        for t in tris:
+            (ax, ay, az), (bx, by, bz), (cx, cy, cz) = (vs[i] for i in t)
+            det = (bx - ax) * (cy - ay) - (cx - ax) * (by - ay)
+            if abs(det) < 1e-9:
+                continue
+            u = ((x - ax) * (cy - ay) - (cx - ax) * (y - ay)) / det
+            v = ((bx - ax) * (y - ay) - (x - ax) * (by - ay)) / det
+            n += u >= 0 and v >= 0 and u + v <= 1 and az + u * (bz - az) + v * (cz - az) > z
+        return n % 2 == 1
+
+    async def test_open_and_holes(self):
+        box = g.check({**OK, "nx": 2, "ny": 2, "rows": [[1, [1, 1]], [1, [1, 1]]], "open": [[0, 0, 0]]})
+        vs, tris = g.parse_off((await g._openscad({**g._defs(box), "part": "body"}))[0])
+        self.assertFalse(self.solid_at(tris, vs, -20.1, .03, 7))   # left part of the divider and its scoop are gone
+        self.assertFalse(self.solid_at(tris, vs, -20.1, 1.53, 7))
+        self.assertTrue(self.solid_at(tris, vs, 20.1, .03, 12))    # the right one stays
+        self.assertTrue(self.solid_at(tris, vs, 20.1, 1.53, 7))
+        # merged left side filled: the hole lies where the divider used to be; area from -40.05 + 1.5 in both axes
+        hole = [["rect", 18.45, 38.55, 20, 10, 6, 0], ["circle", 18.45, 10.05, 12, 12, 50, 0]]
+        box = g.check({**box, "rows": [[1, [1, 1], [hole, ""]], [1, [1, 1]]]})
+        vs, tris = g.parse_off((await g._openscad({**g._defs(box), "part": "body"}))[0])
+        for x, y, z, want in ((-20.1, .03, 15, False), (-20.1, .03, 13, True), (-20.1, 6.03, 15, True), (-20.1, 30.03, 15, True), (-29.1, 4.03, 15, False),
+                              (-20.1, -28.53, 7, False), (-20.1, -28.53, 5, True), (-12.1, -28.53, 15, True), (20.1, -10.03, 15, False)):
+            self.assertEqual(self.solid_at(tris, vs, x, y, z), want, (x, y, z))
+        edges = {}
+        for t in tris:
+            for a, b in ((t[0], t[1]), (t[1], t[2]), (t[2], t[0])):
+                edges[a, b] = edges.get((a, b), 0) + 1
+        self.assertTrue(all(edges.get((b, a)) == n for (a, b), n in edges.items()))  # watertight
+        for kind in g.SHAPES:  # every shape, partly outside, and joined sides
+            await g._openscad(g._defs(g.check({**OK, "nx": 1, "ny": 1, "join": [True, False, True, False], "rows": [[1, [1], [[[kind, 1, 10, 12, 8, 5, 30]]]]]})))
 
 
 if __name__ == "__main__":

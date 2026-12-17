@@ -266,6 +266,9 @@ CATALOG = {
     "Generating the box took too long.": ("Generování krabičky trvalo moc dlouho.", "Das Erzeugen der Box hat zu lange gedauert."),
     "The {type} battery does not fit into its compartment, make it larger.": (
         "Baterie {type} se do přihrádky nevejde, zvětšete ji.", "Die Batterie {type} passt nicht in ihr Fach, vergrößern Sie es."),
+    "Only a rectangular compartment can be filled. Put the divider back or remove the filling.": (
+        "Vyplnit jde jen obdélníková přihrádka. Vraťte přepážku, nebo výplň odeberte.",
+        "Nur ein rechteckiges Fach kann gefüllt werden. Setzen Sie die Trennwand zurück oder entfernen Sie die Füllung."),
     "The {type} battery needs a box with height {n} or more.": (
         "Baterie {type} potřebuje krabičku s výškou aspoň {n}.", "Die Batterie {type} braucht eine Box mit Höhe {n} oder mehr."),
     "The box is larger than the build plate.": ("Krabička je větší než tisková podložka.", "Die Box ist größer als die Druckplatte."),

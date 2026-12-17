@@ -13,7 +13,25 @@ const GRID_I18N = {
     '{h} mm with the batteries in, no other box fits on top.': 'S bateriemi celkem {h} mm, další krabička se na ni nepostaví.',
     'Dividers': 'Přepážky',
     'What a click on the plan does': 'Co dělá kliknutí do půdorysu',
-    'Click a grid line to add a divider, click again to remove it. Click an edge to open that side for joining.': 'Klikněte na čáru mřížky: přepážka se přidá, dalším kliknutím zmizí. Kliknutím na okraj se strana otevře k napojení.',
+    'Click a grid line to add a divider. Click a divider to remove only that part of it, click the gap to put it back. Click an edge to open that side for joining.': 'Klikněte na čáru mřížky: přidá se přepážka. Klik na přepážku odebere jen její část mezi kříženími, klik do mezery ji vrátí. Klik na okraj otevře stranu pro napojení.',
+    'Solid with holes': 'Plná výplň s otvory',
+    'Click a compartment to fill it with a solid block, then add holes to it below.': 'Klikněte do přihrádky: vyplní se plným blokem. Otvory do ní přidáte níže pod půdorysem.',
+    'solid': 'plná',
+    'Holes in the block': 'Otvory ve výplni',
+    'Add a hole': 'Přidat otvor',
+    'Circle': 'Kruh', 'Ellipse': 'Elipsa', 'Rectangle': 'Obdélník', 'Oval slot': 'Ovál', 'Hexagon': 'Šestihran',
+    'Drag a hole on the plan to move it, or use the arrow keys. Holes may overlap. The sizes are those of the hole, add some clearance to the size of the tool.': 'Otvor přesunete tažením v půdorysu nebo šipkami. Otvory se mohou překrývat. Rozměry jsou rozměry otvoru, k velikosti nářadí přidejte vůli.',
+    'Diameter': 'Průměr', 'Across flats': 'Přes plošky', 'Hole width': 'Šířka otvoru', 'Hole length': 'Délka otvoru', 'Hole depth': 'Hloubka otvoru', 'Angle': 'Natočení',
+    'Center from the left': 'Střed zleva', 'Center from the front': 'Střed zepředu',
+    'How many': 'Počet', 'Arrange evenly': 'Rozmístit rovnoměrně',
+    'Arranges copies of the selected hole, other holes stay where they are.': 'Rozmístí kopie vybraného otvoru, ostatní otvory zůstanou na místě.',
+    'Only {n} fit.': 'Vejde se jich jen {n}.',
+    'Copy': 'Kopírovat', 'Delete the hole': 'Smazat otvor', 'Remove the filling': 'Odebrat výplň',
+    'Remove the filling with all its holes?': 'Odebrat výplň i se všemi otvory?',
+    'Remove the solid filling first.': 'Nejdřív odeberte plnou výplň.',
+    'This hole reaches out of the free area and will be cut off.': 'Otvor přesahuje volnou plochu a ořízne se.',
+    'Hole {n}: {what}': 'Otvor {n}: {what}',
+    'Only a rectangular compartment can be filled.': 'Vyplnit jde jen obdélníková přihrádka.',
     'Click a compartment to fill it with holders for {type} standing upright. Click again to remove them.': 'Klikněte do přihrádky: vytvoří se v ní místa na {type} nastojato. Dalším kliknutím se zruší.',
     'Click a compartment to fill it with slots for {type} standing on edge. Click again to remove them.': 'Klikněte do přihrádky: vytvoří se v ní štěrbiny na {type} na hraně. Dalším kliknutím se zruší.',
     'CR2032 and 1632': 'CR2032 a 1632',
@@ -75,7 +93,25 @@ const GRID_I18N = {
     '{h} mm with the batteries in, no other box fits on top.': 'Mit Batterien {h} mm, darauf passt keine weitere Box.',
     'Dividers': 'Trennwände',
     'What a click on the plan does': 'Was ein Klick in den Grundriss bewirkt',
-    'Click a grid line to add a divider, click again to remove it. Click an edge to open that side for joining.': 'Klicke auf eine Rasterlinie, um eine Trennwand hinzuzufügen, ein weiterer Klick entfernt sie. Ein Klick auf den Rand öffnet die Seite zum Verbinden.',
+    'Click a grid line to add a divider. Click a divider to remove only that part of it, click the gap to put it back. Click an edge to open that side for joining.': 'Klicke auf eine Rasterlinie, um eine Trennwand hinzuzufügen. Ein Klick auf eine Trennwand entfernt nur diesen Teil, ein Klick in die Lücke setzt ihn zurück. Ein Klick auf den Rand öffnet die Seite zum Verbinden.',
+    'Solid with holes': 'Vollblock mit Aussparungen',
+    'Click a compartment to fill it with a solid block, then add holes to it below.': 'Klicke in ein Fach, um es mit einem Vollblock zu füllen. Aussparungen fügst du unten hinzu.',
+    'solid': 'voll',
+    'Holes in the block': 'Aussparungen im Block',
+    'Add a hole': 'Aussparung hinzufügen',
+    'Circle': 'Kreis', 'Ellipse': 'Ellipse', 'Rectangle': 'Rechteck', 'Oval slot': 'Langloch', 'Hexagon': 'Sechskant',
+    'Drag a hole on the plan to move it, or use the arrow keys. Holes may overlap. The sizes are those of the hole, add some clearance to the size of the tool.': 'Verschiebe eine Aussparung im Grundriss durch Ziehen oder mit den Pfeiltasten. Aussparungen dürfen sich überlappen. Die Maße gelten für die Aussparung, rechne etwas Spiel zum Werkzeug dazu.',
+    'Diameter': 'Durchmesser', 'Across flats': 'Schlüsselweite', 'Hole width': 'Breite der Aussparung', 'Hole length': 'Länge der Aussparung', 'Hole depth': 'Tiefe der Aussparung', 'Angle': 'Winkel',
+    'Center from the left': 'Mitte von links', 'Center from the front': 'Mitte von vorne',
+    'How many': 'Anzahl', 'Arrange evenly': 'Gleichmäßig verteilen',
+    'Arranges copies of the selected hole, other holes stay where they are.': 'Verteilt Kopien der ausgewählten Aussparung, andere bleiben an ihrem Platz.',
+    'Only {n} fit.': 'Nur {n} passen hinein.',
+    'Copy': 'Kopieren', 'Delete the hole': 'Aussparung löschen', 'Remove the filling': 'Füllung entfernen',
+    'Remove the filling with all its holes?': 'Füllung mit allen Aussparungen entfernen?',
+    'Remove the solid filling first.': 'Entferne zuerst den Vollblock.',
+    'This hole reaches out of the free area and will be cut off.': 'Die Aussparung ragt über die freie Fläche hinaus und wird abgeschnitten.',
+    'Hole {n}: {what}': 'Aussparung {n}: {what}',
+    'Only a rectangular compartment can be filled.': 'Nur ein rechteckiges Fach kann gefüllt werden.',
     'Click a compartment to fill it with holders for {type} standing upright. Click again to remove them.': 'Klicke in ein Fach, um es mit stehenden Plätzen für {type} zu füllen. Ein weiterer Klick entfernt sie.',
     'Click a compartment to fill it with slots for {type} standing on edge. Click again to remove them.': 'Klicke in ein Fach, um es mit Schlitzen für hochkant stehende {type} zu füllen. Ein weiterer Klick entfernt sie.',
     'CR2032 and 1632': 'CR2032 und 1632',
@@ -132,24 +168,133 @@ const viewGridfinity = (() => {
   const CELL = 42, EPS = 1e-3, LIP = 3.9, NARROW = 2.5 / CELL;
   const BATTERIES = ['AA', 'AAA', 'CR2032', 'LR44', '9V', '18650', '21700'];
   const MATERIALS = ['PLA', 'PETG', 'ABS', 'ASA', 'TPU', 'PC', 'PA', 'PVA', 'HIPS']; // KNOWN_TYPES in slicer.py
-  const COINS = ['CR2032', 'LR44'];
+  const COINS = ['CR2032', 'LR44'], SOLID = 'solid';
+  const SHAPES = { circle: 'Circle', ellipse: 'Ellipse', rect: 'Rectangle', slot: 'Oval slot', hex: 'Hexagon' }; // = SHAPES in gridfinity.py
+  const SIZES = { circle: [20, 20], ellipse: [30, 20], rect: [30, 15], slot: [30, 12], hex: [15, 15] };
   const FALLBACK = [{ type: 'PETG', color: '#000000' }, { type: 'PETG', color: '#FFFFFF' }];
   const stored = (k, d) => { try { return JSON.parse(localStorage.getItem('gridfinity.' + k)) || d; } catch (e) { return d; } };
   const store = (k, v) => { try { localStorage.setItem('gridfinity.' + k, JSON.stringify(v)); } catch (e) { /* private mode */ } };
   const mm = (v) => v.toLocaleString(LANG, { maximumFractionDigits: 1 });
-  const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, Math.round(Number(v)) || lo));
+  const clamp = (v, lo, hi, step = 1) => Math.min(hi, Math.max(lo, Number.isFinite(+v) && v !== '' ? +(Math.round(v / step) * step).toFixed(3) : lo));
 
-  // Rows front to back: d = depth in cells, x = divider positions in cells, b = battery of each compartment ('' = none).
+  // Rows front to back: d = depth in cells, x = divider positions in cells, b = filling of each compartment ('' = none, a battery,
+  // or a list of holes in a solid block), o = [[from, to]] in cells where the divider behind the row is missing.
   let S = { nx: 3, ny: 2, height: 3, narrow: false, scoop: true, lip: true, join: [false, false, false, false],
-    rows: [{ d: 1, x: [1, 2], b: ['', '', ''] }, { d: 1, x: [], b: [''] }] };
-  let name = '', count = 1, tool = '', list = stored('list', []), slots = stored('slots', [null, null]);
+    rows: [{ d: 1, x: [1, 2], b: ['', '', ''], o: [] }, { d: 1, x: [], b: [''], o: [] }] };
+  let name = '', count = 1, tool = '', sel = null, // sel = [row, compartment, hole or -1] of the edited block
+    list = stored('list', []), slots = stored('slots', [null, null]);
   let info = { top: 0, counts: {} }, good = '', error = '', off = null, yaw = -0.45, pitch = 0.75, zoom = 1;
   if (!Array.isArray(list)) list = [];
 
   const width = () => S.nx - (S.narrow ? NARROW : 0); // in cells
   const sizes = (x) => [...x, width()].map((v, i) => +(v - (i ? x[i - 1] : 0)).toFixed(6));
+  // compartments of neighbouring rows that touch: [compartment of row i, of row i + 1, from, to, divider missing?]
+  function touching(i) {
+    const at = (r) => sizes(r.x).map((w, k) => [k ? r.x[k - 1] : 0, (k ? r.x[k - 1] : 0) + w]);
+    const back = at(S.rows[i + 1]);
+    return at(S.rows[i]).flatMap(([a, b], k) => back.map(([c, e], m) => [k, m, Math.max(a, c), Math.min(b, e)])).filter(([, , lo, hi]) => hi - lo > 0.1)
+      .map((q) => [...q, S.rows[i].o.some(([a, b]) => a < q[2] + 0.01 && b > q[3] - 0.01)]);
+  }
+  const opened = () => S.rows.slice(0, -1).flatMap((_, i) => touching(i).filter((q) => q[4]).map(([k, m]) => [i, k, m]));
+  function setOpen(r, lo, hi, on) {
+    if (!on) { r.o = r.o.flatMap(([a, b]) => [[a, Math.min(b, lo)], [Math.max(a, hi), b]]).filter(([a, b]) => b - a > 0.1); return; }
+    r.o = [...r.o, [lo, hi]].sort((a, b) => a[0] - b[0]).reduce((out, [a, b]) => {
+      const last = out.at(-1);
+      if (last && a < last[1] + 0.01) last[1] = Math.max(last[1], b); else out.push([a, b]);
+      return out;
+    }, []);
+  }
+  // compartments merged with this one, front to back; box = it is a rectangle, so that it can be filled
+  function merged(i, k, links = opened()) {
+    const all = [[i, k]], same = (a, b) => a[0] === b[0] && a[1] === b[1];
+    for (const c of all) {
+      for (const [r, a, b] of links) {
+        const n = same(c, [r, a]) ? [r + 1, b] : same(c, [r + 1, b]) ? [r, a] : null;
+        if (n && !all.some((q) => same(q, n))) all.push(n);
+      }
+    }
+    all.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+    const span = ([r, c]) => [c ? S.rows[r].x[c - 1] : 0, c < S.rows[r].x.length ? S.rows[r].x[c] : width()];
+    const [lo, hi] = span(all[0]);
+    return { all, box: all.every((c, n) => (!n || c[0] !== all[n - 1][0]) && Math.abs(span(c)[0] - lo) < 0.02 && Math.abs(span(c)[1] - hi) < 0.02) };
+  }
+  // inner size in mm of merged compartments that form a rectangle and the free area for holes inside it (= area() in gridfinity.scad), from the corner of the plan
+  function area(all) {
+    const [L, R, F, B] = S.join, at = (parts, total, full, i) => total * parts.slice(0, i).reduce((a, v) => a + v, 0) / full + i * 1.2;
+    const across = (r) => width() * CELL - 2.9 + 1.4 * (L + R) - 1.2 * S.rows[r].x.length, along = S.ny * CELL - 2.9 + 1.4 * (F + B) - 1.2 * (S.rows.length - 1);
+    const deep = S.rows.map((r) => r.d), first = all[0][0], last = all.at(-1)[0], edge = (j) => (j ? 7.5 : 1.5);
+    const X = (r, i) => at(sizes(S.rows[r].x), across(r), width(), i);
+    const x0 = Math.max(...all.map(([r, i]) => X(r, i))), x1 = Math.min(...all.map(([r, i]) => X(r, i + 1) - 1.2));
+    const y0 = at(deep, along, S.ny, first), y1 = at(deep, along, S.ny, last + 1) - 1.2;
+    const [i] = [all[0][1]], end = i === S.rows[first].x.length;
+    const a = x0 + (i ? 0 : edge(L)), b = x1 - (end ? edge(R) : 0), c = y0 + (first ? 0 : edge(F)), e = y1 - (last === S.rows.length - 1 ? edge(B) : 0);
+    return { x: a + (L ? 0.05 : 1.45), y: c + (F ? 0.05 : 1.45), w: b - a, d: e - c, inner: [x1 - x0, y1 - y0] };
+  }
+  // a hole = [shape, x, y, width, length, depth, angle]; its outline around [0, 0]
+  function outline([kind, , , w, d, , angle]) {
+    const c = Math.cos(angle * Math.PI / 180), s = Math.sin(angle * Math.PI / 180), n = kind === 'hex' ? 6 : 48, out = [];
+    if (kind === 'rect') out.push([-w / 2, -d / 2], [w / 2, -d / 2], [w / 2, d / 2], [-w / 2, d / 2]);
+    else {
+      for (let k = 0; k < n; k++) {
+        const u = Math.cos(k * 2 * Math.PI / n), v = Math.sin(k * 2 * Math.PI / n), q = Math.min(w, d) / 2;
+        if (kind === 'slot') out.push([q * u + Math.sign(+u.toFixed(6)) * (w / 2 - q), q * v + Math.sign(+v.toFixed(6)) * (d / 2 - q)]);
+        else if (kind === 'ellipse') out.push([w / 2 * u, d / 2 * v]);
+        else out.push([u, v].map((z) => z * w / 2 / (kind === 'hex' ? Math.cos(Math.PI / 6) : 1)));
+      }
+    }
+    return out.map(([x, y]) => [x * c - y * s, x * s + y * c]);
+  }
+  const half = (a) => { const p = outline(a); return [0, 1].map((k) => Math.max(...p.map((q) => Math.abs(q[k])))); }; // all shapes are symmetrical
+  const deepest = () => S.height * 7 - 6.75; // divider height minus the floor
+  const tooBig = (a, o) => { const [w, d] = half(a); return 2 * w > o.w + 0.01 || 2 * d > o.d + 0.01; };
+  function keepIn(a, o) {
+    const [w, d] = half(a), put = (v, r, size) => (2 * r >= size ? size / 2 : Math.min(size - r, Math.max(r, v)));
+    a[1] = +put(a[1], w, o.w).toFixed(2); a[2] = +put(a[2], d, o.d).toFixed(2);
+    a[5] = Math.min(a[5], deepest());
+  }
+  // centers for n copies of a hole, evenly spaced over the area and clear of the other holes
+  function arrange(a, o, others, n) {
+    const [w, d] = half(a).map((v) => v * 2), most = (size, v) => Math.max(1, Math.floor((size + 1.2) / (v + 1.2) + EPS)), blocks = others.map((q) => [q[1], q[2], ...half(q)]);
+    let best = [];
+    let score = -1e9;
+    for (let i = 1; i <= most(o.w, w); i++) {
+      for (let j = 1; j <= most(o.d, d); j++) {
+        if (i * j > 120) break;
+        const gx = (o.w - i * w) / (i + 1), gy = (o.d - j * d) / (j + 1), free = [];
+        for (let y = 0; y < j; y++) {
+          for (let x = 0; x < i; x++) {
+            const q = [gx + w / 2 + x * (w + gx), gy + d / 2 + y * (d + gy)];
+            if (!blocks.some(([bx, by, bw, bd]) => Math.abs(bx - q[0]) < bw + w / 2 + 1.2 && Math.abs(by - q[1]) < bd + d / 2 + 1.2)) free.push(q);
+          }
+        }
+        const s = Math.min(free.length, n) * 1e4 - Math.max(0, free.length - n) * 100 - Math.abs(gx - gy);
+        if (s > score) { score = s; best = free.slice(0, n); }
+      }
+    }
+    return best;
+  }
+  const pickFill = (v) => v.find(Array.isArray) || v.find((b) => b) || '';
+  function settle() { // after every change: the filling belongs to the front compartment, holes stay inside
+    for (let j = S.rows.length - 2; j >= 0; j--) {
+      const r = S.rows[j], next = S.rows[j + 1];
+      if (r.x.length !== next.x.length || !r.x.every((v, n) => Math.abs(v - next.x[n]) < EPS) || !touching(j).every((q) => q[4])) continue;
+      r.d += next.d; r.o = next.o; r.b = r.b.map((v, n) => pickFill([v, next.b[n]])); // nothing is left of the divider
+      S.rows.splice(j + 1, 1);
+      if (sel && sel[0] > j) sel[0] -= 1;
+    }
+    const links = opened();
+    S.rows.forEach((r, i) => r.b.forEach((b, k) => {
+      const m = merged(i, k, links);
+      if (!m.box || m.all[0][0] !== i) return;
+      const fill = pickFill(m.all.map(([a, c]) => S.rows[a].b[c]));
+      m.all.forEach(([a, c], n) => { S.rows[a].b[c] = n ? '' : fill; });
+      if (Array.isArray(fill)) { const o = area(m.all); fill.forEach((a) => keepIn(a, o)); }
+    }));
+    const holes = sel && S.rows[sel[0]] && S.rows[sel[0]].b[sel[1]];
+    if (!Array.isArray(holes)) sel = null; else if (sel[2] >= holes.length) sel[2] = -1;
+  }
   const data = () => ({ nx: S.nx, ny: S.ny, height: S.height, narrow: S.narrow, scoop: S.scoop, lip: S.lip, join: [...S.join],
-    rows: S.rows.map((r) => [+r.d.toFixed(6), sizes(r.x), ...(r.b.some((v) => v) ? [[...r.b]] : [])]) });
+    rows: S.rows.map((r) => [+r.d.toFixed(6), sizes(r.x), ...(r.b.some((v) => v) ? [structuredClone(r.b)] : [])]), ...(opened().length ? { open: opened() } : {}) });
   const even = (n) => Array.from({ length: n - 1 }, (_, i) => width() * (i + 1) / n);
   // grid lines: cell edges and halves
   const linesX = () => Array.from({ length: S.nx * 2 - 1 }, (_, i) => (i + 1) / 2).map((v) => (v > S.nx - 1 ? (S.nx - 1 + width()) / 2 : v));
@@ -160,24 +305,28 @@ const viewGridfinity = (() => {
     S.nx = nx; S.narrow = narrow;
     if (narrow) S.join[1] = false;
     const f = width() / old;
-    S.rows.forEach((r) => { r.x = r.x.map((x) => x * f); });
+    S.rows.forEach((r) => { r.x = r.x.map((x) => x * f); r.o = r.o.map((q) => q.map((x) => x * f)); });
   }
   function open(box, title) {
     const total = box.rows.reduce((a, r) => a + r[0], 0);
-    S = { ...structuredClone(box), rows: [] };
+    const { open: links = [], ...rest } = structuredClone(box);
+    S = { ...rest, rows: [] };
+    sel = null;
     S.rows = box.rows.map(([d, widths, b]) => {
       const sum = widths.reduce((a, v) => a + v, 0);
       let c = 0;
-      return { d: d / total * box.ny, x: widths.slice(0, -1).map((v) => (c += v) / sum * width()), b: b ? [...b] : widths.map(() => '') };
+      return { d: d / total * box.ny, x: widths.slice(0, -1).map((v) => (c += v) / sum * width()), b: b ? structuredClone(b) : widths.map(() => ''), o: [] };
     });
+    links.forEach(([i, k, m]) => { const q = touching(i).find((v) => v[0] === k && v[1] === m); if (q) setOpen(S.rows[i], q[2], q[3], true); });
     name = title || '';
   }
   const label = (b) => b.name ? `${b.name} (${b.nx}×${b.ny}×${b.height})` : [`${b.nx}×${b.ny}×${b.height}`, tn(b.rows.reduce((a, r) => a + r[1].length, 0), '{n} compartment|{n} compartments'),
-    [...new Set(b.rows.flatMap((r) => r[2] || []).filter((v) => v))].join(', '),
+    [...new Set(b.rows.flatMap((r) => r[2] || []).filter((v) => v).map((v) => (Array.isArray(v) ? t('Solid with holes') : v)))].join(', '),
     b.join.some((v) => v) ? t('joined: {sides}', { sides: [t('Left'), t('Right'), t('Front'), t('Back side')].filter((_, i) => b.join[i]).join(', ') }) : '']
     .filter(Boolean).join(', ');
 
-  // Nearest thing to a click: a compartment (battery tool), an edge, a vertical line inside a row or a line across.
+  // Nearest thing to a click: a compartment (battery tool), an edge, a vertical line inside a row, a part of a divider across
+  // or a line for a new one.
   function hit(svg, e) {
     const q = new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.getScreenCTM().inverse());
     const x = q.x / CELL, y = S.ny - q.y / CELL;
@@ -194,8 +343,11 @@ const viewGridfinity = (() => {
     const X = nearest(x, linesX(), r.x), Y = nearest(y, Array.from({ length: S.ny * 2 - 1 }, (_, k) => (k + 1) / 2), borders);
     const dx = X == null ? 1e4 : Math.abs(X - x), dy = Y == null ? 1e4 : Math.abs(Y - y);
     if (dx === 1e4 && dy === 1e4) return null;
+    const j = borders.indexOf(Y), part = j < 0 || dx <= dy ? null : touching(j).find(([, , lo, hi]) => x >= lo && x <= hi);
+    if (part) return { j, part, line: [part[2] * CELL, (S.ny - Y) * CELL, part[3] * CELL, (S.ny - Y) * CELL] };
+    if (j >= 0 && dy < dx) return null;
     return dx <= dy ? { i, X, line: [X * CELL, (S.ny - from) * CELL, X * CELL, (S.ny - from - r.d) * CELL] }
-      : { Y, borders, line: [0, (S.ny - Y) * CELL, width() * CELL, (S.ny - Y) * CELL] };
+      : { Y, line: [0, (S.ny - Y) * CELL, width() * CELL, (S.ny - Y) * CELL] };
   }
   // A CR2032 is wider than half a cell: make room for one long row of them at the expense of the neighbour.
   const COIN = 20.8 / CELL;
@@ -209,31 +361,57 @@ const viewGridfinity = (() => {
   }
   function coinRoom(i, k) {
     const r = S.rows[i], w = sizes(r.x);
+    if (r.o.length || (i && S.rows[i - 1].o.length)) return; // merged compartments have to stay aligned
     if (w[k] >= r.d) widen(S.rows.map((q) => q.d), i, [S.join[2], S.join[3]]).forEach((d, n) => { S.rows[n].d = d; });
     else { let c = 0; r.x = widen(w, k, [S.join[0], S.join[1]]).slice(0, -1).map((v) => (c += v)); }
   }
   function apply(c) {
     if (c.cell != null) {
-      const b = S.rows[c.i].b;
-      b[c.cell] = b[c.cell] === tool ? '' : tool;
-      if (b[c.cell] === 'CR2032') coinRoom(c.i, c.cell);
+      const m = merged(c.i, c.cell), [i, k] = m.all[0], b = S.rows[i].b;
+      if (!m.box) { toast(t('Only a rectangular compartment can be filled.')); return; }
+      if (tool === SOLID) { if (!Array.isArray(b[k])) b[k] = []; sel = [i, k, -1]; return; }
+      if (Array.isArray(b[k]) && b[k].length) { toast(t('Remove the solid filling first.')); return; }
+      b[k] = b[k] === tool ? '' : tool;
+      if (b[k] === 'CR2032') coinRoom(i, k);
     } else if (c.side != null) S.join[c.side] = !S.join[c.side];
     else if (c.X != null) {
       const r = S.rows[c.i], j = r.x.findIndex((a) => Math.abs(a - c.X) < EPS);
       if (j < 0) {
         const n = r.x.filter((v) => v < c.X).length;
-        r.x.splice(n, 0, c.X); r.b.splice(n, 0, r.b[n]);
+        r.x.splice(n, 0, c.X); r.b.splice(n, 0, structuredClone(r.b[n]));
       } else { r.x.splice(j, 1); r.b.splice(j + 1, 1); }
+    } else if (c.part) {
+      const m = c.part[4] && merged(c.j, c.part[0]); // the divider comes back: both parts keep the filling
+      if (m && m.box) S.rows[c.j + 1].b[c.part[1]] = structuredClone(S.rows[m.all[0][0]].b[m.all[0][1]]);
+      setOpen(S.rows[c.j], c.part[2], c.part[3], !c.part[4]);
     } else {
-      const j = c.borders.findIndex((a) => Math.abs(a - c.Y) < EPS);
-      if (j >= 0) { S.rows[j].d += S.rows[j + 1].d; S.rows.splice(j + 1, 1); } else {
-        let from = 0, i = 0;
-        while (c.Y > from + S.rows[i].d) from += S.rows[i++].d;
-        const r = S.rows[i];
-        S.rows.splice(i + 1, 0, { d: from + r.d - c.Y, x: [...r.x], b: [...r.b] });
-        r.d = c.Y - from;
-      }
+      let from = 0, i = 0;
+      while (c.Y > from + S.rows[i].d) from += S.rows[i++].d;
+      const r = S.rows[i];
+      S.rows.splice(i + 1, 0, { d: from + r.d - c.Y, x: [...r.x], b: structuredClone(r.b), o: r.o });
+      r.d = c.Y - from; r.o = [];
     }
+  }
+
+  // a click that moves dividers: every hole stays where it is, in whichever block is there now
+  function solids() {
+    const links = opened();
+    return S.rows.flatMap((r, i) => r.b.flatMap((b, k) => { const m = Array.isArray(b) && merged(i, k, links); return m && m.box ? [{ b, o: area(m.all) }] : []; }));
+  }
+  function click(c) {
+    if (c.cell != null || c.side != null) { apply(c); return; }
+    const holes = solids().flatMap(({ b, o }) => b.map((q) => [q[0], q[1] + o.x, q[2] + o.y, ...q.slice(3)]));
+    apply(c);
+    settle();
+    const inside = ({ o }, [, x, y]) => x > o.x - 8 && x < o.x + o.w + 8 && y > o.y - 8 && y < o.y + o.d + 8; // 8 = margins at a joint
+    const off2 = ({ o }, [, x, y]) => Math.hypot(Math.max(0, o.x - x, x - o.x - o.w), Math.max(0, o.y - y, y - o.y - o.d));
+    const now = solids();
+    now.forEach(({ b }) => { b.length = 0; });
+    holes.forEach((q) => {
+      const to = now.filter((v) => inside(v, q)).sort((a, b) => off2(a, q) - off2(b, q))[0];
+      if (to && to.b.length < 120) to.b.push([q[0], q[1] - to.o.x, q[2] - to.o.y, ...q.slice(3)]);
+    });
+    if (sel) sel[2] = -1;
   }
 
   function drawPlan(svg, ghost) {
@@ -242,33 +420,46 @@ const viewGridfinity = (() => {
     if (S.narrow) out.push(svgEl('rect', { x: (S.nx - 1) * CELL, y: 0, width: 39.5, height: d, class: 'gf-narrow' }));
     linesX().forEach((x) => line(x * CELL, 0, x * CELL, d, x % 1 ? 'gf-half' : 'gf-line'));
     for (let y = 0.5; y < S.ny; y += 0.5) line(0, y * CELL, w, y * CELL, y % 1 ? 'gf-half' : 'gf-line');
-    const inner = d - 2.9 + 1.4 * (S.join[2] + S.join[3]) - 1.2 * (S.rows.length - 1);
+    const links = opened(), holes = [];
     let y = 0;
     S.rows.forEach((r, ri) => {
-      if (y > 0) line(0, Y(y), w, Y(y), 'gf-wall');
+      if (ri) touching(ri - 1).forEach(([, , lo, hi, gone]) => line(lo * CELL, Y(y), hi * CELL, Y(y), gone ? 'gf-gone' : 'gf-wall'));
       r.x.forEach((x) => line(x * CELL, Y(y), x * CELL, Y(y + r.d), 'gf-wall'));
-      const across = w - 2.9 + 1.4 * (S.join[0] + S.join[1]) - 1.2 * r.x.length;
       let x = 0;
       sizes(r.x).forEach((a, i) => {
-        const b = r.b[i], n = info.counts[`${ri} ${i} ${b}`];
-        const text = b ? b + (n ? ` ×${n}` : '') : `${Math.round(across * a / width())} × ${Math.round(inner * r.d / S.ny)}`;
+        const m = merged(ri, i, links), front = m.all[0][0] === ri, all = m.box ? m.all : [[ri, i]], left = x;
+        x += a;
+        if (m.box && !front) return; // drawn with the front one
+        const deep = all.reduce((q, [k]) => q + S.rows[k].d, 0), b = r.b[i], n = info.counts[`${ri} ${i} ${b}`], o = area(all), solid = Array.isArray(b);
+        const text = solid ? (b.length ? '' : t('solid')) : b ? b + (n ? ` ×${n}` : '') : o.inner.map((v) => Math.round(v)).join(' × ');
         if (b || tool) {
-          const cell = svgEl('rect', { x: x * CELL + 2, y: Y(y + r.d) + 2, width: Math.max(0, a * CELL - 4), height: Math.max(0, r.d * CELL - 4), rx: 2, class: b ? 'gf-bat' : 'gf-cell' });
+          const on = solid && tool === SOLID && sel && sel[0] === ri && sel[1] === i;
+          const cell = svgEl('rect', { x: left * CELL + 2, y: Y(y + deep) + 2, width: Math.max(0, a * CELL - 4), height: Math.max(0, deep * CELL - 4), rx: 2, class: (b ? 'gf-bat' : 'gf-cell') + (on ? ' on' : '') });
           if (tool) {
             for (const [k, v] of Object.entries({ tabindex: 0, role: 'button', 'data-cell': `${ri} ${i}`,
-              'aria-label': t('Row {r}, compartment {c}: {what}', { r: ri + 1, c: i + 1, what: b || t('empty') }) })) cell.setAttribute(k, v);
+              'aria-label': t('Row {r}, compartment {c}: {what}', { r: ri + 1, c: i + 1, what: solid ? t('Solid with holes') : b || t('empty') }) })) cell.setAttribute(k, v);
           }
           out.push(cell);
         }
-        if (a * CELL > text.length * 4.4 && r.d * CELL > 12) {
-          const tx = svgEl('text', { x: (x + a / 2) * CELL, y: Y(y + r.d / 2) + 3 });
+        if (solid) {
+          b.forEach((q, k) => {
+            const h1 = svgEl('polygon', { points: outline(q).map(([u, v]) => `${(o.x + q[1] + u).toFixed(2)},${(d - o.y - q[2] - v).toFixed(2)}`).join(' '),
+              class: 'gf-hole' + (tooBig(q, o) ? ' bad' : '') + (sel && sel[0] === ri && sel[1] === i && sel[2] === k ? ' on' : '') });
+            if (tool === SOLID) {
+              for (const [key, v] of Object.entries({ tabindex: 0, role: 'button', 'data-hole': `${ri} ${i} ${k}`, 'aria-label': t('Hole {n}: {what}', { n: k + 1, what: t(SHAPES[q[0]]) }) })) h1.setAttribute(key, v);
+            }
+            holes.push(h1);
+          });
+        }
+        if (text && a * CELL > text.length * 4.4 && deep * CELL > 12) {
+          const tx = svgEl('text', { x: (left + a / 2) * CELL, y: Y(y + deep / 2) + 3 });
           tx.textContent = text;
           out.push(tx);
         }
-        x += a;
       });
       y += r.d;
     });
+    out.push(...holes);
     if (ghost) line(...ghost, 'gf-ghost');
     edges().forEach(([a, b, c, e], i) => {
       if (!S.join[i]) { line(a, b, c, e, 'gf-edge'); return; }
@@ -374,9 +565,9 @@ const viewGridfinity = (() => {
   }
 
   /* ---------- controls ---------- */
-  function number(title, lo, hi, get, set) {
-    const val = h('input', { type: 'number', min: lo, max: hi, inputmode: 'numeric', 'aria-label': title, onchange: () => { set(clamp(val.value, lo, hi)); sync(); } });
-    const btn = (d, text, aria) => h('button', { type: 'button', class: 'icon-btn tonal', 'aria-label': t(aria, { name: title }), onclick: () => { set(clamp(get() + d, lo, hi)); sync(); } }, text);
+  function number(title, lo, hi, get, set, step = 1) {
+    const val = h('input', { type: 'number', min: lo, max: hi, step: step === 1 ? 1 : 'any', inputmode: step === 1 ? 'numeric' : 'decimal', 'aria-label': title, onchange: () => { set(clamp(val.value, lo, hi, step)); sync(); } });
+    const btn = (d, text, aria) => h('button', { type: 'button', class: 'icon-btn tonal', 'aria-label': t(aria, { name: title }), onclick: () => { set(clamp(get() + d, lo, hi, step)); sync(); } }, text);
     const less = btn(-1, '−', 'Less: {name}'), more = btn(1, '+', 'More: {name}');
     const el = h('div', { class: 'gf-num' }, h('span', { text: title }), h('div', null, less, val, more));
     function sync() { val.value = get(); less.disabled = get() <= lo; more.disabled = get() >= hi; }
@@ -394,20 +585,27 @@ const viewGridfinity = (() => {
 
   return () => {
     const g = gen;
-    let ghost = null, debounce = 0, running = false, again = false, library = {}, slotsKey = '', stock = [];
+    let ghost = null, drag = null, skip = false, copies = 0, debounce = 0, running = false, again = false, library = {}, slotsKey = '', stock = [];
 
     const nx = number(t('Width'), 1, 6, () => S.nx, (v) => { if (v !== S.nx) { setWidth(v, S.narrow); changed(); } });
     const ny = number(t('Depth'), 1, 6, () => S.ny, (v) => { if (v !== S.ny) { S.rows.forEach((r) => { r.d *= v / S.ny; }); S.ny = v; changed(); } });
-    const hi = number(t('Height'), 2, 6, () => S.height, (v) => { if (v !== S.height) { S.height = v; changed(); } });
+    const hi = number(t('Height'), 2, 6, () => S.height, (v) => {
+      if (v === S.height) return;
+      const bottom = deepest() - 0.01; // holes down to the floor stay that deep, settle() trims them
+      S.height = v;
+      S.rows.forEach((r) => r.b.forEach((b) => { if (Array.isArray(b)) b.forEach((a) => { if (a[5] >= bottom) a[5] = 99; }); }));
+      changed();
+    });
     const rows = number(t('Rows'), 1, 12, () => S.rows.length, (v) => {
       if (v === S.rows.length) return;
-      S.rows = Array.from({ length: v }, (_, i) => { const r = S.rows[i] || S.rows.at(-1); return { d: S.ny / v, x: [...r.x], b: [...r.b] }; });
+      S.rows = Array.from({ length: v }, (_, i) => { const r = S.rows[i] || S.rows.at(-1); return { d: S.ny / v, x: [...r.x], b: structuredClone(r.b), o: i < S.rows.length && i < v - 1 ? r.o : [] }; });
       changed();
     });
     const size = h('p', { class: 'muted small', role: 'status' });
     const tools = h('div', { class: 'chips', style: 'flex-wrap:wrap', role: 'group', 'aria-label': t('What a click on the plan does') });
     const hint = h('p', { class: 'muted small' });
     const plan = svgEl('svg', { class: 'gf-plan', role: 'group', 'aria-label': t('Plan of the box') });
+    const block = h('div', { class: 'stack', hidden: true });
     const perRow = h('div', { class: 'gf-nums' });
     const problem = h('div', { role: 'alert' });
     const canvas = h('canvas', { class: 'gf-3d', tabindex: '0', role: 'img', 'aria-label': t('Box preview, rotate with the arrow keys or by dragging') });
@@ -470,7 +668,7 @@ const viewGridfinity = (() => {
 
     put(view, page(pageHead('Gridfinity', t('Gridfinity boxes')), h('div', { class: 'gf' },
       h('div', { class: 'stack' },
-        h('div', { class: 'card stack' }, h('div', { class: 'gf-nums' }, nx, ny, hi), size, tools, hint, problem, plan, h('p', { class: 'muted small gf-front', text: t('front of the drawer') }),
+        h('div', { class: 'card stack' }, h('div', { class: 'gf-nums' }, nx, ny, hi), size, tools, hint, problem, plan, h('p', { class: 'muted small gf-front', text: t('front of the drawer') }), block,
           h('div', { class: 'gf-nums' }, rows), h('p', { class: 'muted small', text: t('Compartments in each row') }), perRow),
         h('div', { class: 'card stack' }, head('box', t('Preview')),
           gl ? [shown, big] : note('warn', 'alert', t('This browser cannot show the 3D preview.')))),
@@ -564,11 +762,53 @@ const viewGridfinity = (() => {
     }
 
     function drawTools() {
-      put(tools, ['', ...BATTERIES].map((b) => h('button', { type: 'button', class: 'chip' + (b === tool ? ' on' : ''), 'aria-pressed': b === tool ? 'true' : 'false',
-        onclick: () => { tool = b; drawTools(); drawPlan(plan); } }, b === 'CR2032' ? t('CR2032 and 1632') : b || t('Dividers'))));
-      hint.textContent = !tool ? t('Click a grid line to add a divider, click again to remove it. Click an edge to open that side for joining.')
+      put(tools, ['', SOLID, ...BATTERIES].map((b) => h('button', { type: 'button', class: 'chip' + (b === tool ? ' on' : ''), 'aria-pressed': b === tool ? 'true' : 'false',
+        onclick: () => { tool = b; drawTools(); drawPlan(plan); drawBlock(); } }, b === SOLID ? t('Solid with holes') : b === 'CR2032' ? t('CR2032 and 1632') : b || t('Dividers'))));
+      hint.textContent = !tool ? t('Click a grid line to add a divider. Click a divider to remove only that part of it, click the gap to put it back. Click an edge to open that side for joining.')
+        : tool === SOLID ? t('Click a compartment to fill it with a solid block, then add holes to it below.')
         : COINS.includes(tool) ? t('Click a compartment to fill it with slots for {type} standing on edge. Click again to remove them.', { type: tool })
           : t('Click a compartment to fill it with holders for {type} standing upright. Click again to remove them.', { type: tool });
+    }
+    function drawBlock() { // holes of the selected solid block
+      const list2 = tool === SOLID && sel ? S.rows[sel[0]].b[sel[1]] : null;
+      block.hidden = !list2;
+      if (!list2) { block.replaceChildren(); return; }
+      const o = area(merged(sel[0], sel[1]).all), a = list2[sel[2]];
+      const addHole = (q) => {
+        if (list2.length >= 120) return; // MAX_HOLES in gridfinity.py
+        const [spot] = arrange(q, o, list2, 1);
+        [q[1], q[2]] = spot || [o.w / 2, o.d / 2];
+        sel[2] = list2.push(q) - 1;
+        changed();
+      };
+      const num = (title, lo, hi2, k, step = 0.5) => number(title, lo, hi2, () => a[k], (v) => { a[k] = v; if (k === 3 && (a[0] === 'circle' || a[0] === 'hex')) a[4] = v; changed(); }, step);
+      const round = a && (a[0] === 'circle' || a[0] === 'hex');
+      const same = a ? list2.filter((q) => [0, 3, 4, 5, 6].every((k) => q[k] === a[k])).length : 0;
+      const many = a ? number(t('How many'), 1, 120, () => copies || same, (v) => { copies = v; }) : null;
+      put(block, h('b', { text: t('Holes in the block') }),
+        h('div', { class: 'chips', style: 'flex-wrap:wrap', role: 'group', 'aria-label': t('Add a hole') }, Object.entries(SHAPES).map(([kind, title]) => h('button', { type: 'button', class: 'chip',
+          'aria-label': `${t('Add a hole')}: ${t(title)}`, onclick: () => { copies = 0; addHole([kind, 0, 0, ...SIZES[kind].map((v) => Math.max(5, Math.min(v, Math.floor(Math.min(o.w, o.d))))), deepest(), 0]); } }, `+ ${t(title)}`))),
+        list2.length ? h('p', { class: 'muted small', text: t('Drag a hole on the plan to move it, or use the arrow keys. Holes may overlap. The sizes are those of the hole, add some clearance to the size of the tool.') }) : null,
+        a ? [h('div', { class: 'gf-nums gf-sizes' },
+          num(t(a[0] === 'circle' ? 'Diameter' : a[0] === 'hex' ? 'Across flats' : 'Hole width'), 2, 250, 3), round ? null : num(t('Hole length'), 2, 250, 4), num(t('Hole depth'), 1, deepest(), 5, 0.25),
+          a[0] === 'circle' ? null : num(t('Angle'), -180, 180, 6, 1), num(t('Center from the left'), 0, +o.w.toFixed(1), 1), num(t('Center from the front'), 0, +o.d.toFixed(1), 2)),
+        tooBig(a, o) ? note('warn', 'alert', t('This hole reaches out of the free area and will be cut off.')) : null,
+        h('div', { class: 'gf-nums' }, many, h('button', { type: 'button', class: 'btn tonal', onclick: () => {
+          const n = copies || same, others = list2.filter((q) => ![0, 3, 4, 5, 6].every((k) => q[k] === a[k])), spots = arrange(a, o, others, Math.min(n, 120 - others.length));
+          if (!spots.length) { toast(t('Only {n} fit.', { n: 0 })); return; }
+          if (spots.length < n) toast(t('Only {n} fit.', { n: spots.length }));
+          list2.splice(0, list2.length, ...others, ...spots.map(([x, y]) => [a[0], x, y, ...a.slice(3)]));
+          sel[2] = others.length; copies = 0;
+          changed();
+        } }, t('Arrange evenly'))),
+        h('p', { class: 'muted small', text: t('Arranges copies of the selected hole, other holes stay where they are.') }),
+        h('div', { class: 'actions' }, h('button', { type: 'button', class: 'btn tonal', onclick: () => addHole([...a]) }, t('Copy')),
+          h('button', { type: 'button', class: 'btn tonal', onclick: () => { list2.splice(sel[2], 1); sel[2] = -1; changed(); } }, icon('trash'), t('Delete the hole')))] : null,
+        h('button', { type: 'button', class: 'btn text', onclick: async () => {
+          const [i, k] = sel;
+          if (list2.length && !(await confirmDialog(t('Remove the filling with all its holes?'), [], t('Remove the filling'), true))) return;
+          if (g === gen && S.rows[i] && S.rows[i].b[k] === list2) { S.rows[i].b[k] = ''; changed(); }
+        } }, t('Remove the filling')));
     }
     function draw() {
       [nx, ny, hi, rows, pieces, narrow, scoop, lip].forEach((c) => c.sync());
@@ -577,16 +817,18 @@ const viewGridfinity = (() => {
       size.textContent = t('{w} × {d} × {h} mm.', { w: mm(w), d: mm(d), h: mm(S.height * 7 + LIP) })
         + (info.top > S.height * 7 ? ' ' + t('{h} mm with the batteries in, no other box fits on top.', { h: mm(info.top) }) : '');
       put(perRow, S.rows.map((r, i) => number(S.rows.length > 1 && i === 0 ? t('Row {n} (front)', { n: 1 }) : S.rows.length > 1 && i === S.rows.length - 1 ? t('Row {n} (back)', { n: i + 1 }) : t('Row {n}', { n: i + 1 }),
-        1, 24, () => r.x.length + 1, (v) => { if (v !== r.x.length + 1) { r.x = even(v); r.b = Array.from({ length: v }, (_, j) => r.b[j] ?? r.b.at(-1)); changed(); } })));
+        1, 24, () => r.x.length + 1, (v) => { if (v !== r.x.length + 1) { r.x = even(v); r.b = Array.from({ length: v }, (_, j) => structuredClone(r.b[j] ?? r.b.at(-1))); changed(); } })));
       put(joins, [t('Left'), t('Right'), t('Front'), t('Back side')].map((s, i) => h('button', { type: 'button', class: 'chip' + (S.join[i] ? ' on' : ''),
         'aria-pressed': S.join[i] ? 'true' : 'false', disabled: i === 1 && S.narrow, onclick: () => { S.join[i] = !S.join[i]; changed(); } }, s)));
       joinNote.hidden = !S.join.some((v) => v);
       put(problem, error ? note('err', 'alert', error) : null);
       drawPlan(plan);
+      drawBlock();
       drawFilaments();
     }
     function changed() {
       ghost = null;
+      settle();
       const at = document.activeElement, label2 = at && view.contains(at) ? at.getAttribute('aria-label') : null;
       draw();
       if (label2 && !at.isConnected) [...view.querySelectorAll('[aria-label]')].find((e) => e.getAttribute('aria-label') === label2)?.focus(); // redrawn control keeps the focus
@@ -616,10 +858,52 @@ const viewGridfinity = (() => {
       if (again) { again = false; preview(); }
     }
 
+    const hole = (e) => { const k = tool === SOLID && e.target.getAttribute && e.target.getAttribute('data-hole'); return k ? k.split(' ').map(Number) : null; };
+    const point = (e) => { const q = new DOMPoint(e.clientX, e.clientY).matrixTransform(plan.getScreenCTM().inverse()); return [q.x, -q.y]; };
+    plan.addEventListener('pointerdown', (e) => {
+      skip = false;
+      const at = hole(e);
+      if (!at || e.button) return;
+      e.preventDefault(); // no text selection while dragging
+      skip = true; // the click that follows does not select the compartment
+      if (String(sel) !== String(at)) copies = 0;
+      sel = at;
+      const a = S.rows[at[0]].b[at[1]][at[2]];
+      drag = { id: e.pointerId, a, from: point(e), x: a[1], y: a[2], o: area(merged(at[0], at[1]).all) };
+      plan.setPointerCapture(e.pointerId);
+      drawPlan(plan);
+      drawBlock();
+      plan.querySelector(`[data-hole="${at.join(' ')}"]`)?.focus();
+    });
+    plan.addEventListener('pointermove', (e) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      const [x, y] = point(e), { a, o } = drag;
+      a[1] = clamp(drag.x + x - drag.from[0], 0, 260, 0.5); a[2] = clamp(drag.y + y - drag.from[1], 0, 260, 0.5);
+      keepIn(a, o);
+      drawPlan(plan);
+    });
+    ['pointerup', 'pointercancel'].forEach((ev) => plan.addEventListener(ev, (e) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      const moved = drag.a[1] !== drag.x || drag.a[2] !== drag.y;
+      drag = null;
+      if (moved) changed();
+    }));
     plan.addEventListener('pointermove', (e) => { const c = e.pointerType === 'mouse' && !tool && hit(plan, e); const l = (c && c.line) || null; if (String(l) !== String(ghost)) { ghost = l; drawPlan(plan, ghost); } });
     plan.addEventListener('pointerleave', () => { if (ghost) { ghost = null; drawPlan(plan); } });
-    plan.addEventListener('click', (e) => { const c = hit(plan, e); if (c) { apply(c); changed(); } });
+    plan.addEventListener('click', (e) => { if (skip) { skip = false; return; } copies = 0; const c = hit(plan, e); if (c) { click(c); changed(); } });
     plan.addEventListener('keydown', (e) => {
+      const at = hole(e);
+      if (at) {
+        const step = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }[e.key], list2 = S.rows[at[0]].b[at[1]];
+        if (!step && !['Enter', ' ', 'Delete'].includes(e.key)) return;
+        e.preventDefault();
+        sel = at;
+        if (step) { list2[at[2]][1] += step[0]; list2[at[2]][2] += step[1]; }
+        if (e.key === 'Delete') { list2.splice(at[2], 1); sel[2] = -1; }
+        changed();
+        plan.querySelector(`[data-hole="${at.join(' ')}"]`)?.focus();
+        return;
+      }
       const key = e.target.getAttribute && e.target.getAttribute('data-cell');
       if (!key || (e.key !== 'Enter' && e.key !== ' ')) return;
       e.preventDefault();

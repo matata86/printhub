@@ -25,11 +25,12 @@ While a print runs, the add-on sends a live notification (progress, time left, m
 
 The **Boxes** tab draws Gridfinity boxes (42 mm grid, 7 mm height units, up to 6 × 6 cells) without any modelling:
 
-1. Set the width, depth and height. Click the grid lines in the plan to add or remove dividers, or set the number of rows and compartments.
+1. Set the width, depth and height. Click the grid lines in the plan to add or remove dividers, or set the number of rows and compartments. A click on a divider between rows removes only the part you clicked, a click on the gap puts it back.
 2. To store batteries, pick a battery type and click a compartment. AA, AAA, 18650, 21700 and 9V stand upright in evenly spaced holes in a closed block with sparse infill, so no dirt falls between them; coin cells (CR2032, which also takes CR1632, and LR44) stand on edge in slots, in one continuous row. When the box is low or the compartment shallow, the editor makes the row deeper at the expense of its neighbour. The page shows the total height with the batteries in: check it against your drawer, and note that nothing can be stacked on such a box.
-3. Choose the filament of the box and of the lip: an AMS slot, or **Other** for a spool that is not in the AMS (from the stock of the PrintHub integration, or your own material and color). Load it into the AMS before you start the print. Both filaments must be the same material.
-4. **Slice this box**, or collect more boxes with **Add to print** and slice them as one job. Several plates are made when one is not enough.
-5. On a computer you can choose **Open in Bambu Studio** instead of slicing in Home Assistant. The browser asks whether to start Studio, and Studio warns about a file from an unknown source; confirm both. Studio needs its network plugin installed and must be able to reach the address you opened Home Assistant on. The file link is valid for 15 minutes.
+3. For tools and small parts pick **Solid with holes**, click a compartment and add circles, ellipses, rectangles, oval slots or hexagons. Drag them on the plan, set their size, depth and angle, or let copies arrange themselves evenly. The sizes are those of the hole, so add some clearance. Only a rectangular compartment can be filled.
+4. Choose the filament of the box and of the lip: an AMS slot, or **Other** for a spool that is not in the AMS (from the stock of the PrintHub integration, or your own material and color). Load it into the AMS before you start the print. Both filaments must be the same material.
+5. **Slice this box**, or collect more boxes with **Add to print** and slice them as one job. Several plates are made when one is not enough.
+6. On a computer you can choose **Open in Bambu Studio** instead of slicing in Home Assistant. The browser asks whether to start Studio, and Studio warns about a file from an unknown source; confirm both. Studio needs its network plugin installed and must be able to reach the address you opened Home Assistant on. The file link is valid for 15 minutes.
 
 The button in the corner of the preview enlarges it; in the large preview drag to rotate the box and zoom with the wheel or two fingers.
 

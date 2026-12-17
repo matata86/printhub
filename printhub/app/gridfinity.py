@@ -1,7 +1,9 @@
 """Gridfinity boxes: checks the box from the panel, runs OpenSCAD (WebAssembly in Node) and writes a multi-plate 3MF.
 
-A box is {nx, ny, height, narrow, scoop, lip, join: [left, right, front, back], rows: [[depth, [widths], [batteries]?], ...]}
-with rows front to back and depths and widths in grid cells; gridfinity.scad draws it.
+A box is {nx, ny, height, narrow, scoop, lip, join: [left, right, front, back], rows: [[depth, [widths], [fillings]?], ...], open?: [[r, i, k], ...]}
+with rows front to back and depths and widths in grid cells; gridfinity.scad draws it. A filling is "" (none), a battery or the list of holes
+in a solid block: [[shape, x, y, width, length, depth, angle], ...] in mm, x and y of the center from the front left corner of the free area.
+open = no divider between compartment i of row r and compartment k of the row behind it; a filling of merged compartments belongs to the front one.
 """
 import asyncio
 import json
@@ -23,11 +25,13 @@ log = logging.getLogger("p2st.gridfinity")
 SCAD = Path(__file__).with_name("gridfinity.scad")
 OPENSCAD = os.environ.get("P2ST_OPENSCAD", "/opt/p2st/openscad.js")
 BATTERIES = ("AA", "AAA", "CR2032", "LR44", "9V", "18650", "21700")  # = BATTERIES in gridfinity.scad
+SHAPES = ("circle", "ellipse", "rect", "slot", "hex")  # = hole() in gridfinity.scad
+MAX_HOLES = 120                     # per compartment
 MAX_BOXES, MAX_COPIES, MAX_PIECES, MAX_SAVED = 40, 20, 60, 200
 BED, MARGIN, GAP = 256, 1.8, 3      # P2S plate in mm, free edge, distance between the parts
 STRIDE = BED * 1.2                  # distance of the plates in a Bambu Studio project
 COLOR = re.compile(r"#[0-9A-Fa-f]{6}")
-BATTERY_INFILL = "8%"  # the block between the batteries carries nothing, it is only closed so that no dirt falls in
+BATTERY_INFILL = "8%"  # the block around batteries and holes carries nothing, it is only closed so that no dirt falls in
 _one = asyncio.Semaphore(1)         # one OpenSCAD at a time, Home Assistant shares the host
 
 
@@ -44,6 +48,51 @@ def _ratios(v, mm: float, cells: int) -> list[float]:
     if min(v) / sum(v) * (mm - 2.4 - 1.2 * (len(v) - 1)) < 8:
         raise GridError(tr("A compartment would be narrower than 8 mm."))
     return [round(x / sum(v) * cells, 3) for x in v]
+
+
+def _filling(f):
+    """One entry of the list of fillings."""
+    if isinstance(f, str) and (f == "" or f in BATTERIES):
+        return f
+    if not isinstance(f, list) or len(f) > MAX_HOLES:
+        raise GridError(tr("Invalid box."))
+    for h in f:
+        if not (isinstance(h, list) and len(h) == 7 and isinstance(h[0], str) and h[0] in SHAPES and all(
+                type(v) in (int, float) and lo <= v <= hi for v, (lo, hi) in zip(h[1:], ((0, 260), (0, 260), (2, 260), (2, 260), (1, 50), (-360, 360))))):
+            raise GridError(tr("Invalid box."))
+    return [[h[0], *(round(v, 2) for v in h[1:])] for h in f]
+
+
+def _merged(rows: list, joined) -> list:
+    """Checks the removed parts of the dividers and that every filled compartment stays a rectangle."""
+    if not (isinstance(joined, list) and len(joined) <= 300 and all(
+            isinstance(o, list) and len(o) == 3 and all(type(v) is int and v >= 0 for v in o) for o in joined)):
+        raise GridError(tr("Invalid box."))
+    def side(r, i):
+        w = rows[r][1]
+        return sum(w[:i]), sum(w[:i + 1])
+    joined = sorted({tuple(o) for o in joined})
+    for r, i, k in joined:
+        if r + 1 >= len(rows) or i >= len(rows[r][1]) or k >= len(rows[r + 1][1]):
+            raise GridError(tr("Invalid box."))
+        (a, b), (c, d) = side(r, i), side(r + 1, k)
+        if min(b, d) - max(a, c) < .09:  # in cells; narrower parts hide behind the dividers
+            raise GridError(tr("Invalid box."))
+        for fill in (rows[r][2][i] if len(rows[r]) > 2 else "", rows[r + 1][2][k] if len(rows[r + 1]) > 2 else ""):
+            if fill != "" and (abs(a - c) > .02 or abs(b - d) > .02):
+                raise GridError(tr("Only a rectangular compartment can be filled. Put the divider back or remove the filling."))
+        if len(rows[r + 1]) > 2 and rows[r + 1][2][k] != "":
+            raise GridError(tr("Invalid box."))
+    for r, row in enumerate(rows):  # the rest of a filled stack
+        for i, fill in enumerate(row[2] if len(row) > 2 else []):
+            at = (r, i)
+            while fill != "" and (up := [o for o in joined if o[:2] == at]):
+                nxt = (at[0] + 1, up[0][2])
+                (a, b), (c, d) = side(*at), side(*nxt)
+                if len(up) > 1 or abs(a - c) > .02 or abs(b - d) > .02 or sum(o[0] + 1 == nxt[0] and o[2] == nxt[1] for o in joined) > 1:
+                    raise GridError(tr("Only a rectangular compartment can be filled. Put the divider back or remove the filling."))
+                at = nxt
+    return [list(o) for o in joined]
 
 
 def check(d) -> dict:
@@ -71,11 +120,14 @@ def check(d) -> dict:
     for depth, r in zip(depths, rows):
         row = [depth, _ratios(r[1], box["nx"] * 42 - (2.5 if box["narrow"] else 0) - .5, box["nx"])]
         if len(r) == 3:
-            if not (isinstance(r[2], list) and len(r[2]) == len(r[1]) and all(isinstance(b, str) and (b == "" or b in BATTERIES) for b in r[2])):
+            if not (isinstance(r[2], list) and len(r[2]) == len(r[1])):
                 raise bad
-            if any(r[2]):
-                row.append(list(r[2]))
+            fills = [_filling(f) for f in r[2]]
+            if any(f != "" for f in fills):
+                row.append(fills)
         box["rows"].append(row)
+    if d.get("open") and (joined := _merged(box["rows"], d["open"])):
+        box["open"] = joined
     return box
 
 
@@ -84,7 +136,7 @@ def clean_name(name) -> str:
 
 
 def default_name(box: dict) -> str:
-    cells = sorted({b for r in box["rows"] if len(r) == 3 for b in r[2] if b})
+    cells = sorted({b if isinstance(b, str) else "holes" for r in box["rows"] if len(r) == 3 for b in r[2] if b != ""})
     return " ".join([f"{box['nx']}x{box['ny']}x{box['height']}", *cells])
 
 
@@ -165,7 +217,7 @@ class Library:
 
 def _defs(box: dict) -> dict:
     return {"nx": box["nx"], "ny": box["ny"], "height": box["height"], "narrow": box["narrow"],
-            "scoop": 8 if box["scoop"] else 0, "join": [int(x) for x in box["join"]], "rows": box["rows"]}
+            "scoop": 8 if box["scoop"] else 0, "join": [int(x) for x in box["join"]], "rows": box["rows"], "open": box.get("open", [])}
 
 
 async def _openscad(defs: dict, height: int = 99) -> tuple[str, list]:
@@ -346,7 +398,7 @@ async def build(spec: dict, path: Path, studio: bool = False) -> int:
         for part in (("body", "lip") if box["lip"] else ("",)):
             off, _ = await _openscad({**_defs(box), "part": part}, box["height"])
             meshes.append(await asyncio.to_thread(parse_off, off))
-        sparse = any(b for row in box["rows"] for b in (row[2] if len(row) > 2 else []))
+        sparse = any(b != "" for row in box["rows"] for b in (row[2] if len(row) > 2 else []))
         parts.append({"name": x["name"], "count": x["count"], "meshes": meshes, "infill": BATTERY_INFILL if sparse else None})
     for part, height, n in joints(spec["boxes"]):
         off, _ = await _openscad({"height": height, "part": part})
@@ -356,7 +408,7 @@ async def build(spec: dict, path: Path, studio: bool = False) -> int:
 
 
 def profiles(spec: dict, bed_type: str | None = None) -> dict:
-    """P2S profiles for boxes: 2 walls and 15 % infill are enough (BATTERY_INFILL in boxes with batteries); no brim, 6 cells would not fit on the plate with it."""
+    """P2S profiles for boxes: 2 walls and 15 % infill are enough (BATTERY_INFILL in boxes with a filling); no brim, 6 cells would not fit on the plate with it."""
     over = {"wall_loops": "2", "sparse_infill_density": "15%", "brim_type": "no_brim", "enable_prime_tower": "0",
             "curr_bed_type": bed_type or "Textured PEI Plate"}  # the slicer's own default, Cool Plate, refuses PETG
     return {"printer": _stub(MACHINE, "machine"), "process": process_stub(0.20, over),
