@@ -2,11 +2,13 @@
 import asyncio
 import logging
 import re
+import secrets
 import tempfile
 from pathlib import Path
 from urllib.parse import unquote
 
 import aiohttp
+import time
 from aiohttp import web
 
 from . import gridfinity, i18n, logsafe, settings, threemf, thumbs
@@ -37,6 +39,7 @@ SLICER = web.AppKey("slicer", Slicer)
 LISTENER = web.AppKey("listener", asyncio.Task)
 LIVE = web.AppKey("live", asyncio.Task)
 BOXES = web.AppKey("boxes", gridfinity.Library)
+STUDIO_TTL = 900  # seconds a 3MF for Bambu Studio can be downloaded
 
 
 def jerr(status: int, message: str) -> web.Response:
@@ -402,8 +405,35 @@ async def grid_delete(request: web.Request) -> web.Response:
     return web.json_response({"ok": True})
 
 
+async def grid_stock(request: web.Request) -> web.Response:
+    """Filaments on the shelf from the PrintHub integration (optional), to slice for a spool that is not in the AMS."""
+    try:
+        items = (await request.app[HAK].ws_call({"type": "filament_stock/items"}) or {}).get("items") or []
+    except HAError:
+        items = []  # integration not installed
+    out = [{"type": t, "color": i["hex"], "name": i.get("label") or "", "grams": round(i.get("grams") or 0)} for i in items
+           if (t := gridfinity.base_type(i.get("material") or "")) in gridfinity.KNOWN_TYPES
+           and gridfinity.COLOR.fullmatch(i.get("hex") or "") and (i.get("grams") or 0) > 0]
+    return web.json_response({"items": sorted(out, key=lambda i: (i["type"] != "PETG", i["type"], i["name"].lower()))})
+
+
 async def grid_print(request: web.Request) -> web.Response:
     return web.json_response({"job_id": request.app[JOBS].create_from_boxes(gridfinity.check_print(await body(request)))["id"]})
+
+
+async def grid_studio(request: web.Request) -> web.Response:
+    """3MF for Bambu Studio on the user's computer: a signed Home Assistant link, because Studio downloads it without a login."""
+    cfg, spec = request.app[CFG], gridfinity.check_print(await body(request))
+    folder = cfg.media_dir / "p2s"
+    folder.mkdir(parents=True, exist_ok=True)
+    for old in folder.glob("studio-*"):
+        if time.time() - old.stat().st_mtime > STUDIO_TTL:
+            old.unlink(missing_ok=True)
+    f = folder / f"studio-{secrets.token_hex(8)}.png"  # Home Assistant serves only image, audio and video names from /media
+    await gridfinity.build(spec, f, studio=True)
+    url = await request.app[HAK].ws_call({"type": "auth/sign_path", "path": f"/media/local/p2s/{f.name}", "expires": STUDIO_TTL})
+    name = re.sub(r"[^\w+-]+", "_", gridfinity.title(spec)).strip("_")[:60] or "gridfinity"
+    return web.json_response({"path": url["path"], "name": f"{name}.3mf"})
 
 
 # --- static -------------------------------------------------------------------------------------
@@ -497,6 +527,8 @@ def create_app(cfg: settings.Settings) -> web.Application:
     r.add_post("/api/gridfinity/library", grid_save)
     r.add_delete("/api/gridfinity/library/{name}", grid_delete)
     r.add_post("/api/gridfinity/print", grid_print)
+    r.add_post("/api/gridfinity/studio", grid_studio)
+    r.add_get("/api/gridfinity/stock", grid_stock)
     r.add_get("/thumb", thumb)
     r.add_get("/api/printer/camera.jpg", printer_image("camera"))
     r.add_get("/api/printer/cover", printer_image("cover"))

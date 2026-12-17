@@ -87,45 +87,50 @@ module joint_holes() sides() {
     }
 }
 
-// Batteries: round cells and 9V stand in rings packed as densely as possible, coin cells stand on edge in slots.
-// [name, width across (diameter), length (coin cells: thickness; 9V: depth), height when stored, kind, hole goes down into the feet?]
+// Batteries: round cells and 9V stand in a straight, evenly spaced grid of rings, coin cells stand on edge in slots.
+// [name, width across (diameter), length (coin cells: thickness; 9V: depth), height when stored, kind, floor]
 // 18650 and 21700 are counted with the longer protected cells; the CR2032 slot also takes CR2025, CR2016 and CR1632.
-// AAA and 9V stand in the feet (floor at 1 mm) so that they fit into a 50 mm drawer; the holes then keep clear of the grid lines.
-BATTERIES = [["AA", 14.5, 14.5, 50.5, "round", false], ["AAA", 10.5, 10.5, 44.5, "round", true], ["CR2032", 20, 3.2, 20, "coin", false], ["LR44", 11.6, 5.4, 11.6, "coin", false],
-             ["9V", 26.5, 17.5, 48.5, "block", true], ["18650", 19, 19, 71, "round", false], ["21700", 21.7, 21.7, 75, "round", false]];
-bw = 0.9;              // wall between two batteries, 2 lines (calibration knob: more = easier to grab, fewer batteries); 0.9 lets 3 x 3 AAA into a foot
+// To fit into a 50 mm drawer, AAA has a floor of 2 layers (over the 0.5 mm gaps between the feet) and 9V stands in the feet,
+// one per foot at most, because its holes have to keep clear of the grid lines.
+BATTERIES = [["AA", 14.5, 14.5, 50.5, "round", zf], ["AAA", 10.5, 10.5, 44.5, "round", 5.2], ["CR2032", 20, 3.2, 20, "coin", zf], ["LR44", 11.6, 5.4, 11.6, "coin", zf],
+             ["9V", 26.5, 17.5, 48.5, "block", 1], ["18650", 19, 19, 71, "round", zf], ["21700", 21.7, 21.7, 75, "round", zf]];
+bw = 0.9;              // wall between two batteries, 2 lines (calibration knob: more = easier to grab, fewer batteries)
 hold = 15;             // how deep a standing battery sits, the rest sticks out for the fingers
-zd = 1;                // floor of the holes in the feet
 function battery(r, i) = is_undef(rows[r][2]) || rows[r][2][i] == "" ? undef : BATTERIES[search([rows[r][2][i]], BATTERIES)[0]];
 function coin(b) = b[4] == "coin";
-function floor_z(b) = b[5] ? zd : zf;
+function floor_z(b) = b[5];
 function top_z(b) = coin(b) ? zf + b[3]*.55 : min(zp, floor_z(b) + hold);   // top of the rings
 // free area of a compartment [x0, x1, y0, y1]: clear of the clips and wedges of a joint, 1.5 mm from an outer wall (lip overhang)
 function area(r, i) = let (n = len(rows[r][1])-1, m = len(rows)-1, j = 6.6 + (coin(battery(r, i)) ? 0 : bw))
     [px(r, i) + (i > 0 ? 0 : L ? j : 1.5), px(r, i+1) - tp - (i < n ? 0 : P ? j : 1.5),
      py(r) + (r > 0 ? 0 : F ? j : 1.5), py(r+1) - tp - (r < m ? 0 : B ? j : 1.5)];
-// the part of it above each foot, for holes that go down into the feet (3.4 mm from the grid lines leaves a 1 mm wall)
-function foot_areas(o) = [for (i = [0:nx-1], j = [0:ny-1]) let (y = (j - ny/2)*u, q = [max(o[0], zx(i) + 3.4), min(o[1], zx(i) + sx(i) - 3.4), max(o[2], y + 3.4), min(o[3], y + u - 3.4)])
-    if (q[1] > q[0] && q[3] > q[2]) q];
+// the part of it above each foot, for holes that go down into the feet (3.4 mm from the grid lines leaves a 1 mm wall): allowed centers of an item of size s along one axis
+function feet_x(o, s) = [for (i = [0:nx-1]) let (a = max(o[0], zx(i) + 3.4) + s/2, b = min(o[1], zx(i) + sx(i) - 3.4) - s/2) if (b >= a) [a, b, zx(i) + sx(i)/2]];
+function feet_y(o, s) = [for (j = [0:ny-1]) let (y = (j - ny/2)*u, a = max(o[2], y + 3.4) + s/2, b = min(o[3], y + u - 3.4) - s/2) if (b >= a) [a, b, y + u/2]];
+// evenly spaced centers inside these intervals: the most of them, then one in the middle of every foot, then the best centered
+function inside(v, c) = len([for (q = v) if (c >= q[0] - eps && c <= q[1] + eps) 1]) > 0;
+function run(v, c, p, n = 0) = inside(v, c + n*p) ? run(v, c, p, n+1) : n;
+function best(v, i = 0, k = 0) = i == len(v) ? v[k] : best(v, i+1, v[i][0] > v[k][0] ? i : k);
+function spaced(v, p0, l, m) = len(v) == 0 ? [] : let (q = best([for (a = v, c = [a[2], (a[0]+a[1])/2, each [a[0]:1:a[1]]], p = [u, u/2, each [p0:1:u]]) if (p >= p0)
+        let (n = run(v, c, p)) [n*1000 + (c == a[2] && p == u ? 500 : 0) - abs(c + (n-1)*p/2 - m) - abs(p - l/n)/10, c, p, n]])) [for (i = [0:1:q[3]-1]) q[1] + i*q[2]];
+function in_feet(o, w, d, t) = [for (x = spaced(feet_x(o, w), w + bw, o[1]-o[0], (o[0]+o[1])/2), y = spaced(feet_y(o, d), d + bw, o[3]-o[2], (o[2]+o[3])/2)) [x, y, t]];
 function fits(l, s, g) = l < s - eps ? 0 : floor((l - s)/(s + g) + eps) + 1;
 function longest(v, i = 0, k = 0) = i == len(v) ? v[k] : longest(v, i+1, len(v[i]) > len(v[k]) ? i : k);
 // straight grid of w x d items, centered: list of [x, y, turned?]
 function straight(lx, ly, w, d, g, h, t) = let (n = fits(lx, w, g), m = fits(ly, d, h))
     [for (i = [0:1:n-1], j = [0:1:m-1]) [(i - (n-1)/2)*(w + g), (j - (m-1)/2)*(d + h), t]];
-// staggered rows of circles at least p apart: a = pitch in a row, b = distance of the rows
-function staggered(lx, ly, s, p, a) = let (b = sqrt(max(p*p - a*a/4, p*p/4)), m = fits(ly, s, b - s), w = lx - s,
-    n = floor(w/a + eps) + 1, o = w < a/2 - eps ? 0 : floor(w/a - .5 + eps) + 1, half = (max((n-1)*a, (o - .5)*a))/2)
-    [for (j = [0:1:m-1], i = [0:1:(j % 2 ? o : n)-1]) [i*a + (j % 2 ? a/2 : 0) - half, (j - (m-1)/2)*b, false]];
-function rounds(lx, ly, s, p) = lx < s || ly < s ? [] : let (w = lx - s)
-    longest([straight(lx, ly, s, s, p - s, p - s, false), staggered(lx, ly, s, p, p),
-             for (k = [1:1:floor(w/p) + 1], a = [w/k, w/(k + .5)]) if (a >= p && a <= 2*p) staggered(lx, ly, s, p, a)]);
-function flip(v) = [for (q = v) [q[1], q[0], q[2]]];
-// the densest layout of battery b in the area o
-function layout(b, o) = let (lx = o[1]-o[0], ly = o[3]-o[2], w = b[1]+bc, d = b[2]+bc)
-    [for (q = b[4] == "round" ? longest([rounds(lx, ly, w, w + bw), flip(rounds(ly, lx, w, w + bw))])
-        : let (gx = coin(b) ? 3 : bw) longest([straight(lx, ly, w, d, gx, bw, false), straight(lx, ly, d, w, bw, gx, true)]))
-        [q[0] + (o[0]+o[1])/2, q[1] + (o[2]+o[3])/2, q[2]]];
-function spots(r, i) = let (b = battery(r, i), o = area(r, i)) b[5] ? [for (a = foot_areas(o)) each layout(b, a)] : layout(b, o);
+// pulls a centered layout apart so that the free space is split evenly between the items and the walls
+function stretch(v, k, l, s, p) = let (w = len(v) == 0 ? 0 : 2*max([for (q = v) abs(q[k])])) w < eps ? 1 : 1 + max(0, l - s - w)*(w/p)/(w/p + 1)/w;
+function spread(v, lx, ly, w, d, px, py) = let (a = stretch(v, 0, lx, w, px), b = stretch(v, 1, ly, d, py)) [for (q = v) [q[0]*a, q[1]*b, q[2]]];
+// the evenly spaced layout of battery b in the area o; coin cells queue along the longer side when they fit
+function grid(lx, ly, w, d, gx, gy, t) = spread(straight(lx, ly, w, d, gx, gy, t), lx, ly, w, d, w + gx, d + gy);
+function layout(b, o) = let (lx = o[1]-o[0], ly = o[3]-o[2], w = b[1]+bc, d = b[2]+bc,
+        v = coin(b) ? let (f = grid(lx, ly, w, d, 3, bw, false), s = grid(lx, ly, d, w, bw, 3, true)) (lx >= ly ? len(s) > 0 : len(f) == 0) ? s : f
+            : b[4] == "block" ? longest([grid(lx, ly, w, d, bw, bw, false), grid(lx, ly, d, w, bw, bw, true)])
+            : grid(lx, ly, w, d, bw, bw, false))
+    [for (q = v) [q[0] + (o[0]+o[1])/2, q[1] + (o[2]+o[3])/2, q[2]]];
+function spots(r, i) = let (b = battery(r, i), o = area(r, i), w = b[1]+bc, d = b[2]+bc)
+    b[5] < 4 ? longest([in_feet(o, w, d, false), in_feet(o, d, w, true)]) : layout(b, o);
 module at_spots(r, i) for (q = spots(r, i)) translate([q[0], q[1], 0]) rotate(q[2] ? 90 : 0) children();
 module outline(b, c) if (b[4] == "round") circle(d = b[1]+c, $fn = fn); else square([b[1]+c, b[2]+c], center = true);
 // battery with the total clearance c, its bottom on the floor
@@ -148,12 +153,12 @@ module cradle(r, i) { b = battery(r, i); o = area(r, i); n = len(rows[r][1])-1;
     }
 }
 module each_battery() for (r = [0:len(rows)-1], i = [0:len(rows[r][1])-1]) if (!is_undef(battery(r, i))) { $r = r; $i = i; $b = battery(r, i); children(); }
-module foot_holes() each_battery() if ($b[5]) at_spots($r, $i) cell($b, bc);
+module foot_holes() each_battery() if ($b[5] < zf) at_spots($r, $i) cell($b, bc);
 module all_cells() each_battery() at_spots($r, $i) cell($b, 0);
 // report for the generator: row, compartment, battery, count, lowest box height, top of the batteries above the drawer floor in mm
-// coin cells stay under the next box, standing batteries need 10 mm of hold
+// a coin cell slot has to end below the dividers, standing batteries need 10 mm of hold
 each_battery() echo(str("BATTERY ", $r, " ", $i, " ", $b[0], " ", len(spots($r, $i)), " ",
-    ceil((coin($b) ? zf + $b[3] + .35 : floor_z($b) + 11)/7), " ", floor_z($b) + $b[3]));
+    ceil((coin($b) ? top_z($b) + 1 : floor_z($b) + 11)/7), " ", floor_z($b) + $b[3]));
 
 module hollow() difference() {
     translate([cx, cy, 0]) layers(Wt, Dt, [[zf, t], [H - (2.6 - t), t], [H, 2.6]]);

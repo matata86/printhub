@@ -1,4 +1,5 @@
 """Gridfinity boxes: input checks, joints, plate packing, 3MF and the API (OpenSCAD runs only when P2ST_OPENSCAD exists)."""
+import json
 import os
 import tempfile
 import unittest
@@ -7,6 +8,8 @@ from pathlib import Path
 from unittest import mock
 
 from app import gridfinity as g, i18n, threemf
+from app.ha_api import HA, HAError
+from app.server import CFG
 
 OK = {"nx": 6, "ny": 3, "height": 3, "narrow": False, "scoop": True, "lip": True, "join": [False] * 4,
       "rows": [[1, [1] * 6], [2, [1, 1]]]}
@@ -113,6 +116,21 @@ class Api(unittest.IsolatedAsyncioTestCase):
                 job = await (await c.get(f"/api/jobs/{(await r.json())['job_id']}")).json()
                 self.assertEqual((job["source"], job["title"]), ("gridfinity", "6x3x3 (2×)"))
                 self.assertNotIn("_", job)
+                with mock.patch.object(HA, "ws_call", mock.AsyncMock(side_effect=lambda m: {"path": m["path"] + "?authSig=x"})):
+                    res = await (await c.post("/api/gridfinity/studio", json={"boxes": [{**OK, "count": 2}], "filaments": FILS})).json()
+                self.assertEqual(res["name"], "6x3x3_2.3mf")
+                items = [{"label": "A PLA", "material": "PLA Matte", "hex": "#102030", "grams": 500.4}, {"label": "B PETG", "material": "PETG", "hex": "#FFFFFF", "grams": 9},
+                         {"label": "empty", "material": "PETG", "hex": "#FFFFFF", "grams": 0}, {"label": "no color", "material": "PETG", "hex": None, "grams": 9}]
+                with mock.patch.object(HA, "ws_call", mock.AsyncMock(return_value={"items": items})):
+                    stock = (await (await c.get("/api/gridfinity/stock")).json())["items"]
+                self.assertEqual([(i["type"], i["name"], i["grams"]) for i in stock], [("PETG", "B PETG", 9), ("PLA", "A PLA", 500)])
+                with mock.patch.object(HA, "ws_call", mock.AsyncMock(side_effect=HAError("no integration"))):
+                    self.assertEqual((await (await c.get("/api/gridfinity/stock")).json())["items"], [])
+                with zipfile.ZipFile(c.app[CFG].media_dir / "p2s" / res["path"].split("/")[-1].split("?")[0]) as z:
+                    conf = json.loads(z.read("Metadata/project_settings.config"))
+                self.assertEqual(conf["different_settings_to_system"], ["brim_type;enable_prime_tower;sparse_infill_density;wall_loops", "", "", ""])
+                self.assertEqual(conf["wall_loops"], "2")
+                self.assertEqual(len(conf["filament_diameter"]), 2)  # else Studio loses the preset of the lip
             finally:
                 await c.close()
 
@@ -124,11 +142,11 @@ class Model(unittest.IsolatedAsyncioTestCase):
         i18n.set_lang("en")
         one = {**OK, "nx": 3, "ny": 2, "rows": [[1, [1], ["AAA"]]]}
         res = await g.preview(g.check(one))
-        self.assertEqual(res["batteries"], [[0, 0, "AAA", 54, 45.5]])
+        self.assertEqual(res["batteries"], [[0, 0, "AAA", 60, 49.7]])
         with self.assertRaisesRegex(g.GridError, "does not fit"):
             await g.preview(g.check({**one, "nx": 1, "ny": 1, "rows": [[1, [1, 1], ["18650", ""]]]}))
-        with self.assertRaisesRegex(g.GridError, "height 4"):
-            await g.preview(g.check({**one, "rows": [[1, [1], ["CR2032"]]]}))
+        with self.assertRaisesRegex(g.GridError, "height 3"):
+            await g.preview(g.check({**one, "height": 2, "rows": [[1, [1], ["CR2032"]]]}))
 
 
 if __name__ == "__main__":

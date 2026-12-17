@@ -271,20 +271,25 @@ def _mesh(oid: int, mesh: tuple) -> str:
             + "</vertices><triangles>" + "".join('<triangle v1="%d" v2="%d" v3="%d"/>' % t for t in tris) + "</triangles></mesh></object>\n")
 
 
-def project_settings(filaments: list[dict]) -> dict:
+def project_settings(filaments: list[dict], studio: bool = False) -> dict:
     """The least a project needs: without the shrink, soluble, nozzle, printable and *_settings_id keys the Bambu Studio CLI
     crashes, and without the Bambu Studio header it drops the plates and the second filament. The real values come
-    from the profiles sent with the slicing request."""
+    from the profiles sent with the slicing request. studio = for opening in Bambu Studio: it takes the presets by name
+    and on top of them only the values listed in different_settings_to_system."""
     n = len(filaments)
     prof = profiles({"filaments": filaments})
-    return {"from": "project", "name": "project_settings", "printer_model": "Bambu Lab P2S", "printer_settings_id": MACHINE,
+    over = {k: v for k, v in prof["process"].items() if k not in ("name", "inherits", "from", "type", "curr_bed_type")}
+    extra = {**over, "curr_bed_type": prof["process"]["curr_bed_type"], "inherits_group": [""] * (n + 2),
+             "different_settings_to_system": [";".join(sorted(over))] + [""] * (n + 1),
+             "filament_diameter": ["1.75"] * n} if studio else {}  # Studio counts the filaments by their diameters
+    return {**extra, "from": "project", "name": "project_settings", "printer_model": "Bambu Lab P2S", "printer_settings_id": MACHINE,
             "print_settings_id": prof["process"]["name"], "printer_notes": "", "nozzle_diameter": ["0.4"],
             "printable_area": ["0x0", f"{BED}x0", f"{BED}x{BED}", f"0x{BED}"], "printable_height": str(BED),
             "filament_settings_id": [f["name"] for f in prof["filaments"]], "filament_type": [f["type"] for f in filaments],
             "filament_colour": [f["color"] for f in filaments], "filament_shrink": ["100%"] * n, "filament_soluble": ["0"] * n}
 
 
-def write_3mf(path: Path, parts: list[dict], filaments: list[dict]) -> int:
+def write_3mf(path: Path, parts: list[dict], filaments: list[dict], studio: bool = False) -> int:
     """parts = [{name, count, meshes: [mesh of filament 1, mesh of filament 2?]}]; returns the number of plates."""
     boxes = []
     for p in parts:
@@ -325,12 +330,12 @@ def write_3mf(path: Path, parts: list[dict], filaments: list[dict]) -> int:
                    'xmlns:BambuStudio="http://schemas.bambulab.com/package/2021">\n<metadata name="Application">BambuStudio-02.00.00.00</metadata>\n'
                    '<metadata name="BambuStudio:3mfVersion">1</metadata>\n<resources>\n' + "".join(res) + "</resources>\n<build>\n" + "".join(build) + "</build>\n</model>\n")
         z.writestr("Metadata/model_settings.config", '<?xml version="1.0" encoding="UTF-8"?>\n<config>\n' + "".join(cfg) + "</config>\n")
-        z.writestr("Metadata/project_settings.config", json.dumps(project_settings(filaments), indent=1))
+        z.writestr("Metadata/project_settings.config", json.dumps(project_settings(filaments, studio), indent=1))
     tmp.replace(path)
     return plates
 
 
-async def build(spec: dict, path: Path) -> int:
+async def build(spec: dict, path: Path, studio: bool = False) -> int:
     """Generate every part of the job and write the 3MF project."""
     parts = []
     for x in spec["boxes"]:
@@ -344,7 +349,7 @@ async def build(spec: dict, path: Path) -> int:
         off, _ = await _openscad({"height": height, "part": part})
         parts.append({"name": part, "count": n, "meshes": [parse_off(off)]})
     path.parent.mkdir(parents=True, exist_ok=True)
-    return await asyncio.to_thread(write_3mf, path, parts, spec["filaments"])
+    return await asyncio.to_thread(write_3mf, path, parts, spec["filaments"], studio)
 
 
 def profiles(spec: dict, bed_type: str | None = None) -> dict:

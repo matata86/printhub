@@ -22,6 +22,10 @@ const GRID_I18N = {
     'Row {r}, compartment {c}: {what}': 'Řada {r}, přihrádka {c}: {what}',
     'Preview': 'Náhled',
     'Box preview, rotate with the arrow keys or by dragging': 'Náhled krabičky, otáčí se šipkami nebo tažením',
+    'Enlarge the preview': 'Zvětšit náhled', 'Close': 'Zavřít',
+    'Drag to rotate, scroll or pinch to zoom.': 'Tažením otočíte, kolečkem nebo dvěma prsty přiblížíte.',
+    'Open in Bambu Studio': 'Otevřít v Bambu Studiu', 'Nothing opened? Click here.': 'Nic se neotevřelo? Klikněte sem.',
+    'Bambu Studio is opening. Confirm that you trust the file.': 'Otevírá se Bambu Studio. Potvrďte v něm, že souboru věříte.',
     'This browser cannot show the 3D preview.': 'Tento prohlížeč neumí zobrazit 3D náhled.',
     'Shape': 'Tvar',
     'Narrow right column': 'Úzký pravý sloupec',
@@ -36,7 +40,8 @@ const GRID_I18N = {
     'Make the counterpart': 'Přejít na protikus',
     'The opposite sides are open now, change the dividers as you like.': 'Otevřené strany jsou prohozené, přepážky si můžete upravit.',
     'Box filament': 'Filament krabičky', 'Lip filament': 'Filament lemu',
-    'The AMS is not loaded, black and white PETG is used for slicing.': 'AMS je prázdné, naslicuje se pro černé a bílé PETG.',
+    'Other': 'Jiný', 'Filament that is not in the AMS': 'Filament, který není v AMS', 'From the stock': 'Ze skladu', 'Own material and color': 'Vlastní materiál a barva', 'Material': 'Materiál', 'Color': 'Barva',
+    'Load this filament into the AMS before you start the print.': 'Před spuštěním tisku vložte tento filament do AMS.',
     'The box and the lip must be printed from the same material.': 'Krabička a lem musí být ze stejného materiálu.',
     'This box': 'Tato krabička',
     'Name (optional)': 'Název (nepovinný)',
@@ -79,6 +84,10 @@ const GRID_I18N = {
     'Row {r}, compartment {c}: {what}': 'Reihe {r}, Fach {c}: {what}',
     'Preview': 'Vorschau',
     'Box preview, rotate with the arrow keys or by dragging': 'Vorschau der Box, drehen mit den Pfeiltasten oder durch Ziehen',
+    'Enlarge the preview': 'Vorschau vergrößern', 'Close': 'Schließen',
+    'Drag to rotate, scroll or pinch to zoom.': 'Ziehen dreht, Mausrad oder zwei Finger zoomen.',
+    'Open in Bambu Studio': 'In Bambu Studio öffnen', 'Nothing opened? Click here.': 'Nichts geöffnet? Hier klicken.',
+    'Bambu Studio is opening. Confirm that you trust the file.': 'Bambu Studio wird geöffnet. Bestätige dort, dass du der Datei vertraust.',
     'This browser cannot show the 3D preview.': 'Dieser Browser kann die 3D-Vorschau nicht anzeigen.',
     'Shape': 'Form',
     'Narrow right column': 'Schmale rechte Spalte',
@@ -93,7 +102,8 @@ const GRID_I18N = {
     'Make the counterpart': 'Zum Gegenstück',
     'The opposite sides are open now, change the dividers as you like.': 'Die offenen Seiten sind vertauscht, die Trennwände kannst du anpassen.',
     'Box filament': 'Filament der Box', 'Lip filament': 'Filament des Randes',
-    'The AMS is not loaded, black and white PETG is used for slicing.': 'Das AMS ist leer, gesliced wird für schwarzes und weißes PETG.',
+    'Other': 'Anderes', 'Filament that is not in the AMS': 'Filament, das nicht im AMS ist', 'From the stock': 'Aus dem Lager', 'Own material and color': 'Eigenes Material und Farbe', 'Material': 'Material', 'Color': 'Farbe',
+    'Load this filament into the AMS before you start the print.': 'Lege dieses Filament vor dem Druckstart ins AMS ein.',
     'The box and the lip must be printed from the same material.': 'Box und Rand müssen aus demselben Material gedruckt werden.',
     'This box': 'Diese Box',
     'Name (optional)': 'Name (optional)',
@@ -121,6 +131,7 @@ const GRID_I18N = {
 const viewGridfinity = (() => {
   const CELL = 42, EPS = 1e-3, LIP = 3.9, NARROW = 2.5 / CELL;
   const BATTERIES = ['AA', 'AAA', 'CR2032', 'LR44', '9V', '18650', '21700'];
+  const MATERIALS = ['PLA', 'PETG', 'ABS', 'ASA', 'TPU', 'PC', 'PA', 'PVA', 'HIPS']; // KNOWN_TYPES in slicer.py
   const COINS = ['CR2032', 'LR44'];
   const FALLBACK = [{ type: 'PETG', color: '#000000' }, { type: 'PETG', color: '#FFFFFF' }];
   const stored = (k, d) => { try { return JSON.parse(localStorage.getItem('gridfinity.' + k)) || d; } catch (e) { return d; } };
@@ -132,7 +143,7 @@ const viewGridfinity = (() => {
   let S = { nx: 3, ny: 2, height: 3, narrow: false, scoop: true, lip: true, join: [false, false, false, false],
     rows: [{ d: 1, x: [1, 2], b: ['', '', ''] }, { d: 1, x: [], b: [''] }] };
   let name = '', count = 1, tool = '', list = stored('list', []), slots = stored('slots', [null, null]);
-  let info = { top: 0, counts: {} }, good = '', error = '', off = null, yaw = -0.45, pitch = 0.75;
+  let info = { top: 0, counts: {} }, good = '', error = '', off = null, yaw = -0.45, pitch = 0.75, zoom = 1;
   if (!Array.isArray(list)) list = [];
 
   const width = () => S.nx - (S.narrow ? NARROW : 0); // in cells
@@ -186,10 +197,26 @@ const viewGridfinity = (() => {
     return dx <= dy ? { i, X, line: [X * CELL, (S.ny - from) * CELL, X * CELL, (S.ny - from - r.d) * CELL] }
       : { Y, borders, line: [0, (S.ny - Y) * CELL, width() * CELL, (S.ny - Y) * CELL] };
   }
+  // A CR2032 is wider than half a cell: make room for one long row of them at the expense of the neighbour.
+  const COIN = 20.8 / CELL;
+  function widen(parts, k, ends) {
+    const gap = (i) => (i < 0 ? ends[0] ? 6.6 : 1.5 : ends[1] ? 6.6 : 1.5) / CELL;
+    const total = parts.reduce((a, v) => a + v, 0), inner = total - (2.9 - 1.4 * (ends[0] + ends[1]) + 1.2 * (parts.length - 1)) / CELL;
+    const need = (COIN + (k ? 0 : gap(-1)) + (k < parts.length - 1 ? 0 : gap(1))) * total / inner - parts[k];
+    const j = [k - 1, k + 1].filter((i) => parts[i]).sort((a, b) => parts[b] - parts[a])[0];
+    if (need > 0 && j != null && parts[j] - need >= 0.4) { parts[k] += need; parts[j] -= need; }
+    return parts;
+  }
+  function coinRoom(i, k) {
+    const r = S.rows[i], w = sizes(r.x);
+    if (w[k] >= r.d) widen(S.rows.map((q) => q.d), i, [S.join[2], S.join[3]]).forEach((d, n) => { S.rows[n].d = d; });
+    else { let c = 0; r.x = widen(w, k, [S.join[0], S.join[1]]).slice(0, -1).map((v) => (c += v)); }
+  }
   function apply(c) {
     if (c.cell != null) {
       const b = S.rows[c.i].b;
       b[c.cell] = b[c.cell] === tool ? '' : tool;
+      if (b[c.cell] === 'CR2032') coinRoom(c.i, c.cell);
     } else if (c.side != null) S.join[c.side] = !S.join[c.side];
     else if (c.X != null) {
       const r = S.rows[c.i], j = r.x.findIndex((a) => Math.abs(a - c.X) < EPS);
@@ -271,7 +298,7 @@ const viewGridfinity = (() => {
       const part = p[4] === '1' ? 0 : p[4] === '2' ? 1 : 2;
       [a, b, c].forEach((q, k) => out.set([v[q], v[q + 1], v[q + 2], n[0] / l, n[1] / l, n[2] / l, part], f * 21 + k * 7));
     }
-    return { buf: out, n: nf * 3, mid: lo.map((x, i) => (x + hi[i]) / 2), r: Math.hypot(...lo.map((x, i) => hi[i] - x)) / 2 };
+    return { buf: out, n: nf * 3, mid: lo.map((x, i) => (x + hi[i]) / 2), flat: Math.hypot(hi[0] - lo[0], hi[1] - lo[1]) / 2, tall: (hi[2] - lo[2]) / 2, r: Math.hypot(...lo.map((x, i) => hi[i] - x)) / 2 };
   }
   function viewer(canvas) {
     const gl = canvas.getContext('webgl', { antialias: true, alpha: true });
@@ -310,27 +337,38 @@ const viewGridfinity = (() => {
       if (!mesh) return;
       gl.uniform4f(u('rot'), Math.cos(yaw), Math.sin(yaw), Math.cos(pitch), Math.sin(pitch));
       gl.uniform3fv(u('mid'), mesh.mid);
-      const s = 1 / mesh.r, a = w / d; // the whole box stays visible in every rotation
-      const k = Math.min(a, 1.45);
-      gl.uniform3f(u('fit'), s * k / a, s * k, s);
+      const up = mesh.flat * Math.abs(Math.sin(pitch)) + mesh.tall * Math.cos(pitch); // the whole box stays visible in every rotation
+      const k = 0.96 * zoom * Math.min(w / 2 / mesh.flat, d / 2 / up);
+      gl.uniform3f(u('fit'), k * 2 / w, k * 2 / d, 1 / mesh.r);
       gl.uniform3fv(u('col'), colors.flatMap(rgb));
       gl.drawArrays(gl.TRIANGLES, 0, mesh.n);
     }
     const draw = () => { if (!raf) raf = requestAnimationFrame(paint); };
     const turn = (dx, dy) => { yaw += dx; pitch = Math.min(1.5, Math.max(-0.4, pitch + dy)); draw(); };
-    let last = null;
-    canvas.addEventListener('pointerdown', (e) => { last = [e.clientX, e.clientY]; canvas.setPointerCapture(e.pointerId); });
-    canvas.addEventListener('pointermove', (e) => { if (last) { turn((e.clientX - last[0]) * 0.01, (e.clientY - last[1]) * 0.01); last = [e.clientX, e.clientY]; } });
-    ['pointerup', 'pointercancel'].forEach((ev) => canvas.addEventListener(ev, () => { last = null; }));
+    const scale = (f) => { zoom = Math.min(8, Math.max(1, zoom * f)); draw(); };
+    const large = () => !!canvas.closest('dialog'); // the small preview leaves the wheel and two fingers to the page
+    const fingers = new Map(), spread = () => { const [a, b] = [...fingers.values()]; return Math.hypot(a[0] - b[0], a[1] - b[1]) || 1; };
+    canvas.addEventListener('pointerdown', (e) => { fingers.set(e.pointerId, [e.clientX, e.clientY]); canvas.setPointerCapture(e.pointerId); });
+    canvas.addEventListener('pointermove', (e) => {
+      const last = fingers.get(e.pointerId);
+      if (!last) return;
+      const before = fingers.size === 2 ? spread() : 0;
+      fingers.set(e.pointerId, [e.clientX, e.clientY]);
+      if (before) { if (large()) scale(spread() / before); } else turn((e.clientX - last[0]) * 0.01, (e.clientY - last[1]) * 0.01);
+    });
+    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach((ev) => canvas.addEventListener(ev, (e) => fingers.delete(e.pointerId)));
+    canvas.addEventListener('wheel', (e) => { if (large()) { e.preventDefault(); scale(Math.exp(-e.deltaY * (e.deltaMode ? 0.05 : 0.0015))); } }, { passive: false });
     canvas.addEventListener('keydown', (e) => {
       const k = { ArrowLeft: [-0.2, 0], ArrowRight: [0.2, 0], ArrowUp: [0, -0.15], ArrowDown: [0, 0.15] }[e.key];
       if (k) { e.preventDefault(); turn(...k); }
+      if (large() && (e.key === '+' || e.key === '-')) scale(e.key === '+' ? 1.25 : 0.8);
     });
     const ro = new ResizeObserver(draw);
     ro.observe(canvas);
     return {
       mesh(m) { mesh = m; gl.bufferData(gl.ARRAY_BUFFER, m.buf, gl.STATIC_DRAW); draw(); },
       colors(c) { colors = c; draw(); },
+      reset() { zoom = 1; draw(); },
       close() { ro.disconnect(); cancelAnimationFrame(raf); gl.getExtension('WEBGL_lose_context')?.loseContext(); },
     };
   }
@@ -356,7 +394,7 @@ const viewGridfinity = (() => {
 
   return () => {
     const g = gen;
-    let ghost = null, debounce = 0, running = false, again = false, library = {}, slotsKey = '';
+    let ghost = null, debounce = 0, running = false, again = false, library = {}, slotsKey = '', stock = [];
 
     const nx = number(t('Width'), 1, 6, () => S.nx, (v) => { if (v !== S.nx) { setWidth(v, S.narrow); changed(); } });
     const ny = number(t('Depth'), 1, 6, () => S.ny, (v) => { if (v !== S.ny) { S.rows.forEach((r) => { r.d *= v / S.ny; }); S.ny = v; changed(); } });
@@ -376,6 +414,11 @@ const viewGridfinity = (() => {
     const spin = h('span', { class: 'gf-spin', hidden: true }, icon('refresh', 'spin'));
     const gl = viewer(canvas);
     cleanup.push(() => { clearTimeout(debounce); if (gl) gl.close(); });
+    const enlarge = h('button', { type: 'button', class: 'icon-btn glass gf-enlarge', 'aria-label': t('Enlarge the preview'), title: t('Enlarge the preview'), onclick: () => { big.prepend(canvas); big.showModal(); canvas.focus(); } }, icon('expand'));
+    const shown = h('div', { class: 'gf-view' }, canvas, enlarge, spin);
+    const big = h('dialog', { class: 'gf-big', 'aria-label': t('Preview'), onclose: () => { shown.prepend(canvas); if (gl) gl.reset(); enlarge.focus(); } },
+      h('p', { class: 'muted small', text: t('Drag to rotate, scroll or pinch to zoom.') }),
+      h('button', { type: 'button', class: 'icon-btn glass gf-enlarge', 'aria-label': t('Close'), onclick: () => big.close() }, icon('close')));
 
     const narrow = toggle(t('Narrow right column'), t('For the 39.5 mm column at the drawer wall'), () => S.narrow, (v) => { setWidth(S.nx, v); changed(); });
     const scoop = toggle(t('Scoop'), t('Rounded front of each compartment'), () => S.scoop, (v) => { S.scoop = v; changed(); });
@@ -409,11 +452,20 @@ const viewGridfinity = (() => {
       await loadLibrary();
     }) }, icon('bookmark'), t('Save'));
     const queue = h('div', { class: 'stack' });
+    const order = () => ({ boxes: list.length ? list : [{ ...data(), name: name.trim(), count }], filaments: filaments() });
     const print = h('button', { type: 'button', class: 'btn hero-btn', onclick: () => act(print, async () => {
-      const boxes = list.length ? list : [{ ...data(), name: name.trim(), count }];
-      const r = await api('api/gridfinity/print', { method: 'POST', json: { boxes, filaments: filaments() } });
+      const r = await api('api/gridfinity/print', { method: 'POST', json: order() });
       location.hash = `#/job/${enc(r.job_id)}`;
     }).finally(buttons) });
+    const desktop = matchMedia('(hover: hover) and (pointer: fine)').matches && !/Android|iPhone|iPad/.test(navigator.userAgent);
+    const opened = h('div');
+    const studio = h('button', { type: 'button', class: 'btn tonal', hidden: !desktop, onclick: () => act(studio, async () => {
+      const r = await api('api/gridfinity/studio', { method: 'POST', json: order() });
+      const link = h('a', { class: 'small', href: `bambustudio://open?file=${enc(`${location.origin}${r.path}&name=${r.name}`)}` }, t('Nothing opened? Click here.'));
+      opened.replaceChildren(link); // the browser may block the first try when the build took longer than a few seconds
+      link.click();
+      toast(t('Bambu Studio is opening. Confirm that you trust the file.'));
+    }).finally(buttons) }, icon('external'), t('Open in Bambu Studio'));
     const saved = h('div', { class: 'stack' });
 
     put(view, page(pageHead('Gridfinity', t('Gridfinity boxes')), h('div', { class: 'gf' },
@@ -421,40 +473,57 @@ const viewGridfinity = (() => {
         h('div', { class: 'card stack' }, h('div', { class: 'gf-nums' }, nx, ny, hi), size, tools, hint, problem, plan, h('p', { class: 'muted small gf-front', text: t('front of the drawer') }),
           h('div', { class: 'gf-nums' }, rows), h('p', { class: 'muted small', text: t('Compartments in each row') }), perRow),
         h('div', { class: 'card stack' }, head('box', t('Preview')),
-          gl ? h('div', { class: 'gf-view' }, canvas, spin) : note('warn', 'alert', t('This browser cannot show the 3D preview.')))),
+          gl ? [shown, big] : note('warn', 'alert', t('This browser cannot show the 3D preview.')))),
       h('div', { class: 'stack' },
         h('div', { class: 'card' }, head('layers', t('Shape')), narrow, scoop, lip),
         h('div', { class: 'card stack' }, head('link', t('Join another box')), joins, joinNote),
         h('div', { class: 'card' }, fils),
         h('div', { class: 'card stack' }, head('box', t('This box')), h('div', { class: 'field box' }, nameIn), pieces, h('div', { class: 'actions' }, add, save)),
-        h('div', { class: 'card stack' }, queue, print),
+        h('div', { class: 'card stack' }, queue, print, studio, opened),
         h('div', { class: 'card stack' }, saved)))));
 
     const loaded = () => ((status && status.slots) || []).filter((s) => !s.empty && s.type);
     const color = (s) => safeColor(s.color) || '#808080';
-    function pick(which) { // chosen slot, else the first PETG for the box and another color of the same material for the lip
-      const all = loaded();
-      const own = all.find((s) => s.slot === slots[which]);
+    function pick(which) { // chosen slot or a filament outside the AMS, else the first PETG for the box and another color of the same material for the lip
+      const all = loaded(), own = slots[which] && slots[which].type ? slots[which] : all.find((s) => s.slot === slots[which]);
       if (own) return own;
-      if (!which) return all.find((s) => baseType(s.type) === 'PETG') || all[0];
+      if (!which) return all.find((s) => baseType(s.type) === 'PETG') || all[0] || FALLBACK[0];
       const body = pick(0);
-      return body && (all.find((s) => s.slot !== body.slot && baseType(s.type) === baseType(body.type)) || body);
+      return all.find((s) => s.slot !== body.slot && baseType(s.type) === baseType(body.type)) || (body === FALLBACK[0] ? FALLBACK[1] : body);
     }
-    const filaments = () => FALLBACK.map((d, i) => { const s = pick(i); return s ? { type: baseType(s.type), color: color(s) } : d; });
+    const filaments = () => [0, 1].map((i) => { const s = pick(i); return { type: baseType(s.type), color: color(s) }; });
     const anyLip = () => (list.length ? list.some((b) => b.lip) : S.lip);
     const clash = () => { const [a, b] = filaments(); return a.type !== b.type && anyLip(); };
 
+    function other(which, title, cur, set) { // spool from the stock, or any material and color
+      const at = stock.findIndex((i) => i.name === cur.name && i.type === cur.type && i.color === cur.color);
+      const own = { type: cur.type, color: cur.color };
+      return h('div', { class: 'stack' },
+        stock.length ? h('select', { class: 'gf-select', 'aria-label': `${title}: ${t('From the stock')}`, onchange: (e) => { const i = stock[e.target.value]; set(which, i ? { type: i.type, color: i.color, name: i.name } : own); } },
+          h('option', { value: '', selected: at < 0 }, t('Own material and color')),
+          [...new Set(stock.map((i) => i.type))].map((type) => h('optgroup', { label: type }, stock.map((i, n) => (i.type === type
+            ? h('option', { value: String(n), selected: n === at }, `${i.name} (${i.grams} g)`) : null))))) : null,
+        at < 0 ? h('div', { class: 'gf-own' },
+          h('select', { class: 'gf-select', 'aria-label': `${title}: ${t('Material')}`, onchange: (e) => set(which, { ...own, type: e.target.value }) },
+            MATERIALS.map((m) => h('option', { value: m, selected: m === cur.type }, m))),
+          h('input', { type: 'color', value: cur.color.toLowerCase(), 'aria-label': `${title}: ${t('Color')}`, onchange: (e) => set(which, { ...own, color: e.target.value }) })) : null,
+        h('p', { class: 'muted small', text: t('Load this filament into the AMS before you start the print.') }));
+    }
     function drawFilaments() {
       const all = loaded();
       slotsKey = JSON.stringify(all);
-      const choice = (which, title) => h('div', { class: 'stack' }, h('b', { text: title }),
-        h('div', { class: 'slot-pick', role: 'radiogroup', 'aria-label': title }, all.map((s) => {
-          const on = pick(which)?.slot === s.slot;
-          return h('button', { class: 'sp' + (on ? ' on' : ''), type: 'button', role: 'radio', 'aria-checked': on ? 'true' : 'false', title: slotTitle(s),
-            onclick: () => { slots[which] = s.slot; store('slots', slots); drawFilaments(); } }, swatch(s.color), h('b', { text: `A${s.slot}` }), h('span', { text: s.type }));
-        })));
-      put(fils, head('spool', t('Filaments')), all.length ? [choice(0, t('Box filament')), S.lip || anyLip() ? choice(1, t('Lip filament')) : null]
-        : status ? note('info', 'info', t('The AMS is not loaded, black and white PETG is used for slicing.')) : null,
+      const set = (which, v) => { slots[which] = v; store('slots', slots); drawFilaments(); };
+      const choice = (which, title) => {
+        const cur = pick(which), out = !cur.slot;
+        const tile = (on, label, dot, name, sub, click) => h('button', { class: 'sp' + (on ? ' on' : ''), type: 'button', role: 'radio', 'aria-checked': on ? 'true' : 'false', title: label, onclick: click },
+          swatch(dot), h('b', { text: name }), h('span', { text: sub }));
+        return h('div', { class: 'stack' }, h('b', { text: title }),
+          h('div', { class: 'slot-pick', role: 'radiogroup', 'aria-label': title },
+            all.map((s) => tile(!out && cur.slot === s.slot, slotTitle(s), s.color, `A${s.slot}`, s.type, () => set(which, s.slot))),
+            tile(out, t('Filament that is not in the AMS'), out ? cur.color : null, t('Other'), out ? cur.type : '…', () => { if (!out) set(which, { type: baseType(cur.type), color: color(cur) }); })),
+          out ? other(which, title, cur, set) : null);
+      };
+      put(fils, head('spool', t('Filaments')), choice(0, t('Box filament')), S.lip || anyLip() ? choice(1, t('Lip filament')) : null,
       clash() ? note('err', 'alert', t('The box and the lip must be printed from the same material.')) : null);
       const [a, b] = filaments().map((f) => f.color);
       if (gl) gl.colors([a, S.lip ? b : a, '#5AA9E6']);
@@ -463,7 +532,7 @@ const viewGridfinity = (() => {
     function buttons() {
       const ok = good === JSON.stringify(data()), n = list.reduce((a, b) => a + b.count, 0);
       add.disabled = save.disabled = !ok;
-      print.disabled = clash() || (!n && !ok);
+      print.disabled = studio.disabled = clash() || (!n && !ok);
       put(print, icon('sparkle'), n ? t('Slice the list ({n}×)', { n }) : t('Slice this box'));
     }
     function drawList() {
@@ -560,6 +629,8 @@ const viewGridfinity = (() => {
       plan.querySelector(`[data-cell="${key}"]`)?.focus();
     });
     onStatus = () => { if (JSON.stringify(loaded()) !== slotsKey) drawFilaments(); };
+
+    api('api/gridfinity/stock').then((r) => { if (g === gen && r.items.length) { stock = r.items; drawFilaments(); } }).catch(() => {}); // optional
 
     drawTools();
     if (gl && off) gl.mesh(off);

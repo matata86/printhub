@@ -402,6 +402,9 @@ button.job { width: 100%; font: inherit; text-align: left; cursor: pointer; }
 .sp span { font-size: .7rem; color: var(--muted); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sp.on { border-color: var(--accent); background: var(--accent-soft); box-shadow: inset 0 0 0 1px var(--accent); }
 .sp:disabled { opacity: .35; cursor: not-allowed; }
+.gf-select { width: 100%; min-width: 0; height: 46px; padding: 0 12px; border: 1px solid var(--outline); border-radius: var(--r-m); background: var(--surface); color: var(--text); font: inherit; font-size: 16px; }
+.gf-own { display: flex; gap: 8px; }
+.gf-own input { flex: none; width: 64px; height: 46px; padding: 4px; border: 1px solid var(--outline); border-radius: var(--r-m); background: var(--surface); cursor: pointer; }
 .opt { display: flex; align-items: center; gap: 12px; min-height: 60px; border-top: 1px solid var(--border); cursor: pointer; }
 .opt:first-of-type { border-top: 0; }
 .opt .oi { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; background: var(--surface2); color: var(--muted); flex: none; }
@@ -513,7 +516,13 @@ dialog h3 { text-align: center; font-size: 1.2rem; margin-bottom: 12px; }
 .gf-front { text-align: center; margin-top: -6px; }
 .gf-view { position: relative; }
 .gf-3d { display: block; width: 100%; aspect-ratio: 4 / 3; border-radius: var(--r-m); background: radial-gradient(circle at 50% 40%, var(--surface), var(--surface2)); cursor: grab; touch-action: pan-y; }
-.gf-spin { position: absolute; top: 10px; right: 10px; color: var(--muted); }
+.gf-enlarge { position: absolute; top: 8px; right: 8px; }
+.gf-big { width: 96vw; max-width: none; height: 94vh; height: 94dvh; max-height: none; padding: 12px; overflow: hidden; }
+.gf-big[open] { display: flex; flex-direction: column; gap: 8px; }
+.gf-big .gf-3d { flex: 1; min-height: 0; aspect-ratio: auto; touch-action: none; }
+.gf-big p { text-align: center; }
+.gf-big .gf-enlarge { top: 20px; right: 20px; }
+.gf-spin { position: absolute; top: 14px; left: 14px; color: var(--muted); }
 .gf-spin[hidden] { display: none; }
 .gf-item { display: flex; align-items: center; gap: 8px; }
 .gf-item > .btn { flex: 1; min-width: 0; justify-content: flex-start; text-align: left; overflow-wrap: anywhere; padding: 6px 4px; }

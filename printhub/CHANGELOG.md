@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.7.1
+- Boxes: batteries stand in a straight, evenly spaced grid over the whole compartment (no staggered rows, no blocks with wider gaps). A box may hold fewer of them than in 0.7.0.
+- Boxes: CR2032 works from box height 3 and coin cells stand in one continuous row. A shallow row is deepened at the expense of its neighbour.
+- Boxes: the filament can also be one that is not in the AMS: a spool from the stock of the PrintHub integration, or any material and color.
+- Boxes: the 3D preview can be enlarged, rotated and zoomed.
+- Boxes: "Open in Bambu Studio" on computers. The project is handed over through a signed Home Assistant link (the file is deleted after 15 minutes at the earliest, with the next export).
+
 ## 0.7.0
 - New tab "Boxes": a Gridfinity box editor. Dividers are clicked into the plan, the 3D preview follows. A compartment can hold batteries: AA, AAA, 18650, 21700 and 9V upright in dense holes, CR2032 / CR1632 and LR44 on edge in slots. The page shows the total height with the batteries in.
 - Boxes: narrow right column (39.5 mm), scoop, stacking lip in a second color, boxes wider than the print plate joined from more pieces with clips and wedges, saved boxes, and a print list that puts up to 60 pieces into one job on as many plates as needed. Slicing, AMS mapping and the print confirmation are the same as for any other job.

@@ -26,19 +26,22 @@ Během tisku doplněk posílá živé oznámení (průběh, zbývající čas, o
 Záložka **Krabičky** navrhne krabičky Gridfinity (mřížka 42 mm, výška po 7 mm, nejvýš 6 × 6 polí) bez modelování:
 
 1. Nastav šířku, hloubku a výšku. Kliknutím na čáry mřížky v půdorysu přidáš nebo odebereš přepážky, případně zadej počet řad a přihrádek.
-2. Pro baterie vyber typ a klikni do přihrádky. AA, AAA, 18650, 21700 a 9V stojí nastojato v hustě uspořádaných otvorech, knoflíkové (CR2032, vejde se i CR1632, a LR44) stojí na hraně ve štěrbinách. Stránka ukazuje celkovou výšku i s bateriemi: porovnej ji se svým šuplíkem a počítej s tím, že na takovou krabičku se nedá nic postavit.
-3. Vyber filament krabičky a lemu z AMS. Oba musí být ze stejného materiálu.
+2. Pro baterie vyber typ a klikni do přihrádky. AA, AAA, 18650, 21700 a 9V stojí nastojato v rovnoměrně rozmístěných otvorech, knoflíkové (CR2032, vejde se i CR1632, a LR44) stojí na hraně ve štěrbinách v jedné souvislé řadě. Když je pro ně krabička nízká nebo přihrádka mělká, editor řadu prohloubí na úkor sousední. Stránka ukazuje celkovou výšku i s bateriemi: porovnej ji se svým šuplíkem a počítej s tím, že na takovou krabičku se nedá nic postavit.
+3. Vyber filament krabičky a lemu: slot AMS, nebo **Jiný** pro cívku, která v AMS není (ze skladu integrace PrintHub, nebo vlastní materiál a barva). Před spuštěním tisku ji vlož do AMS. Oba filamenty musí být ze stejného materiálu.
 4. **Naslicovat tuto krabičku**, nebo přes **Přidat k tisku** nasbírej víc krabiček a naslicuj je jako jednu úlohu. Když jedna deska nestačí, vznikne jich víc.
+5. Na počítači můžeš místo slicování v Home Assistantu zvolit **Otevřít v Bambu Studiu**. Prohlížeč se zeptá, zda Studio spustit, a Studio upozorní na soubor z neznámého zdroje; potvrď obojí. Studio musí mít nainstalovaný síťový plugin a dosáhnout na adresu, na které máš Home Assistant otevřený. Odkaz na soubor platí 15 minut.
+
+Náhled zvětšíš tlačítkem v jeho rohu; ve velkém náhledu krabičku otáčej tažením a přibližuj kolečkem nebo dvěma prsty.
 
 | Baterie | Celková výška s bateriemi | Nejnižší krabička |
 |---|---|---|
 | AA | 56,3 mm | 3 jednotky |
-| AAA | 45,5 mm | 2 jednotky |
+| AAA | 49,7 mm | 3 jednotky |
 | 9V | 49,5 mm | 2 jednotky |
 | 18650 | 76,8 mm | 3 jednotky |
 | 21700 | 80,8 mm | 3 jednotky |
-| CR2032, CR1632 | 25,8 mm | 4 jednotky |
-| LR44 | 17,4 mm | 3 jednotky |
+| CR2032, CR1632 | 25,8 mm | 3 jednotky |
+| LR44 | 17,4 mm | 2 jednotky |
 
 Krabička delší než 6 polí se skládá ze dvou a více kusů: v části **Napojit další krabičku** otevři strany, které k sobě patří. Sponky a klínky se k tisku přidají samy. **Úzký pravý sloupec** zúží poslední sloupec na 39,5 mm pro šuplík, jehož šířka není násobkem 42 mm.
 
