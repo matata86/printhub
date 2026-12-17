@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.7.0
+- New tab "Boxes": a Gridfinity box editor. Dividers are clicked into the plan, the 3D preview follows. A compartment can hold batteries: AA, AAA, 18650, 21700 and 9V upright in dense holes, CR2032 / CR1632 and LR44 on edge in slots. The page shows the total height with the batteries in.
+- Boxes: narrow right column (39.5 mm), scoop, stacking lip in a second color, boxes wider than the print plate joined from more pieces with clips and wedges, saved boxes, and a print list that puts up to 60 pieces into one job on as many plates as needed. Slicing, AMS mapping and the print confirmation are the same as for any other job.
+- The image now contains Node.js and OpenSCAD (WebAssembly build, GPL-2.0), it is about 25 MB larger to download.
+
 ## 0.6.9
 - Job page: build plate picker (Textured PEI, Cool Plate, Cool Plate SuperTack, Engineering, High Temp, 3D Effect). The current choice comes from the sliced file; a new one is written into the project (`curr_bed_type`) and the job is re-sliced, so bed temperature and first-layer Z offset follow the plate. Not offered for files already sliced on the printer. The print confirmation shows the plate.
 

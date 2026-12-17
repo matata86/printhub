@@ -496,6 +496,8 @@ const I18N = {
   },
 };
 
+for (const l in GRID_I18N) Object.assign(I18N[l], GRID_I18N[l]);
+
 const fill = (s, vars) => (vars ? s.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? vars[k] : m)) : s);
 function t(msg, vars) { return fill(I18N[LANG]?.[msg] ?? msg, vars); }
 function tn(n, msg, vars) {
@@ -854,6 +856,7 @@ function route() {
   else if (name === 'printer') viewPrinter();
   else if (name === 'jobs') viewJobs();
   else if (name === 'job' && parts[1]) viewJob(parts[1]);
+  else if (name === 'gridfinity') viewGridfinity();
   else if (name === 'account') viewAccount();
   else viewBrowse();
 }
@@ -1621,7 +1624,7 @@ async function viewJob(id) {
     kids.push(h('div', { class: 'row' }, h('a', { class: 'icon-btn tonal', href: '#/jobs', 'aria-label': t('Back to jobs') }, icon('back')),
       h('span', { style: 'flex:1' }), badge(st)));
     kids.push(h('div', { class: 'page-head' }, h('h2', { text: job.title || t('Job {id}', { id: job.id }) }),
-      job.source ? h('span', { class: 'muted small', text: job.profile ? `${job.source} · ${t('Profile: {name}', { name: job.profile })}` : job.source }) : null,
+      job.source ? h('span', { class: 'muted small', text: job.source === 'gridfinity' ? t('Gridfinity boxes') : job.profile ? `${job.source} · ${t('Profile: {name}', { name: job.profile })}` : job.source }) : null,
       job.design_id ? h('a', { class: 'btn text', style: 'align-self:flex-start;margin-left:-12px', href: `#/model/${enc(job.design_id)}` + (job.instance_id ? `/${enc(job.instance_id)}` : '') }, icon('layers'), t('Other profile')) : null));
     kids.push(stepper(job));
 

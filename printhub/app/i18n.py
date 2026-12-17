@@ -249,4 +249,24 @@ CATALOG = {
     "Downloading the model failed (HTTP {status}).": ("Stažení modelu selhalo (HTTP {status}).", "Herunterladen des Modells fehlgeschlagen (HTTP {status})."),
     "The model is too large.": ("Model je příliš velký.", "Das Modell ist zu groß."),
     "Downloading the model failed ({err}).": ("Stažení modelu selhalo ({err}).", "Herunterladen des Modells fehlgeschlagen ({err})."),
+    # Gridfinity boxes
+    "Invalid box.": ("Neplatná krabička.", "Ungültige Box."),
+    "A compartment would be narrower than 8 mm.": ("Přihrádka by byla užší než 8 mm.", "Ein Fach wäre schmaler als 8 mm."),
+    "The narrow column ends at the drawer wall, nothing can be joined to its right.": (
+        "Úzký sloupec končí u stěny šuplíku, vpravo od něj nejde nic napojit.",
+        "Die schmale Spalte endet an der Schubladenwand, rechts davon lässt sich nichts verbinden."),
+    "Add 1 to {n} boxes.": ("Přidejte 1 až {n} krabiček.", "Fügen Sie 1 bis {n} Boxen hinzu."),
+    "One job can have at most {n} boxes.": ("V jedné úloze může být nejvýš {n} krabiček.", "Ein Auftrag kann höchstens {n} Boxen enthalten."),
+    "Choose the filament of the box and of the lip.": ("Vyberte filament krabičky a lemu.", "Wählen Sie das Filament der Box und des Randes."),
+    "The box and the lip must be printed from the same material.": (
+        "Krabička a lem musí být ze stejného materiálu.", "Box und Rand müssen aus demselben Material gedruckt werden."),
+    "Too many saved boxes, delete some first.": ("Uložených krabiček je moc, nejdřív některé smažte.", "Zu viele gespeicherte Boxen, löschen Sie zuerst einige."),
+    "The box could not be generated, see the add-on log.": (
+        "Krabičku se nepodařilo vygenerovat, podrobnosti jsou v logu doplňku.", "Die Box konnte nicht erzeugt werden, siehe Add-on-Protokoll."),
+    "Generating the box took too long.": ("Generování krabičky trvalo moc dlouho.", "Das Erzeugen der Box hat zu lange gedauert."),
+    "The {type} battery does not fit into its compartment, make it larger.": (
+        "Baterie {type} se do přihrádky nevejde, zvětšete ji.", "Die Batterie {type} passt nicht in ihr Fach, vergrößern Sie es."),
+    "The {type} battery needs a box with height {n} or more.": (
+        "Baterie {type} potřebuje krabičku s výškou aspoň {n}.", "Die Batterie {type} braucht eine Box mit Höhe {n} oder mehr."),
+    "The box is larger than the build plate.": ("Krabička je větší než tisková podložka.", "Die Box ist größer als die Druckplatte."),
 }

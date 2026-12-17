@@ -9,7 +9,7 @@ from urllib.parse import unquote
 import aiohttp
 from aiohttp import web
 
-from . import i18n, logsafe, settings, threemf, thumbs
+from . import gridfinity, i18n, logsafe, settings, threemf, thumbs
 from .ha_api import HA, HAError
 from .i18n import tr
 from .jobs import ApiError, Jobs
@@ -36,6 +36,7 @@ AUTH = web.AppKey("auth", AuthStore)
 SLICER = web.AppKey("slicer", Slicer)
 LISTENER = web.AppKey("listener", asyncio.Task)
 LIVE = web.AppKey("live", asyncio.Task)
+BOXES = web.AppKey("boxes", gridfinity.Library)
 
 
 def jerr(status: int, message: str) -> web.Response:
@@ -54,6 +55,8 @@ async def guard(request: web.Request, handler):
         return jerr(e.status, str(e))
     except MwError as e:
         return jerr(e.status, str(e))
+    except gridfinity.GridError as e:
+        return jerr(400, str(e))
     except thumbs.ThumbError as e:
         return jerr(e.status, str(e))
     except HAError as e:
@@ -377,6 +380,32 @@ async def job_delete(request: web.Request) -> web.Response:
     return web.json_response({"ok": True})
 
 
+# --- Gridfinity boxes ---------------------------------------------------------------------------
+
+async def grid_preview(request: web.Request) -> web.Response:
+    resp = web.json_response(await gridfinity.preview(gridfinity.check(await body(request))))
+    resp.enable_compression()  # the mesh is text, about a tenth when compressed
+    return resp
+
+
+async def grid_library(request: web.Request) -> web.Response:
+    return web.json_response({"boxes": request.app[BOXES].load()})
+
+
+async def grid_save(request: web.Request) -> web.Response:
+    data = await body(request)
+    return web.json_response({"name": request.app[BOXES].save(data.get("name"), gridfinity.check(data.get("box")))})
+
+
+async def grid_delete(request: web.Request) -> web.Response:
+    request.app[BOXES].delete(request.match_info["name"])
+    return web.json_response({"ok": True})
+
+
+async def grid_print(request: web.Request) -> web.Response:
+    return web.json_response({"job_id": request.app[JOBS].create_from_boxes(gridfinity.check_print(await body(request)))["id"]})
+
+
 # --- static -------------------------------------------------------------------------------------
 
 async def index(request: web.Request) -> web.StreamResponse:
@@ -396,6 +425,7 @@ def create_app(cfg: settings.Settings) -> web.Application:
         cfg.data_dir.mkdir(parents=True, exist_ok=True)
         session = aiohttp.ClientSession(cookie_jar=aiohttp.DummyCookieJar())
         app[SESSION] = session
+        app[BOXES] = gridfinity.Library(cfg.data_dir / "gridfinity.json")
         app[AUTH] = AuthStore(cfg.data_dir / "auth.json")
         app[MW] = MakerWorld(session, app[AUTH])
         app[SLICER] = Slicer(session, cfg.slicer_url)
@@ -462,6 +492,11 @@ def create_app(cfg: settings.Settings) -> web.Application:
     r.add_post("/api/jobs/{id}/print", job_print)
     r.add_post("/api/jobs/{id}/cancel", job_cancel)
     r.add_delete("/api/jobs/{id}", job_delete)
+    r.add_post("/api/gridfinity/preview", grid_preview)
+    r.add_get("/api/gridfinity/library", grid_library)
+    r.add_post("/api/gridfinity/library", grid_save)
+    r.add_delete("/api/gridfinity/library/{name}", grid_delete)
+    r.add_post("/api/gridfinity/print", grid_print)
     r.add_get("/thumb", thumb)
     r.add_get("/api/printer/camera.jpg", printer_image("camera"))
     r.add_get("/api/printer/cover", printer_image("cover"))

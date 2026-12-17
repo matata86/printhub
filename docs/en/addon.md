@@ -21,6 +21,27 @@ The Jobs tab also lists the print files already on the printer (section "On the 
 
 While a print runs, the add-on sends a live notification (progress, time left, model cover) if `notify_service` is set, and redraws a status card at `/media/p2s/karta.png` (show it in Home Assistant with a `local_file` camera, for example in a Picture widget).
 
+## Gridfinity boxes
+
+The **Boxes** tab draws Gridfinity boxes (42 mm grid, 7 mm height units, up to 6 × 6 cells) without any modelling:
+
+1. Set the width, depth and height. Click the grid lines in the plan to add or remove dividers, or set the number of rows and compartments.
+2. To store batteries, pick a battery type and click a compartment. AA, AAA, 18650, 21700 and 9V stand upright in dense holes; coin cells (CR2032, which also takes CR1632, and LR44) stand on edge in slots. The page shows the total height with the batteries in: check it against your drawer, and note that nothing can be stacked on such a box.
+3. Choose the filament of the box and of the lip from the AMS. Both must be the same material.
+4. **Slice this box**, or collect more boxes with **Add to print** and slice them as one job. Several plates are made when one is not enough.
+
+| Battery | Total height with batteries | Lowest box |
+|---|---|---|
+| AA | 56.3 mm | 3 units |
+| AAA | 45.5 mm | 2 units |
+| 9V | 49.5 mm | 2 units |
+| 18650 | 76.8 mm | 3 units |
+| 21700 | 80.8 mm | 3 units |
+| CR2032, CR1632 | 25.8 mm | 4 units |
+| LR44 | 17.4 mm | 3 units |
+
+A box longer than 6 cells is made of two or more pieces: open the facing sides under **Join another box**. Clips and wedges are added to the print automatically. **Narrow right column** makes the last column 39.5 mm wide for a drawer whose width is not a multiple of 42 mm.
+
 ## Requirements
 
 - The ha-bambulab integration (3.0.0-beta2 or newer) with the printer in LAN Only + Developer Mode.

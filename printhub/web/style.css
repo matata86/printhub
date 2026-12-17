@@ -486,3 +486,35 @@ dialog h3 { text-align: center; font-size: 1.2rem; margin-bottom: 12px; }
 .pp-list li { display: flex; gap: 8px; justify-content: space-between; }
 .pp-list li span { overflow-wrap: anywhere; min-width: 0; }
 .pp-list li b { color: var(--muted); font-weight: 600; flex: none; }
+
+/* ---------- Gridfinity boxes ---------- */
+.gf { display: grid; gap: 16px; align-items: start; }
+.gf > *, .gf .card { min-width: 0; }
+@media (min-width: 840px) { .gf { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); } }
+.gf-nums { display: flex; flex-wrap: wrap; gap: 10px 14px; }
+.gf-num { display: flex; flex-direction: column; gap: 4px; font-size: .82rem; color: var(--muted); }
+.gf-num > div { display: flex; align-items: center; }
+.gf-num .icon-btn { width: 36px; height: 36px; font-size: 1.2rem; line-height: 1; }
+.gf-num .icon-btn:disabled { opacity: .35; }
+.gf-num input { width: 38px; height: 36px; border: 0; background: transparent; color: var(--text); font: inherit; font-size: 1rem; font-weight: 700; text-align: center; appearance: textfield; -moz-appearance: textfield; }
+.gf-num input::-webkit-inner-spin-button { display: none; }
+.gf-plan { display: block; width: 100%; max-height: 52vh; cursor: pointer; touch-action: manipulation; }
+.gf-plan text { fill: var(--text); font-size: 8px; text-anchor: middle; pointer-events: none; }
+.gf-plan line { stroke: var(--outline); stroke-width: 1; pointer-events: none; }
+.gf-plan .gf-half { stroke-width: .4; }
+.gf-plan .gf-wall { stroke: var(--text); stroke-width: 2.4; }
+.gf-plan .gf-edge { stroke: var(--muted); stroke-width: 3; stroke-linecap: round; }
+.gf-plan .gf-ghost { stroke: var(--accent); stroke-width: 3; stroke-dasharray: 5 3; }
+.gf-clip { fill: var(--accent); }
+.gf-narrow { fill: var(--accent); opacity: .12; }
+.gf-cell { fill: transparent; }
+.gf-bat { fill: var(--accent); opacity: .3; }
+.gf-plan rect:focus-visible { outline: none; stroke: var(--accent); stroke-width: 2; }
+.gf-front { text-align: center; margin-top: -6px; }
+.gf-view { position: relative; }
+.gf-3d { display: block; width: 100%; aspect-ratio: 4 / 3; border-radius: var(--r-m); background: radial-gradient(circle at 50% 40%, var(--surface), var(--surface2)); cursor: grab; touch-action: pan-y; }
+.gf-spin { position: absolute; top: 10px; right: 10px; color: var(--muted); }
+.gf-spin[hidden] { display: none; }
+.gf-item { display: flex; align-items: center; gap: 8px; }
+.gf-item > .btn { flex: 1; min-width: 0; justify-content: flex-start; text-align: left; overflow-wrap: anywhere; padding: 6px 4px; }
+.gf-item .gf-num > span { display: none; }

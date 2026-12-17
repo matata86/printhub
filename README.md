@@ -25,7 +25,7 @@ PrintHub has three parts that work together, and each one is useful on its own:
 | Part | Where | What it does |
 |---|---|---|
 | **Integration** (`custom_components/filament_stock`, HACS) | Home Assistant core | The filament stock in grams (deduction after every print, low stock, barcodes, NFC, dashboard card), the entities around it, and a **watch sensor** `sensor.<printer>_watch` per printer with the whole print state in one entity. |
-| **Add-on** (`printhub/`, Home Assistant add-on repository) | Home Assistant OS / Supervised | Pick a model on **MakerWorld** (or upload a 3MF/STL), slice it in Home Assistant, check time, filament and the AMS slot mapping, and start the print after you confirm, from your phone. Also a live notification with progress and a status card while a print runs. |
+| **Add-on** (`printhub/`, Home Assistant add-on repository) | Home Assistant OS / Supervised | Pick a model on **MakerWorld** (or upload a 3MF/STL), slice it in Home Assistant, check time, filament and the AMS slot mapping, and start the print after you confirm, from your phone. It also draws **Gridfinity boxes** with dividers and battery holders. Also a live notification with progress and a status card while a print runs. |
 | **Garmin app** (`garmin/`, Connect IQ) | Garmin watch | Glance, progress ring, details, camera snapshot and pause / resume / stop / light, read from the watch sensor through your own Home Assistant. |
 
 ### The main scenario: LAN Only + Developer Mode
@@ -181,3 +181,5 @@ PrintHub is an independent open-source project. It is not affiliated with, autho
 ## License
 
 [MIT](https://github.com/matata86/printhub/blob/master/LICENSE)
+
+The add-on image also contains OpenSCAD (WebAssembly build, GPL-2.0, [source](https://github.com/openscad/openscad)), downloaded at build time and run as a separate program.

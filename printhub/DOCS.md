@@ -10,6 +10,9 @@ Print MakerWorld models on a Bambu Lab printer from your phone. The add-on runs 
 
 While a print runs, the add-on sends a live notification (progress, time left, model cover) if `notify_service` is set, and redraws a status card at `/media/p2s/karta.png` (show it in HA with a `local_file` camera).
 
+## Gridfinity boxes
+The Boxes tab draws Gridfinity boxes with dividers, battery holders (AA, AAA, 18650, 21700, 9V, CR2032, LR44) and a lip in a second color, and sends them through the same slicing and print confirmation. Details: https://matata86.github.io/printhub/addon/
+
 ## Requirements
 - The ha-bambulab integration (3.0.0-beta2 or newer) with the printer in LAN Only + Developer Mode.
 - The Bambu Studio API add-on (slicer), reachable at `slicer_url`.
@@ -25,6 +28,7 @@ While a print runs, the add-on sends a live notification (progress, time left, m
 - `default_timelapse`, `default_bed_leveling`: default print options.
 
 ## Notes
+- The image contains OpenSCAD (WebAssembly build, GPL-2.0, https://github.com/openscad/openscad), run as a separate program to draw the Gridfinity boxes.
 - Slicing uses the Bambu Lab P2S 0.4 nozzle profiles. Other printer models can be monitored, but slicing for them is not supported yet.
 - MakerWorld has no official API. On a captcha (HTTP 418) the add-on stops talking to MakerWorld for 6 hours; when the daily download limit is reached it shows a message.
 - Modified 3MF files stay on your server (`/data/jobs`, `/media/ha-bambulab`) and are not uploaded anywhere. The model license is shown on the model page.

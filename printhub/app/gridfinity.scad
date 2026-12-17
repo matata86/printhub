@@ -1,0 +1,197 @@
+// Gridfinity box: any size, own compartments, stacking lip, battery holders, sides that join to another box.
+// Example: openscad -o x.stl -D nx=3 -D ny=2 -D height=6 -D 'rows=[[1,[1,2],["AA",""]]]' gridfinity.scad
+nx = 2; ny = 2;        // grid cells of 42 mm
+height = 3;            // units of 7 mm
+rows = [[1, [1]]];     // rows front to back: [[depth, [widths left to right], [battery per compartment]], ...]; depths and widths are ratios, the battery list is optional
+narrow = false;        // true = the rightmost column is 39.5 mm instead of 42 (drawers that are not a multiple of 42)
+scoop = 8;             // radius of the scoop at the front of a compartment, 0 = none
+t = 1.2;               // outer wall
+tp = 1.2;              // divider
+gap = 0.5;             // how much smaller than its grid cells the box is (calibration knob)
+narrow_column = 39.5;
+join = [0, 0, 0, 0];   // sides to join to another box [left, right, front, back]: no wall there, clips in the floor + wedges in the corners
+jc = 0.05;             // joint clearance per side (calibration knob: loose = less, cannot be pushed in = more)
+bc = 0.6;              // how much larger than the battery its hole is (calibration knob)
+part = "";             // "body" / "lip" = below / above the stacking plane (lip in another color), "clip" / "wedge" = joint parts, "cells" = the batteries (for checks)
+preview = [];          // [body color, lip color]: colored box with batteries
+
+u = 42; $fn = 48;
+fn = len(preview) == 2 ? 32 : 96;   // coarser battery holes make the preview several times faster
+assert(!narrow || !join[1], "the narrow column ends at the drawer wall");
+W = nx*u - (narrow ? u - narrow_column : 0) - gap;
+function sx(i) = narrow && i == nx-1 ? narrow_column : u; // width of column i
+function zx(i) = -(W + gap)/2 + i*u;                      // its left edge
+D = ny*u - gap;
+H = 7*height;          // stacking plane of the next box; the lip is above it
+zf = 5.75;             // top of the floor
+lip = 3.9;             // the full profile is 4.4, the tip is cut to 0.5 mm so that it prints
+zp = H - 1;            // divider height, the upper box sits up to 0.35 mm lower
+eps = 0.01;
+sc = min(scoop, zp - zf);
+
+module rr(w, d, o) { r = max(3.75 - o, 0.8); offset(r) square([w - 2*o - 2*r, d - 2*o - 2*r], center = true); }
+// column of layers [z, inset]
+module layers(w, d, p) for (i = [0:len(p)-2]) hull() {
+    translate([0, 0, p[i][0]]) linear_extrude(eps) rr(w, d, p[i][1]);
+    translate([0, 0, p[i+1][0] - eps]) linear_extrude(eps) rr(w, d, p[i+1][1]);
+}
+module feet() difference() {
+    for (i = [0:nx-1], j = [0:ny-1]) translate([zx(i) + sx(i)/2, (j - (ny-1)/2)*u, 0])
+        layers(sx(i) - gap, u - gap, [[0, 2.95], [0.8, 2.15], [2.6, 2.15], [4.75 + eps, 0]]);
+    joint_holes();
+    foot_holes();
+}
+
+function sum(v, n) = n <= 0 ? 0 : v[n-1] + sum(v, n-1);
+// start of compartment i in the inner size L divided by the ratios v
+function start(v, L, i) = -L/2 + (L - (len(v)-1)*tp)*sum(v, i)/sum(v, len(v)) + i*tp;
+
+// joined side: the body is extended by 10 mm and cut 0.05 mm before the grid line (the neighbour starts right behind it)
+L = join[0]; P = join[1]; F = join[2]; B = join[3];
+cut = gap/2 - 0.05;
+Wt = W + 10*(L+P); cx = 5*(P-L); Dt = D + 10*(F+B); cy = 5*(B-F);
+// inner space between walls / cuts
+xa = -W/2 + (L ? -cut : t); xb = W/2 - (P ? -cut : t);
+ya = -D/2 + (F ? -cut : t); yb = D/2 - (B ? -cut : t);
+Lx = xb - xa; Ly = yb - ya;
+depths = [for (x = rows) x[0]];
+function px(r, i) = (xa+xb)/2 + start(rows[r][1], Lx, i);
+function py(j) = (ya+yb)/2 + start(depths, Ly, j);
+axes_y = [for (j = [1:1:len(rows)-1]) py(j) - tp/2];      // dividers that reach the joint
+function axes_x(r) = [for (i = [1:1:len(rows[r][1])-1]) px(r, i) - tp/2];
+
+// wedge (vertical bow tie) in the corner at the joint, from the floor to the divider height; 4.6 mm from the outer edge so that it passes under the lip
+wo = 4.6; wl = 3.5;
+wh = min(14, floor((zp - zf)*5)/5 - 0.2);
+module bowtie(o) polygon([[0, .9+o], [wl+o, 1.8+o], [wl+o, -1.8-o], [0, -.9-o], [-wl-o, -1.8-o], [-wl-o, 1.8+o]]);
+// clip: 1 mm plate in the floor plane, legs go down into the feet of the boxes
+cw = 8;
+module clip(o, od) {
+    translate([-6.4-od, -cw/2-od, zf - 1]) cube([12.8+2*od, cw+2*od, 1 + (od > 0 ? 8 : 0)]);
+    for (m = [0, 1]) mirror([m, 0, 0]) translate([3.8-o, -cw/2-o, zf - 3.2 - (o > 0 ? .2 : 0)]) cube([2.6+2*o, cw+2*o, 2.3 + (o > 0 ? .2 : 0)]);
+}
+// children at every joined side: local x = out of the joint, y = along it; $d = side length, $cells = [start, width] of the grid cells along it, $axes = dividers, $ends = walls at the ends
+cells_y = [for (i = [0:ny-1]) [(i - ny/2)*u, u]];
+module sides() {
+    if (P) translate([ W/2 + gap/2, 0, 0]) { $d = D; $cells = cells_y; $axes = axes_y; $ends = [!F, !B]; children(); }
+    if (L) translate([-W/2 - gap/2, 0, 0]) rotate(180) { $d = D; $cells = cells_y; $axes = [for (a = axes_y) -a]; $ends = [!B, !F]; children(); }
+    if (B) translate([0, D/2 + gap/2, 0]) rotate(90) { $d = W; $cells = [for (i = [0:nx-1]) [-zx(i) - sx(i), sx(i)]]; $axes = [for (a = axes_x(len(rows)-1)) -a]; $ends = [!P, !L]; children(); }
+    if (F) translate([0, -D/2 - gap/2, 0]) rotate(-90) { $d = W; $cells = [for (i = [0:nx-1]) [zx(i), sx(i)]]; $axes = axes_x(0); $ends = [!L, !P]; children(); }
+}
+module side_ends() for (k = [0, 1]) if ($ends[k]) mirror([0, k, 0]) translate([0, -$d/2, 0]) children();
+module joint_holes() sides() {
+    side_ends() translate([0, wo, zf]) linear_extrude(H) bowtie(jc);
+    for (p = $cells, q = [14, p[1] - 14]) {               // 14 mm from the grid lines: clear of corners and of dividers at half cells
+        y = p[0] + q;
+        if (len([for (a = $axes) if (abs(a - y) < cw/2 + tp/2 + .4) 1]) == 0) translate([0, y, 0]) clip(jc, .15);
+    }
+}
+
+// Batteries: round cells and 9V stand in rings packed as densely as possible, coin cells stand on edge in slots.
+// [name, width across (diameter), length (coin cells: thickness; 9V: depth), height when stored, kind, hole goes down into the feet?]
+// 18650 and 21700 are counted with the longer protected cells; the CR2032 slot also takes CR2025, CR2016 and CR1632.
+// AAA and 9V stand in the feet (floor at 1 mm) so that they fit into a 50 mm drawer; the holes then keep clear of the grid lines.
+BATTERIES = [["AA", 14.5, 14.5, 50.5, "round", false], ["AAA", 10.5, 10.5, 44.5, "round", true], ["CR2032", 20, 3.2, 20, "coin", false], ["LR44", 11.6, 5.4, 11.6, "coin", false],
+             ["9V", 26.5, 17.5, 48.5, "block", true], ["18650", 19, 19, 71, "round", false], ["21700", 21.7, 21.7, 75, "round", false]];
+bw = 0.9;              // wall between two batteries, 2 lines (calibration knob: more = easier to grab, fewer batteries); 0.9 lets 3 x 3 AAA into a foot
+hold = 15;             // how deep a standing battery sits, the rest sticks out for the fingers
+zd = 1;                // floor of the holes in the feet
+function battery(r, i) = is_undef(rows[r][2]) || rows[r][2][i] == "" ? undef : BATTERIES[search([rows[r][2][i]], BATTERIES)[0]];
+function coin(b) = b[4] == "coin";
+function floor_z(b) = b[5] ? zd : zf;
+function top_z(b) = coin(b) ? zf + b[3]*.55 : min(zp, floor_z(b) + hold);   // top of the rings
+// free area of a compartment [x0, x1, y0, y1]: clear of the clips and wedges of a joint, 1.5 mm from an outer wall (lip overhang)
+function area(r, i) = let (n = len(rows[r][1])-1, m = len(rows)-1, j = 6.6 + (coin(battery(r, i)) ? 0 : bw))
+    [px(r, i) + (i > 0 ? 0 : L ? j : 1.5), px(r, i+1) - tp - (i < n ? 0 : P ? j : 1.5),
+     py(r) + (r > 0 ? 0 : F ? j : 1.5), py(r+1) - tp - (r < m ? 0 : B ? j : 1.5)];
+// the part of it above each foot, for holes that go down into the feet (3.4 mm from the grid lines leaves a 1 mm wall)
+function foot_areas(o) = [for (i = [0:nx-1], j = [0:ny-1]) let (y = (j - ny/2)*u, q = [max(o[0], zx(i) + 3.4), min(o[1], zx(i) + sx(i) - 3.4), max(o[2], y + 3.4), min(o[3], y + u - 3.4)])
+    if (q[1] > q[0] && q[3] > q[2]) q];
+function fits(l, s, g) = l < s - eps ? 0 : floor((l - s)/(s + g) + eps) + 1;
+function longest(v, i = 0, k = 0) = i == len(v) ? v[k] : longest(v, i+1, len(v[i]) > len(v[k]) ? i : k);
+// straight grid of w x d items, centered: list of [x, y, turned?]
+function straight(lx, ly, w, d, g, h, t) = let (n = fits(lx, w, g), m = fits(ly, d, h))
+    [for (i = [0:1:n-1], j = [0:1:m-1]) [(i - (n-1)/2)*(w + g), (j - (m-1)/2)*(d + h), t]];
+// staggered rows of circles at least p apart: a = pitch in a row, b = distance of the rows
+function staggered(lx, ly, s, p, a) = let (b = sqrt(max(p*p - a*a/4, p*p/4)), m = fits(ly, s, b - s), w = lx - s,
+    n = floor(w/a + eps) + 1, o = w < a/2 - eps ? 0 : floor(w/a - .5 + eps) + 1, half = (max((n-1)*a, (o - .5)*a))/2)
+    [for (j = [0:1:m-1], i = [0:1:(j % 2 ? o : n)-1]) [i*a + (j % 2 ? a/2 : 0) - half, (j - (m-1)/2)*b, false]];
+function rounds(lx, ly, s, p) = lx < s || ly < s ? [] : let (w = lx - s)
+    longest([straight(lx, ly, s, s, p - s, p - s, false), staggered(lx, ly, s, p, p),
+             for (k = [1:1:floor(w/p) + 1], a = [w/k, w/(k + .5)]) if (a >= p && a <= 2*p) staggered(lx, ly, s, p, a)]);
+function flip(v) = [for (q = v) [q[1], q[0], q[2]]];
+// the densest layout of battery b in the area o
+function layout(b, o) = let (lx = o[1]-o[0], ly = o[3]-o[2], w = b[1]+bc, d = b[2]+bc)
+    [for (q = b[4] == "round" ? longest([rounds(lx, ly, w, w + bw), flip(rounds(ly, lx, w, w + bw))])
+        : let (gx = coin(b) ? 3 : bw) longest([straight(lx, ly, w, d, gx, bw, false), straight(lx, ly, d, w, bw, gx, true)]))
+        [q[0] + (o[0]+o[1])/2, q[1] + (o[2]+o[3])/2, q[2]]];
+function spots(r, i) = let (b = battery(r, i), o = area(r, i)) b[5] ? [for (a = foot_areas(o)) each layout(b, a)] : layout(b, o);
+module at_spots(r, i) for (q = spots(r, i)) translate([q[0], q[1], 0]) rotate(q[2] ? 90 : 0) children();
+module outline(b, c) if (b[4] == "round") circle(d = b[1]+c, $fn = fn); else square([b[1]+c, b[2]+c], center = true);
+// battery with the total clearance c, its bottom on the floor
+module cell(b, c) translate([0, 0, floor_z(b)]) if (coin(b)) translate([0, 0, (b[1]+c)/2]) rotate([90, 0, 0]) cylinder(d = b[1]+c, h = b[2]+c, center = true, $fn = fn);
+    else linear_extrude(b[3]) outline(b, c);
+module cradle(r, i) { b = battery(r, i); o = area(r, i); n = len(rows[r][1])-1;
+    ax = i == 0 && L ? o[0] - (coin(b) ? 0 : bw) : px(r, i) - .5; bx = i == n && P ? o[1] + (coin(b) ? 0 : bw) : px(r, i+1) - tp + .5;   // up to the walls, at a joint it ends earlier
+    ay = r == 0 && F ? o[2] - (coin(b) ? 0 : bw) : py(r) - .5; by = r == len(rows)-1 && B ? o[3] + (coin(b) ? 0 : bw) : py(r+1) - tp + .5;
+    difference() {
+        translate([0, 0, zf - eps]) linear_extrude(top_z(b) - zf + eps) if (coin(b)) translate([ax, ay]) square([bx - ax, by - ay]);
+            else intersection() {
+                translate([ax, ay]) square([bx - ax, by - ay]);
+                offset(delta = -2) offset(delta = 2) {                       // rings; gaps under 4 mm between them and to the walls are filled
+                    at_spots(r, i) outline(b, bc + 2*bw);
+                    difference() { translate([ax - 5, ay - 5]) square([bx - ax + 10, by - ay + 10]); translate([ax, ay]) square([bx - ax, by - ay]); }
+                }
+            }
+        at_spots(r, i) if (coin(b)) hull() { cell(b, bc); translate([0, 0, b[3]]) cell(b, bc); }   // open upwards, the battery lifts straight out
+            else { cell(b, bc); translate([0, 0, top_z(b) - .4]) linear_extrude(.41, scale = 1 + .8/b[1]) outline(b, bc); }
+    }
+}
+module each_battery() for (r = [0:len(rows)-1], i = [0:len(rows[r][1])-1]) if (!is_undef(battery(r, i))) { $r = r; $i = i; $b = battery(r, i); children(); }
+module foot_holes() each_battery() if ($b[5]) at_spots($r, $i) cell($b, bc);
+module all_cells() each_battery() at_spots($r, $i) cell($b, 0);
+// report for the generator: row, compartment, battery, count, lowest box height, top of the batteries above the drawer floor in mm
+// coin cells stay under the next box, standing batteries need 10 mm of hold
+each_battery() echo(str("BATTERY ", $r, " ", $i, " ", $b[0], " ", len(spots($r, $i)), " ",
+    ceil((coin($b) ? zf + $b[3] + .35 : floor_z($b) + 11)/7), " ", floor_z($b) + $b[3]));
+
+module hollow() difference() {
+    translate([cx, cy, 0]) layers(Wt, Dt, [[zf, t], [H - (2.6 - t), t], [H, 2.6]]);
+    for (j = [0:len(rows)-1]) {
+        y0 = py(j); y1 = py(j+1) - tp;
+        dx = rows[j][1];
+        if (j > 0) translate([-Wt, y0 - tp, 0]) cube([2*Wt, tp, zp]);
+        if (len(dx) > 1) for (i = [1:len(dx)-1])
+            translate([px(j, i) - tp, y0 - tp, 0]) cube([tp, y1 - y0 + 2*tp, zp]);
+        for (i = [0:len(dx)-1]) if (!is_undef(battery(j, i))) cradle(j, i);
+        else if (sc > 0 && !(j == 0 && F)) translate([px(j, i) - tp, y0 - eps, zf - eps]) difference() {
+            w = px(j, i+1) - px(j, i) + tp;
+            cube([w, sc, sc]);
+            translate([-1, sc, sc]) rotate([0, 90, 0]) cylinder(r = sc, h = w + 2, $fn = fn);
+        }
+    }
+    sides() side_ends() translate([-5, 0, 0]) cube([6, wo + 3, zp]);   // post for the wedge
+}
+module box() {
+    feet();
+    difference() {
+        intersection() {
+            translate([cx, cy, 4.75]) linear_extrude(H + lip - 4.75) rr(Wt, Dt, 0);
+            translate([-W/2 - (L ? cut : 1), -D/2 - (F ? cut : 1), 0])
+                cube([W + (L ? cut : 1) + (P ? cut : 1), D + (F ? cut : 1) + (B ? cut : 1), H + 10]);
+        }
+        hollow();
+        translate([cx, cy, 0]) layers(Wt, Dt, [[H - eps, 2.6], [H + 0.7, 1.9], [H + 2.5, 1.9], [H + 4.4, 0]]);
+        joint_holes();
+        foot_holes();
+    }
+}
+module body() intersection() { box(); translate([-W, -D, 0]) cube([2*W, 2*D, H]); }
+module rim() intersection() { box(); translate([-W, -D, H]) cube([2*W, 2*D, 10]); }
+if (len(preview) == 2) { color(preview[0]) body(); color(preview[1]) rim(); color("#5aa9e6") all_cells(); }
+else if (part == "body") body();
+else if (part == "lip") rim();
+else if (part == "cells") all_cells();
+else if (part == "clip") translate([0, 0, zf]) rotate([180, 0, 0]) clip(0, 0);   // plate down on the bed
+else if (part == "wedge") linear_extrude(wh) bowtie(0);
+else box();

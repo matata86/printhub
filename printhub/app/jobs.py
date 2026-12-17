@@ -7,7 +7,7 @@ import time
 import zipfile
 from pathlib import Path
 
-from . import ams, sdcard, threemf
+from . import ams, gridfinity, sdcard, threemf
 from .ha_api import HAError
 from .i18n import tr
 from .makerworld.errors import MwError
@@ -159,6 +159,14 @@ class Jobs:
         self._spawn(job["id"], self._pipeline(job["id"]))
         return job
 
+    def create_from_boxes(self, spec: dict) -> dict:
+        """Job for generated Gridfinity boxes (spec from gridfinity.check_print); the 3MF is made in the pipeline."""
+        job = self._new(gridfinity.title(spec)[:80], "gridfinity", 1)
+        job["_"]["grid"] = spec
+        self.store.save(job)
+        self._spawn(job["id"], self._pipeline(job["id"]))
+        return job
+
     async def create_from_printer(self, path: str) -> dict:
         """Job for a print file already on the printer (storage over FTPS, or the ha-bambulab cache); a sliced 3MF goes straight to ready."""
         if path.startswith("/"):
@@ -201,6 +209,10 @@ class Jobs:
             self._set(job, "error", error=tr("Unexpected error ({err}).", err=type(e).__name__))
 
     async def _download(self, job: dict) -> None:
+        if job["_"].get("grid"):
+            self._set(job, "slicing", progress=None)
+            await gridfinity.build(job["_"]["grid"], self.job_dir(job["id"]) / "in.3mf")
+            return
         self._set(job, "downloading")
         if job["source"] == "printer":
             dest = self.job_dir(job["id"]) / "in.3mf"
@@ -257,6 +269,8 @@ class Jobs:
         slots = await self._slots()
         foreign = None if is_stl else await asyncio.to_thread(threemf.foreign_settings, src)
         profiles, reslice_warn = project_profiles(foreign) if foreign else (None, None)
+        if job["_"].get("grid"):
+            profiles = gridfinity.profiles(job["_"]["grid"], job.get("bed_type"))
         filled = [s for s in slots if not s["empty"]]
         pref = next((s for s in filled if s["active"]), filled[0] if filled else None)
         async with self.sem:

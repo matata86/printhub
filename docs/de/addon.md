@@ -21,6 +21,27 @@ Der Reiter Aufträge zeigt auch die Druckdateien, die schon im Drucker liegen (A
 
 Während eines Drucks sendet das Add-on eine Live-Benachrichtigung (Fortschritt, Restzeit, Modellcover), wenn `notify_service` gesetzt ist, und zeichnet eine Statuskarte unter `/media/p2s/karta.png` neu (in Home Assistant mit einer `local_file`-Kamera anzeigen, zum Beispiel in einem Bild-Widget).
 
+## Gridfinity-Boxen
+
+Der Reiter **Boxen** entwirft Gridfinity-Boxen (Raster 42 mm, Höhe in Schritten von 7 mm, höchstens 6 × 6 Felder) ohne Modellieren:
+
+1. Stelle Breite, Tiefe und Höhe ein. Mit einem Klick auf die Rasterlinien im Grundriss fügst du Trennwände hinzu oder entfernst sie, oder du gibst die Zahl der Reihen und Fächer an.
+2. Für Batterien wähle den Typ und klicke in ein Fach. AA, AAA, 18650, 21700 und 9V stehen aufrecht in dicht angeordneten Löchern, Knopfzellen (CR2032, auch CR1632, und LR44) stehen hochkant in Schlitzen. Die Seite zeigt die Gesamthöhe mit Batterien: Vergleiche sie mit deiner Schublade. Auf eine solche Box lässt sich nichts stapeln.
+3. Wähle das Filament der Box und des Randes aus dem AMS. Beide müssen aus demselben Material sein.
+4. **Diese Box slicen**, oder sammle mit **Zum Druck hinzufügen** mehrere Boxen und slice sie als einen Auftrag. Reicht eine Platte nicht, entstehen mehrere.
+
+| Batterie | Gesamthöhe mit Batterien | Niedrigste Box |
+|---|---|---|
+| AA | 56,3 mm | 3 Einheiten |
+| AAA | 45,5 mm | 2 Einheiten |
+| 9V | 49,5 mm | 2 Einheiten |
+| 18650 | 76,8 mm | 3 Einheiten |
+| 21700 | 80,8 mm | 3 Einheiten |
+| CR2032, CR1632 | 25,8 mm | 4 Einheiten |
+| LR44 | 17,4 mm | 3 Einheiten |
+
+Eine Box mit mehr als 6 Feldern besteht aus zwei oder mehr Teilen: Öffne unter **Weitere Box verbinden** die Seiten, die zusammengehören. Klammern und Keile kommen automatisch zum Druck dazu. **Schmale rechte Spalte** macht die letzte Spalte 39,5 mm breit, für Schubladen, deren Breite kein Vielfaches von 42 mm ist.
+
 ## Voraussetzungen
 
 - Die Integration ha-bambulab (3.0.0-beta2 oder neuer) mit dem Drucker im Modus LAN Only + Developer Mode.
