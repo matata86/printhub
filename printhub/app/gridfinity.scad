@@ -87,7 +87,7 @@ module joint_holes() sides() {
     }
 }
 
-// Batteries: round cells and 9V stand in a straight, evenly spaced grid of rings, coin cells stand on edge in slots.
+// Batteries: round cells and 9V stand in a straight, evenly spaced grid of holes in a solid block (infill inside, nothing falls between them), coin cells stand on edge in slots.
 // [name, width across (diameter), length (coin cells: thickness; 9V: depth), height when stored, kind, floor]
 // 18650 and 21700 are counted with the longer protected cells; the CR2032 slot also takes CR2025, CR2016 and CR1632.
 // To fit into a 50 mm drawer, AAA has a floor of 2 layers (over the 0.5 mm gaps between the feet) and 9V stands in the feet,
@@ -99,7 +99,7 @@ hold = 15;             // how deep a standing battery sits, the rest sticks out 
 function battery(r, i) = is_undef(rows[r][2]) || rows[r][2][i] == "" ? undef : BATTERIES[search([rows[r][2][i]], BATTERIES)[0]];
 function coin(b) = b[4] == "coin";
 function floor_z(b) = b[5];
-function top_z(b) = coin(b) ? zf + b[3]*.55 : min(zp, floor_z(b) + hold);   // top of the rings
+function top_z(b) = coin(b) ? zf + b[3]*.55 : min(zp, floor_z(b) + hold);   // top of the block
 // free area of a compartment [x0, x1, y0, y1]: clear of the clips and wedges of a joint, 1.5 mm from an outer wall (lip overhang)
 function area(r, i) = let (n = len(rows[r][1])-1, m = len(rows)-1, j = 6.6 + (coin(battery(r, i)) ? 0 : bw))
     [px(r, i) + (i > 0 ? 0 : L ? j : 1.5), px(r, i+1) - tp - (i < n ? 0 : P ? j : 1.5),
@@ -140,14 +140,7 @@ module cradle(r, i) { b = battery(r, i); o = area(r, i); n = len(rows[r][1])-1;
     ax = i == 0 && L ? o[0] - (coin(b) ? 0 : bw) : px(r, i) - .5; bx = i == n && P ? o[1] + (coin(b) ? 0 : bw) : px(r, i+1) - tp + .5;   // up to the walls, at a joint it ends earlier
     ay = r == 0 && F ? o[2] - (coin(b) ? 0 : bw) : py(r) - .5; by = r == len(rows)-1 && B ? o[3] + (coin(b) ? 0 : bw) : py(r+1) - tp + .5;
     difference() {
-        translate([0, 0, zf - eps]) linear_extrude(top_z(b) - zf + eps) if (coin(b)) translate([ax, ay]) square([bx - ax, by - ay]);
-            else intersection() {
-                translate([ax, ay]) square([bx - ax, by - ay]);
-                offset(delta = -2) offset(delta = 2) {                       // rings; gaps under 4 mm between them and to the walls are filled
-                    at_spots(r, i) outline(b, bc + 2*bw);
-                    difference() { translate([ax - 5, ay - 5]) square([bx - ax + 10, by - ay + 10]); translate([ax, ay]) square([bx - ax, by - ay]); }
-                }
-            }
+        translate([0, 0, zf - eps]) linear_extrude(top_z(b) - zf + eps) translate([ax, ay]) square([bx - ax, by - ay]);
         at_spots(r, i) if (coin(b)) hull() { cell(b, bc); translate([0, 0, b[3]]) cell(b, bc); }   // open upwards, the battery lifts straight out
             else { cell(b, bc); translate([0, 0, top_z(b) - .4]) linear_extrude(.41, scale = 1 + .8/b[1]) outline(b, bc); }
     }

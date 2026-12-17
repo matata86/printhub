@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.7.3
+- Boxes: the space between batteries is a closed block instead of open gaps, so no dirt falls in. Boxes with batteries are printed with 8 % infill.
+
 ## 0.7.2
 - Boxes: fixed the empty list of spools from the stock under "Other" filament.
 

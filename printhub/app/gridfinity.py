@@ -27,6 +27,7 @@ MAX_BOXES, MAX_COPIES, MAX_PIECES, MAX_SAVED = 40, 20, 60, 200
 BED, MARGIN, GAP = 256, 1.8, 3      # P2S plate in mm, free edge, distance between the parts
 STRIDE = BED * 1.2                  # distance of the plates in a Bambu Studio project
 COLOR = re.compile(r"#[0-9A-Fa-f]{6}")
+BATTERY_INFILL = "8%"  # the block between the batteries carries nothing, it is only closed so that no dirt falls in
 _one = asyncio.Semaphore(1)         # one OpenSCAD at a time, Home Assistant shares the host
 
 
@@ -290,7 +291,7 @@ def project_settings(filaments: list[dict], studio: bool = False) -> dict:
 
 
 def write_3mf(path: Path, parts: list[dict], filaments: list[dict], studio: bool = False) -> int:
-    """parts = [{name, count, meshes: [mesh of filament 1, mesh of filament 2?]}]; returns the number of plates."""
+    """parts = [{name, count, meshes: [mesh of filament 1, mesh of filament 2?], infill?}]; returns the number of plates."""
     boxes = []
     for p in parts:
         pts = [v for m in p["meshes"] for v in m[0]]
@@ -310,7 +311,8 @@ def write_3mf(path: Path, parts: list[dict], filaments: list[dict], studio: bool
         ids.append(oid)
         res.append(f'<object id="{oid}" type="model"><components>' + "".join(f'<component objectid="{s}"/>' for s, _ in sub) + "</components></object>\n")
         name = quoteattr(p["name"])
-        cfg.append(f'<object id="{oid}"><metadata key="name" value={name}/><metadata key="extruder" value="1"/>' + "".join(
+        cfg.append(f'<object id="{oid}"><metadata key="name" value={name}/><metadata key="extruder" value="1"/>'
+                   + (f'<metadata key="sparse_infill_density" value="{p["infill"]}"/>' if p.get("infill") else "") + "".join(
             f'<part id="{s}" subtype="normal_part"><metadata key="name" value={name}/><metadata key="extruder" value="{e}"/></part>' for s, e in sub) + "</object>\n")
     inst = [[] for _ in range(plates)]
     for (i, k), (plate, x, y) in zip(copies, spots):
@@ -344,7 +346,8 @@ async def build(spec: dict, path: Path, studio: bool = False) -> int:
         for part in (("body", "lip") if box["lip"] else ("",)):
             off, _ = await _openscad({**_defs(box), "part": part}, box["height"])
             meshes.append(await asyncio.to_thread(parse_off, off))
-        parts.append({"name": x["name"], "count": x["count"], "meshes": meshes})
+        sparse = any(b for row in box["rows"] for b in (row[2] if len(row) > 2 else []))
+        parts.append({"name": x["name"], "count": x["count"], "meshes": meshes, "infill": BATTERY_INFILL if sparse else None})
     for part, height, n in joints(spec["boxes"]):
         off, _ = await _openscad({"height": height, "part": part})
         parts.append({"name": part, "count": n, "meshes": [parse_off(off)]})
@@ -353,7 +356,7 @@ async def build(spec: dict, path: Path, studio: bool = False) -> int:
 
 
 def profiles(spec: dict, bed_type: str | None = None) -> dict:
-    """P2S profiles for boxes: 2 walls and 15 % infill are enough; no brim, 6 cells would not fit on the plate with it."""
+    """P2S profiles for boxes: 2 walls and 15 % infill are enough (BATTERY_INFILL in boxes with batteries); no brim, 6 cells would not fit on the plate with it."""
     over = {"wall_loops": "2", "sparse_infill_density": "15%", "brim_type": "no_brim", "enable_prime_tower": "0",
             "curr_bed_type": bed_type or "Textured PEI Plate"}  # the slicer's own default, Cool Plate, refuses PETG
     return {"printer": _stub(MACHINE, "machine"), "process": process_stub(0.20, over),

@@ -75,7 +75,7 @@ class Project(unittest.TestCase):
         big = ([(x * 25, y * 25, z) for x, y, z in mesh[0]], mesh[1])
         with tempfile.TemporaryDirectory() as d:
             f = Path(d) / "in.3mf"
-            self.assertEqual(g.write_3mf(f, [{"name": 'a"&', "count": 2, "meshes": [big, mesh]}, {"name": "b", "count": 1, "meshes": [mesh]}], FILS), 3)
+            self.assertEqual(g.write_3mf(f, [{"name": 'a"&', "count": 2, "meshes": [big, mesh], "infill": "8%"}, {"name": "b", "count": 1, "meshes": [mesh]}], FILS), 3)
             self.assertEqual(threemf.count_plates(f), 3)
             self.assertEqual(threemf.plate_objects(f, 1)[0], 'a"&')
             with zipfile.ZipFile(f) as z:
@@ -144,6 +144,17 @@ class Model(unittest.IsolatedAsyncioTestCase):
         one = {**OK, "nx": 3, "ny": 2, "rows": [[1, [1], ["AAA"]]]}
         res = await g.preview(g.check(one))
         self.assertEqual(res["batteries"], [[0, 0, "AAA", 60, 49.7]])
+        # closed block between the batteries: cross-section half way up = rectangle minus the holes
+        with tempfile.TemporaryDirectory() as d:
+            f = Path(d) / "in.3mf"
+            for rows, n in ((one["rows"], 1), ([[1, [1]]], 0)):
+                await g.build(g.check_print({"boxes": [{**one, "rows": rows, "count": 1}], "filaments": FILS}), f)
+                with zipfile.ZipFile(f) as z:
+                    self.assertEqual(z.read("Metadata/model_settings.config").decode().count('"sparse_infill_density" value="8%"'), n)
+        vs, tris = g.parse_off((await g._openscad({**g._defs(g.check(one)), "part": "body"}, 3))[0])
+        top = sum(abs((vs[b][0] - vs[a][0]) * (vs[c][1] - vs[a][1]) - (vs[c][0] - vs[a][0]) * (vs[b][1] - vs[a][1])) / 2
+                  for a, b, c in tris if all(abs(vs[i][2] - 20) < .01 for i in (a, b, c)))
+        self.assertGreater(top, 3000)  # 123 x 81 mm minus 60 holes of 11.9 mm; 2000 with gaps
         with self.assertRaisesRegex(g.GridError, "does not fit"):
             await g.preview(g.check({**one, "nx": 1, "ny": 1, "rows": [[1, [1, 1], ["18650", ""]]]}))
         with self.assertRaisesRegex(g.GridError, "height 3"):
