@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.9.1
+- Boxes: the blocks of coin cells end at the same height as those of AA and AAA instead of lower. The coin cells stand on a raised floor and stick out as before.
+
 ## 0.9.0
 - Boxes: undo and redo, with buttons or Ctrl+Z and Ctrl+Y (Ctrl+Shift+Z).
 - Boxes: the page uses the full width of a desktop screen, with the plan, the preview and the settings side by side.

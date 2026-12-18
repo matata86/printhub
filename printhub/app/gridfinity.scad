@@ -101,8 +101,9 @@ hold = 15;             // how deep a standing battery sits, the rest sticks out 
 function solid(r, i) = !is_undef(rows[r][2]) && is_list(rows[r][2][i]);
 function battery(r, i) = is_undef(rows[r][2]) || !is_string(rows[r][2][i]) || rows[r][2][i] == "" ? undef : BATTERIES[search([rows[r][2][i]], BATTERIES)[0]];
 function coin(b) = b[4] == "coin";
-function floor_z(b) = b[5];
-function top_z(b) = coin(b) ? zf + b[3]*.55 : min(zp, floor_z(b) + hold);   // top of the block
+// all blocks end at one height; a coin cell stands on a raised floor, 55 % of it below the top
+function top_z(b) = min(zp, zf + hold);   // top of the block
+function floor_z(b) = coin(b) ? max(zf, top_z(b) - b[3]*.55) : b[5];
 // a compartment and the ones merged with it towards the back [[row, compartment], ...]; only for filled ones, they are rectangles
 function stack(r, i) = let (k = [for (o = open) if (o[0] == r && o[1] == i) o[2]]) concat([[r, i]], len(k) == 0 ? [] : stack(r+1, k[0]));
 // free area of a compartment [x0, x1, y0, y1]: clear of the clips and wedges of a joint, 1.5 mm from an outer wall (lip overhang)
@@ -184,7 +185,7 @@ module all_cells() each_battery() at_spots($r, $i) cell($b, 0);
 // report for the generator: row, compartment, battery, count, lowest box height, top of the batteries above the drawer floor in mm
 // a coin cell slot has to end below the dividers, standing batteries need 10 mm of hold
 each_battery() echo(str("BATTERY ", $r, " ", $i, " ", $b[0], " ", len(spots($r, $i)), " ",
-    ceil((coin($b) ? top_z($b) + 1 : floor_z($b) + 11)/7), " ", floor_z($b) + $b[3]));
+    ceil((coin($b) ? zf + $b[3]*.55 + 1 : floor_z($b) + 11)/7), " ", floor_z($b) + $b[3]));
 
 module hollow() difference() {
     translate([cx, cy, 0]) layers(Wt, Dt, [[zf, t], [H - (2.6 - t), t], [H, 2.6]]);
