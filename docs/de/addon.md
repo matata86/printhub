@@ -23,7 +23,7 @@ Während eines Drucks sendet das Add-on eine Live-Benachrichtigung (Fortschritt,
 
 ## Gridfinity-Boxen
 
-Der Reiter **Boxen** entwirft Gridfinity-Boxen (Raster 42 mm, Höhe in Schritten von 7 mm, höchstens 6 × 6 Felder) ohne Modellieren:
+Der Reiter **Boxen** entwirft Gridfinity-Boxen (Raster 42 mm, Höhe in Schritten von 7 mm, höchstens 6 × 6 Felder und 33 Einheiten Höhe, 235 mm mit Stapellippe; der Editor bietet Höhen in Dreierschritten) ohne Modellieren:
 
 1. Stelle Breite, Tiefe und Höhe ein. Mit einem Klick auf die Rasterlinien im Grundriss fügst du Trennwände hinzu oder entfernst sie, oder du gibst die Zahl der Reihen und Fächer an. Ein Klick auf eine Trennwand zwischen den Reihen entfernt nur den angeklickten Teil, ein Klick in die Lücke setzt ihn zurück. Änderungen machst du mit der Schaltfläche Rückgängig oder Strg+Z rückgängig und mit Wiederholen oder Strg+Y erneut.
 2. Für Batterien wähle den Typ und klicke in ein Fach. AA, AAA, 18650, 21700 und 9V stehen aufrecht in gleichmäßig verteilten Löchern in einem geschlossenen Block mit geringer Füllung, so fällt kein Schmutz dazwischen, Knopfzellen (CR2032, auch CR1632, und LR44) stehen hochkant in Schlitzen in einer durchgehenden Reihe. Ist die Box dafür zu niedrig oder das Fach zu flach, vertieft der Editor die Reihe auf Kosten der benachbarten. Die Seite zeigt die Gesamthöhe mit Batterien: Vergleiche sie mit deiner Schublade. Auf eine solche Box lässt sich nichts stapeln.
@@ -38,11 +38,11 @@ Mit der Schaltfläche in der Ecke der Vorschau vergrößerst du sie; in der gro�
 |---|---|---|
 | AA | 56,3 mm | 3 Einheiten |
 | AAA | 49,7 mm | 3 Einheiten |
-| 9V | 49,5 mm | 2 Einheiten |
+| 9V | 49,5 mm | 3 Einheiten |
 | 18650 | 76,8 mm | 3 Einheiten |
 | 21700 | 80,8 mm | 3 Einheiten |
 | CR2032, CR1632 | 25,8 mm | 3 Einheiten |
-| LR44 | 17,4 mm | 2 Einheiten |
+| LR44 | 17,4 mm | 3 Einheiten |
 
 Eine Box mit mehr als 6 Feldern besteht aus zwei oder mehr Teilen: Öffne unter **Weitere Box verbinden** die Seiten, die zusammengehören. Klammern und Keile kommen automatisch zum Druck dazu. **Schmale rechte Spalte** macht die letzte Spalte 39,5 mm breit, für Schubladen, deren Breite kein Vielfaches von 42 mm ist.
 

@@ -23,7 +23,7 @@ While a print runs, the add-on sends a live notification (progress, time left, m
 
 ## Gridfinity boxes
 
-The **Boxes** tab draws Gridfinity boxes (42 mm grid, 7 mm height units, up to 6 × 6 cells) without any modelling:
+The **Boxes** tab draws Gridfinity boxes (42 mm grid, 7 mm height units, up to 6 × 6 cells and 33 units high, 235 mm with the lip; the editor offers heights in steps of 3 units) without any modelling:
 
 1. Set the width, depth and height. Click the grid lines in the plan to add or remove dividers, or set the number of rows and compartments. A click on a divider between rows removes only the part you clicked, a click on the gap puts it back. Undo a change with the Undo button or Ctrl+Z, redo it with the Redo button or Ctrl+Y.
 2. To store batteries, pick a battery type and click a compartment. AA, AAA, 18650, 21700 and 9V stand upright in evenly spaced holes in a closed block with sparse infill, so no dirt falls between them; coin cells (CR2032, which also takes CR1632, and LR44) stand on edge in slots, in one continuous row. When the box is low or the compartment shallow, the editor makes the row deeper at the expense of its neighbour. The page shows the total height with the batteries in: check it against your drawer, and note that nothing can be stacked on such a box.
@@ -38,11 +38,11 @@ The button in the corner of the preview enlarges it; in the large preview drag t
 |---|---|---|
 | AA | 56.3 mm | 3 units |
 | AAA | 49.7 mm | 3 units |
-| 9V | 49.5 mm | 2 units |
+| 9V | 49.5 mm | 3 units |
 | 18650 | 76.8 mm | 3 units |
 | 21700 | 80.8 mm | 3 units |
 | CR2032, CR1632 | 25.8 mm | 3 units |
-| LR44 | 17.4 mm | 2 units |
+| LR44 | 17.4 mm | 3 units |
 
 A box longer than 6 cells is made of two or more pieces: open the facing sides under **Join another box**. Clips and wedges are added to the print automatically. **Narrow right column** makes the last column 39.5 mm wide for a drawer whose width is not a multiple of 42 mm.
 

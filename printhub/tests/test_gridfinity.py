@@ -26,7 +26,7 @@ class Check(unittest.TestCase):
         self.assertEqual(g.check({**OK, "rows": rows})["rows"], [[1, [3, 3], ["", "AA"]], [2, [6]]])
 
     def test_refused(self):
-        for ch in ({"nx": 7}, {"nx": "6"}, {"nx": True}, {"height": 1}, {"narrow": True, "join": [False, True, False, False]},
+        for ch in ({"nx": 7}, {"nx": "6"}, {"nx": True}, {"height": 1}, {"height": 34}, {"narrow": True, "join": [False, True, False, False]},
                    {"join": [1, 0, 0, 0]}, {"join": None}, {"rows": []}, {"rows": [[1, ["1];cube(9"]]]}, {"rows": [[1, [0, 1]]]},
                    {"rows": [[1, [1] * 24]], "nx": 1}, {"rows": [[float("nan"), [1]]]}, {"rows": [[1, [1], ["AA", "AA"]]]},
                    {"rows": [[1, [1], ['"];cube(9']]]}, {"rows": [[1, [1], [["AA"]]]]}):
@@ -34,6 +34,11 @@ class Check(unittest.TestCase):
                 g.check({**OK, **ch})
         with self.assertRaises(g.GridError):
             g.check(None)
+
+    def test_height(self):
+        for n in (2, 4, 33):  # 2 and 4 are in boxes saved before the panel offered steps of 3
+            self.assertEqual(g.check({**OK, "height": n})["height"], n)
+        g.check({**OK, "height": 33, "rows": [[1, [1], [[["rect", 20, 20, 10, 10, 224.25, 0]]]]]})
 
     def test_filling(self):
         hole = ["rect", 10, 12.345, 20, 8, 5, 30]

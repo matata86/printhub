@@ -27,6 +27,7 @@ OPENSCAD = os.environ.get("P2ST_OPENSCAD", "/opt/p2st/openscad.js")
 BATTERIES = ("AA", "AAA", "CR2032", "LR44", "9V", "18650", "21700")  # = BATTERIES in gridfinity.scad
 SHAPES = ("circle", "ellipse", "rect", "slot", "hex")  # = hole() in gridfinity.scad
 MAX_HOLES = 120                     # per compartment
+HEIGHT_MAX = 33                     # units of 7 mm; 33 with the lip is 235 mm of the 256 mm the P2S prints
 MAX_BOXES, MAX_COPIES, MAX_PIECES, MAX_SAVED = 40, 20, 60, 200
 BED, MARGIN, GAP = 256, 1.8, 3      # P2S plate in mm, free edge, distance between the parts
 STRIDE = BED * 1.2                  # distance of the plates in a Bambu Studio project
@@ -58,7 +59,7 @@ def _filling(f):
         raise GridError(tr("Invalid box."))
     for h in f:
         if not (isinstance(h, list) and len(h) == 7 and isinstance(h[0], str) and h[0] in SHAPES and all(
-                type(v) in (int, float) and lo <= v <= hi for v, (lo, hi) in zip(h[1:], ((0, 260), (0, 260), (2, 260), (2, 260), (1, 50), (-360, 360))))):
+                type(v) in (int, float) and lo <= v <= hi for v, (lo, hi) in zip(h[1:], ((0, 260), (0, 260), (2, 260), (2, 260), (1, 7 * HEIGHT_MAX), (-360, 360))))):
             raise GridError(tr("Invalid box."))
     return [[h[0], *(round(v, 2) for v in h[1:])] for h in f]
 
@@ -101,7 +102,7 @@ def check(d) -> dict:
     if not isinstance(d, dict):
         raise bad
     box = {}
-    for key, lo, hi in (("nx", 1, 6), ("ny", 1, 6), ("height", 2, 6)):  # 6 cells = 251.5 mm of the 256 mm plate
+    for key, lo, hi in (("nx", 1, 6), ("ny", 1, 6), ("height", 2, HEIGHT_MAX)):  # 6 cells = 251.5 mm of the 256 mm plate
         if type(d.get(key)) is not int or not lo <= d[key] <= hi:
             raise bad
         box[key] = d[key]
@@ -249,7 +250,7 @@ async def _openscad(defs: dict, height: int = 99) -> tuple[str, list]:
         if n == "0":
             raise GridError(tr("The {type} battery does not fit into its compartment, make it larger.", type=kind))
         if int(low) > height:
-            raise GridError(tr("The {type} battery needs a box with height {n} or more.", type=kind, n=low))
+            raise GridError(tr("The {type} battery needs a box with height {n} or more.", type=kind, n=-(-int(low) // 3) * 3))  # the panel offers heights in steps of 3
         cells.append([int(r), int(i), kind, int(n), float(top)])
     return off, cells
 
@@ -291,7 +292,8 @@ def joints(items: list) -> list[tuple]:
         clips += 2 * cells * pairs
         groove = 7 * height - 1 - 5.75
         wedge = min(14, int(groove * 5) / 5 - .2)  # = wh in gridfinity.scad
-        wedges[height] = wedges.get(height, 0) + 2 * pairs * int(groove // wedge)
+        kind = min(height, 3)  # from height 3 up the wedge is the same 14 mm part
+        wedges[kind] = wedges.get(kind, 0) + 2 * pairs * int(groove // wedge)
     return [("clip", 3, clips)] * bool(clips) + [("wedge", h, n) for h, n in wedges.items() if n]
 
 

@@ -579,6 +579,15 @@ const viewGridfinity = (() => {
     sync();
     return el;
   }
+  // like number(), for a list of allowed values; a saved box may have one outside it
+  function picker(title, list, get, set) {
+    const val = h('select', { 'aria-label': title, onchange: () => { set(+val.value); sync(); } });
+    const el = h('div', { class: 'gf-num' }, h('span', { text: title }), h('div', null, val));
+    function sync() { val.replaceChildren(...list().map((v) => h('option', { value: v, text: v }))); val.value = get(); }
+    el.sync = sync;
+    sync();
+    return el;
+  }
   function toggle(title, sub, get, set) {
     const box = h('input', { type: 'checkbox', onchange: () => set(box.checked) });
     const el = h('label', { class: 'opt' }, h('span', { class: 'ot' }, h('b', { text: title }), sub ? h('span', { text: sub }) : null), box);
@@ -593,11 +602,11 @@ const viewGridfinity = (() => {
 
     const nx = number(t('Width'), 1, 6, () => S.nx, (v) => { if (v !== S.nx) { setWidth(v, S.narrow); changed(); } });
     const ny = number(t('Depth'), 1, 6, () => S.ny, (v) => { if (v !== S.ny) { S.rows.forEach((r) => { r.d *= v / S.ny; }); S.ny = v; changed(); } });
-    const hi = number(t('Height'), 2, 6, () => S.height, (v) => {
+    const hi = picker(t('Height'), () => [...new Set([...Array.from({ length: 11 }, (_, i) => 3 * i + 3), S.height])].sort((x, y) => x - y), () => S.height, (v) => {
       if (v === S.height) return;
       const bottom = deepest() - 0.01; // holes down to the floor stay that deep, settle() trims them
       S.height = v;
-      S.rows.forEach((r) => r.b.forEach((b) => { if (Array.isArray(b)) b.forEach((a) => { if (a[5] >= bottom) a[5] = 99; }); }));
+      S.rows.forEach((r) => r.b.forEach((b) => { if (Array.isArray(b)) b.forEach((a) => { if (a[5] >= bottom) a[5] = 1e3; }); }));
       changed();
     });
     const rows = number(t('Rows'), 1, 12, () => S.rows.length, (v) => {

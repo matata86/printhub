@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.10.0
+- Boxes: heights of 3, 6, 9 … 33 units (up to 235 mm with the lip) instead of 2 to 6. Saved boxes with other heights keep them.
+
 ## 0.9.1
 - Boxes: the blocks of coin cells end at the same height as those of AA and AAA instead of lower. The coin cells stand on a raised floor and stick out as before.
 
