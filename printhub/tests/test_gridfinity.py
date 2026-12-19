@@ -48,6 +48,52 @@ class Check(unittest.TestCase):
             with self.assertRaises(g.GridError):
                 g.check({**box, "hex": bad})
 
+    def test_plate(self):
+        d = {"width": 800, "depth": 400, "x": ["edge", "right"], "y": ["edge", "back"], "mount": "screws"}
+        p = g.check_plate(d)
+        self.assertEqual(g.check_plate(p), p)
+        a = g.plate_layout(p)
+        self.assertEqual(a["cells"], [19, 9])
+        self.assertEqual(a["rest"], [1.5, 21.5])
+        self.assertEqual([len(q["cols"]) for q in a["pieces"][:4]], [5, 5, 5, 4])
+        self.assertEqual([len(q["rows"]) for q in a["pieces"][::4]], [5, 4])
+        self.assertEqual(a["pieces"][-1]["edge"], [0, 0, 0, 21.5])
+        self.assertLessEqual(max(max(q["w"], q["d"]) for q in a["pieces"]), g.PIECE)
+        self.assertEqual(sum(q["d"] for q in a["pieces"][::4]), 399.5)
+        self.assertEqual(a["connectors"], 3 * (2 + 2) + 4 * 2)
+        front = g.plate_layout({**p, "y": ["narrow", "front"]})
+        self.assertEqual(front["pieces"][0]["rows"][0], 21.5)
+        self.assertEqual(front["rest"], [1.5, 0])
+        self.assertEqual(g.plate_layout({**p, "width": 100, "x": ["narrow", "left"]})["pieces"][0]["cols"], [15.5, 42, 42])
+        self.assertEqual(g.plate_layout({**p, "width": 96, "x": ["narrow", "left"]})["pieces"][0]["edge"][:2], [11.5, 0])
+        self.assertEqual(sum(n for defs, n in g.plate_parts(p) if not defs.get("part")), 8)
+        spec = g.check_print({"plate": d, "filaments": [{"type": "PETG", "color": "#000000"}]})
+        self.assertEqual((spec["boxes"], g.title(spec)), ([], "Gridfinity 800x400"))
+        for bad in ({"width": 10}, {"x": ["edge", "back"]}, {"mount": "glue"}, {"depth": "400"}):
+            with self.assertRaises(g.GridError):
+                g.check_plate({**d, **bad})
+
+    def test_narrow_and_labels(self):
+        box = g.check({**OK, "narrow": 20, "narrow_y": 30.5})
+        self.assertEqual((box["narrow"], box["narrow_y"]), (20.0, 30.5))
+        self.assertEqual(g.check(box), box)
+        self.assertIs(g.check({**OK, "narrow": 39.5})["narrow"], True)
+        self.assertNotIn("narrow_y", g.check(OK))
+        for bad in ({"narrow": 14}, {"narrow_y": 42}, {"narrow_y": 20, "join": [False, False, False, True]}):
+            with self.assertRaises(g.GridError):
+                g.check({**OK, **bad})
+        one = {**OK, "nx": 2, "ny": 2, "rows": [[1, [1]], [1, [1]]]}
+        box = g.check({**one, "labels": [[1, 0, "  běh \n x "], [0, 0, "a"], [0, 0, "b"], [5, 0, "gone"]]})
+        self.assertEqual(box["labels"], [[0, 0, "b"], [1, 0, "běh x"]])
+        self.assertEqual(g.check(box), box)
+        for bad in ({"labels": [[0, 0, "x" * 25]]}, {"labels": [[0, 0, "x"]], "height": 2}, {"labels": [[0, 0, "x"]], "join": [False, False, True, False]},
+                    {"labels": [[1, 0, "x"]], "open": [[0, 0, 0]]}, {"labels": [[0, 0, "x"]], "rows": [[1, [1, 1, 1]]]}, {"labels": "x"}):
+            with self.assertRaises(g.GridError):
+                g.check({**one, **bad})
+        spec = g.check_print({"boxes": [{**one, "lip": False, "labels": [[0, 0, "a"]], "count": 1}], "filaments": [{"type": "PETG", "color": "#000000"}, {"type": "PETG", "color": "#FFFFFF"}]})
+        self.assertEqual(len(spec["filaments"]), 2)
+        self.assertEqual(g.joints([{"box": g.check({**OK, "nx": 2, "narrow": 20, "join": [False, False, True, False]}), "count": 1}])[0], ("clip", 3, 3))
+
     def test_height(self):
         for n in (2, 4, 33):  # 2 and 4 are in boxes saved before the panel offered steps of 3
             self.assertEqual(g.check({**OK, "height": n})["height"], n)

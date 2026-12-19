@@ -11,7 +11,7 @@ Print MakerWorld models on a Bambu Lab printer from your phone. The add-on runs 
 While a print runs, the add-on sends a live notification (progress, time left, model cover) if `notify_service` is set, and redraws a status card at `/media/p2s/karta.png` (show it in HA with a `local_file` camera).
 
 ## Gridfinity boxes
-The Boxes tab draws Gridfinity boxes with dividers, battery holders (AA, AAA, 18650, 21700, 9V, CR2032, LR44), solid blocks with holes of your own shapes, honeycomb walls and a lip in a second color, and sends them through the same slicing and print confirmation. Details: https://matata86.github.io/printhub/addon/
+The Boxes tab draws Gridfinity boxes with dividers, battery holders (AA, AAA, 18650, 21700, 9V, CR2032, LR44), solid blocks with holes of your own shapes, honeycomb walls, slide-in label cards, a narrow last column and back row, baseplates for a shelf and a lip in a second color, and sends them through the same slicing and print confirmation. Details: https://matata86.github.io/printhub/addon/
 
 ## Requirements
 - The ha-bambulab integration (3.0.0-beta2 or newer) with the printer in LAN Only + Developer Mode.

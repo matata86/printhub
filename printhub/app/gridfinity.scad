@@ -6,7 +6,9 @@ rows = [[1, [1]]];     // rows front to back: [[depth, [widths left to right], [
                        // filling: "" = none, "AA" = battery, [[shape, x, y, width, length, depth, angle], ...] = solid block with holes, in mm from the front left corner of area()
 open = [];             // removed parts of dividers [[r, i, k], ...]: between compartment i of row r and compartment k of row r+1; fillings of merged compartments belong to the front one
 hex = [];              // honeycomb holes [walls [left, right, front, back] as 0/1, vertical dividers [[r, i]] left of compartment i, dividers behind a row [[r, i, k]] like open]
-narrow = false;        // true = the rightmost column is 39.5 mm instead of 42 (drawers that are not a multiple of 42)
+narrow = false;        // true = the rightmost column is 39.5 mm instead of 42 (drawers that are not a multiple of 42), a number = its width 15..41.9
+narrow_y = false;      // the same for the back row
+labels = [];           // pockets for label cards [[row, compartment]]: front row in the outer wall, others on the divider in front, read from above
 scoop = 8;             // radius of the scoop at the front of a compartment, 0 = none
 t = 1.2;               // outer wall
 tp = 1.2;              // divider
@@ -20,11 +22,15 @@ preview = [];          // [body color, lip color]: colored box with batteries
 
 u = 42; $fn = 48;
 fn = len(preview) == 2 ? 32 : 96;   // coarser battery holes make the preview several times faster
-assert(!narrow || !join[1], "the narrow column ends at the drawer wall");
-W = nx*u - (narrow ? u - narrow_column : 0) - gap;
-function sx(i) = narrow && i == nx-1 ? narrow_column : u; // width of column i
-function zx(i) = -(W + gap)/2 + i*u;                      // its left edge
-D = ny*u - gap;
+function short(v) = v == true ? narrow_column : is_num(v) ? v : u;
+assert(short(narrow) == u || !join[1], "the narrow column ends at the drawer wall");
+assert(short(narrow_y) == u || !join[3], "the narrow row ends at the drawer wall");
+W = (nx-1)*u + short(narrow) - gap;
+D = (ny-1)*u + short(narrow_y) - gap;
+function sx(i) = i == nx-1 ? short(narrow) : u;   // width of column i
+function sy(j) = j == ny-1 ? short(narrow_y) : u; // depth of row j
+function zx(i) = -(W + gap)/2 + i*u;              // its left edge
+function zy(j) = -(D + gap)/2 + j*u;              // its front edge
 H = 7*height;          // stacking plane of the next box; the lip is above it
 zf = 5.75;             // top of the floor
 lip = 3.9;             // the full profile is 4.4, the tip is cut to 0.5 mm so that it prints
@@ -39,8 +45,8 @@ module layers(w, d, p) for (i = [0:len(p)-2]) hull() {
     translate([0, 0, p[i+1][0] - eps]) linear_extrude(eps) rr(w, d, p[i+1][1]);
 }
 module feet() difference() {
-    for (i = [0:nx-1], j = [0:ny-1]) translate([zx(i) + sx(i)/2, (j - (ny-1)/2)*u, 0])
-        layers(sx(i) - gap, u - gap, [[0, 2.95], [0.8, 2.15], [2.6, 2.15], [4.75 + eps, 0]]);
+    for (i = [0:nx-1], j = [0:ny-1]) translate([zx(i) + sx(i)/2, zy(j) + sy(j)/2, 0])
+        layers(sx(i) - gap, sy(j) - gap, [[0, 2.95], [0.8, 2.15], [2.6, 2.15], [4.75 + eps, 0]]);
     joint_holes();
     foot_holes();
 }
@@ -74,17 +80,17 @@ module clip(o, od) {
     for (m = [0, 1]) mirror([m, 0, 0]) translate([3.8-o, -cw/2-o, zf - 3.2 - (o > 0 ? .2 : 0)]) cube([2.6+2*o, cw+2*o, 2.3 + (o > 0 ? .2 : 0)]);
 }
 // children at every joined side: local x = out of the joint, y = along it; $d = side length, $cells = [start, width] of the grid cells along it, $axes = dividers, $ends = walls at the ends
-cells_y = [for (i = [0:ny-1]) [(i - ny/2)*u, u]];
+cells_y = [for (j = [0:ny-1]) [zy(j), sy(j)]];
 module sides() {
     if (P) translate([ W/2 + gap/2, 0, 0]) { $d = D; $cells = cells_y; $axes = axes_y; $ends = [!F, !B]; children(); }
-    if (L) translate([-W/2 - gap/2, 0, 0]) rotate(180) { $d = D; $cells = cells_y; $axes = [for (a = axes_y) -a]; $ends = [!B, !F]; children(); }
+    if (L) translate([-W/2 - gap/2, 0, 0]) rotate(180) { $d = D; $cells = [for (c = cells_y) [-c[0] - c[1], c[1]]]; $axes = [for (a = axes_y) -a]; $ends = [!B, !F]; children(); }
     if (B) translate([0, D/2 + gap/2, 0]) rotate(90) { $d = W; $cells = [for (i = [0:nx-1]) [-zx(i) - sx(i), sx(i)]]; $axes = [for (a = axes_x(len(rows)-1)) -a]; $ends = [!P, !L]; children(); }
     if (F) translate([0, -D/2 - gap/2, 0]) rotate(-90) { $d = W; $cells = [for (i = [0:nx-1]) [zx(i), sx(i)]]; $axes = axes_x(0); $ends = [!L, !P]; children(); }
 }
 module side_ends() for (k = [0, 1]) if ($ends[k]) mirror([0, k, 0]) translate([0, -$d/2, 0]) children();
 module joint_holes() sides() {
     side_ends() translate([0, wo, zf]) linear_extrude(H) bowtie(jc);
-    for (p = $cells, q = [14, p[1] - 14]) {               // 14 mm from the grid lines: clear of corners and of dividers at half cells
+    for (p = $cells, q = p[1] < 36 ? [p[1]/2] : [14, p[1] - 14]) { // 14 mm from the grid lines: clear of corners and of dividers at half cells; one clip in a narrow cell
         y = p[0] + q;
         if (len([for (a = $axes) if (abs(a - y) < cw/2 + tp/2 + .4) 1]) == 0) translate([0, y, 0]) clip(jc, .15);
     }
@@ -113,7 +119,7 @@ function area(r, i) = let (n = len(rows[r][1])-1, m = len(rows)-1, s = stack(r, 
      py(r) + (r > 0 ? 0 : F ? j : 1.5), py(e+1) - tp - (e < m ? 0 : B ? j : 1.5)];
 // the part of it above each foot, for holes that go down into the feet (3.4 mm from the grid lines leaves a 1 mm wall): allowed centers of an item of size s along one axis
 function feet_x(o, s) = [for (i = [0:nx-1]) let (a = max(o[0], zx(i) + 3.4) + s/2, b = min(o[1], zx(i) + sx(i) - 3.4) - s/2) if (b >= a) [a, b, zx(i) + sx(i)/2]];
-function feet_y(o, s) = [for (j = [0:ny-1]) let (y = (j - ny/2)*u, a = max(o[2], y + 3.4) + s/2, b = min(o[3], y + u - 3.4) - s/2) if (b >= a) [a, b, y + u/2]];
+function feet_y(o, s) = [for (j = [0:ny-1]) let (a = max(o[2], zy(j) + 3.4) + s/2, b = min(o[3], zy(j) + sy(j) - 3.4) - s/2) if (b >= a) [a, b, zy(j) + sy(j)/2]];
 // evenly spaced centers inside these intervals: the most of them, then one in the middle of every foot, then the best centered
 function inside(v, c) = len([for (q = v) if (c >= q[0] - eps && c <= q[1] + eps) 1]) > 0;
 function run(v, c, p, n = 0) = inside(v, c + n*p) ? run(v, c, p, n+1) : n;
@@ -188,7 +194,24 @@ module all_cells() each_battery() at_spots($r, $i) cell($b, 0);
 each_battery() echo(str("BATTERY ", $r, " ", $i, " ", $b[0], " ", len(spots($r, $i)), " ",
     ceil((coin($b) ? zf + $b[3]*.55 + 1 : floor_z($b) + 11)/7), " ", floor_z($b) + $b[3]));
 
-module hollow() difference() {
+// Label cards 36 x 12 x 0.8 slide into a 1.1 mm slot. Front row: in a thickened outer wall, from above, the face is open over the text.
+// Other rows: a ledge behind the divider (45 degrees underneath), the card slides in from the back and is read from above.
+ls = 36.5; lb = 39;                              // slot and boss width
+lz = H - 14;                                     // bottom of the front card
+function lx(r, i) = (px(r, i) + px(r, i+1) - tp)/2;
+module box_at(x, w, y0, y1, z0, z1) translate([x - w/2, y0, z0]) cube([w, y1 - y0, z1 - z0]);
+module label_boss() for (l = labels) let (r = l[0], x = lx(r, l[1]), y = py(r))
+    if (r == 0) box_at(x, lb, -D/2 + t - eps, -D/2 + 3, zf - eps, zp);
+    else intersection() {
+        translate([x - lb/2, 0, 0]) rotate([90, 0, 90]) linear_extrude(lb) polygon([[y - eps, zp], [y + 12.4, zp], [y + 12.4, zp - 2.9], [y - eps, zp - 15.3]]);
+        box_at(x, lb, y - 1, y + 13, zf - eps, zp);
+    }
+module label_slots() for (l = labels) let (r = l[0], x = lx(r, l[1]), y = py(r))
+    if (r == 0) { box_at(x, ls, -D/2 + .8, -D/2 + 1.9, lz, H + 10); box_at(x, 32, -D/2 - 1, -D/2 + .8 + eps, lz + 1, H + 10); }
+    else { box_at(x, ls, y, y + 14, zp - 1.9, zp - .8); box_at(x, 32, y, y + 14, zp - .8 - eps, zp + eps); }
+module label_keep() for (l = labels) let (r = l[0], x = lx(r, l[1]))
+    box_at(x, lb, r == 0 ? -D/2 - 2 : py(r) - tp - 1, r == 0 ? -D/2 + 4 : py(r) + 13, 0, H + 10);
+module hollow() union() { difference() {
     translate([cx, cy, 0]) layers(Wt, Dt, [[zf, t], [H - (2.6 - t), t], [H, 2.6]]);
     for (j = [0:len(rows)-1]) {
         y0 = py(j); y1 = py(j+1) - tp;
@@ -211,6 +234,8 @@ module hollow() difference() {
         }
     }
     sides() side_ends() translate([-5, 0, 0]) cube([6, wo + 3, zp]);   // post for the wedge
+    label_boss();
+}
 }
 // Honeycomb: whole hexagons only, pointed top so that there are no flat ceilings; [opening across flats, web] grows with the height
 hs = height < 6 ? [4, 2] : height < 12 ? [10, 3] : height < 18 ? [18, 4] : [25, 4];   // large holes print faster
@@ -248,7 +273,8 @@ module box() {
         translate([cx, cy, 0]) layers(Wt, Dt, [[H - eps, 2.6], [H + 0.7, 1.9], [H + 2.5, 1.9], [H + 4.4, 0]]);
         joint_holes();
         foot_holes();
-        hex_cuts();
+        difference() { hex_cuts(); label_keep(); }
+        label_slots();
     }
 }
 module body() intersection() { box(); translate([-W, -D, 0]) cube([2*W, 2*D, H]); }

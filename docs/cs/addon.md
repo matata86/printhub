@@ -34,6 +34,8 @@ Záložka **Krabičky** navrhne krabičky Gridfinity (mřížka 42 mm, výška p
 
 **Voština** dělá do stěn a přepážek šestihranné díry: vyber nástroj a klikni na stěnu nebo přepážku, případně zapni **Voština všude**. Stěny vyplněných přihrádek zůstávají plné a napojovaná strana stěnu nemá.
 
+**Desky do police**: zadej šířku a hloubku police, vyber, na kterou stranu půjde zbytek a jestli to bude pevný okraj nebo úzká řada (od 15 mm), a uchycení: jen položené nebo na pásce, zápustné vruty Ø3 (hlava do 6 mm), nebo magnety 6 × 2 pro kovovou polici. Doplněk polici rozdělí na desky, které se vejdou na podložku, a přidá spojky, které je drží zespodu. Vruty a magnety jsou ve čtyřech rozích mřížky každé desky; deska široká jedno pole je nemá. Krabičky do úzkých řad nakreslíš přepínači **Úzký pravý sloupec** a **Úzká zadní řada**; karta police k tomu nabídne tlačítko s přesným rozměrem. Zbytek police vlevo nebo vpředu krabičky neobrátí (úzký sloupec je vždy vpravo, řada vzadu).
+
 Náhled zvětšíš tlačítkem v jeho rohu; ve velkém náhledu krabičku otáčej tažením a přibližuj kolečkem nebo dvěma prsty.
 
 | Baterie | Celková výška s bateriemi | Nejnižší krabička |
@@ -46,7 +48,9 @@ Náhled zvětšíš tlačítkem v jeho rohu; ve velkém náhledu krabičku otá�
 | CR2032, CR1632 | 25,8 mm | 3 jednotky |
 | LR44 | 17,4 mm | 3 jednotky |
 
-Krabička delší než 6 polí se skládá ze dvou a více kusů: v části **Napojit další krabičku** otevři strany, které k sobě patří. Sponky a klínky se k tisku přidají samy. **Úzký pravý sloupec** zúží poslední sloupec na 39,5 mm pro šuplík, jehož šířka není násobkem 42 mm.
+Krabička delší než 6 polí se skládá ze dvou a více kusů: v části **Napojit další krabičku** otevři strany, které k sobě patří. Sponky a klínky se k tisku přidají samy. **Úzký pravý sloupec** a **Úzká zadní řada** zúží poslední sloupec nebo zadní řadu na 15 až 41,9 mm (výchozí 39,5 mm) pro šuplík nebo polici, jejichž rozměr není násobkem 42 mm.
+
+**Cedulky**: v části **Cedulky** napiš text (nejvýš 24 znaků) k prázdné přihrádce široké aspoň 40 mm, u krabičky vysoké aspoň 3. U přední řady se kartička 36 × 12 mm zasune shora do přední stěny, u dalších řad zezadu na poličku na přepážce a čte se shora. Kartičky se tisknou zvlášť na své podložce ve dvou barvách (text má barvu lemu).
 
 ## Požadavky
 

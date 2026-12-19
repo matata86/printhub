@@ -1,8 +1,9 @@
 """Gridfinity boxes: checks the box from the panel, runs OpenSCAD (WebAssembly in Node) and writes a multi-plate 3MF.
 
-A box is {nx, ny, height, narrow, scoop, lip, join: [left, right, front, back], rows: [[depth, [widths], [fillings]?], ...], open?: [[r, i, k], ...]}
+A box is {nx, ny, height, narrow, narrow_y?, labels?: [[r, i, text], ...], scoop, lip, join: [left, right, front, back], rows: [[depth, [widths], [fillings]?], ...], open?: [[r, i, k], ...]}
 with rows front to back and depths and widths in grid cells; gridfinity.scad draws it. A filling is "" (none), a battery or the list of holes
 in a solid block: [[shape, x, y, width, length, depth, angle], ...] in mm, x and y of the center from the front left corner of the free area.
+A baseplate for a shelf is {width, depth, x: [mode, side], y: [mode, side], mount} (plate_layout, plate.scad).
 open = no divider between compartment i of row r and compartment k of the row behind it; a filling of merged compartments belongs to the front one.
 """
 import asyncio
@@ -23,12 +24,16 @@ from .slicer import KNOWN_TYPES, MACHINE, _stub, filament_stub, process_stub
 log = logging.getLogger("p2st.gridfinity")
 
 SCAD = Path(__file__).with_name("gridfinity.scad")
+PLATE_SCAD = Path(__file__).with_name("plate.scad")
 OPENSCAD = os.environ.get("P2ST_OPENSCAD", "/opt/p2st/openscad.js")
 BATTERIES = ("AA", "AAA", "CR2032", "LR44", "9V", "18650", "21700")  # = BATTERIES in gridfinity.scad
 SHAPES = ("circle", "ellipse", "rect", "slot", "hex")  # = hole() in gridfinity.scad
 MAX_HOLES = 120                     # per compartment
 HEIGHT_MAX = 33                     # units of 7 mm; 33 with the lip is 235 mm of the 256 mm the P2S prints
 MAX_BOXES, MAX_COPIES, MAX_PIECES, MAX_SAVED = 40, 20, 60, 200
+MAX_LABELS, MAX_TEXT = 36, 24
+NARROW_MM = 39.5
+FONTS = ("/usr/share/fonts/dejavu/DejaVuSans-Bold.ttf", "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf")
 BED, MARGIN, GAP = 256, 1.8, 3      # P2S plate in mm, free edge, distance between the parts
 STRIDE = BED * 1.2                  # distance of the plates in a Bambu Studio project
 COLOR = re.compile(r"#[0-9A-Fa-f]{6}")
@@ -96,6 +101,33 @@ def _merged(rows: list, joined) -> list:
     return [list(o) for o in joined]
 
 
+def _cell(v) -> float:
+    """Width in mm of the last column / row: off = 42."""
+    return 42 if not v else NARROW_MM if v is True else v
+
+
+def _labels(box: dict, d, wide: float, deep: float) -> list:
+    """[[row, compartment, text]] of the label cards; the pocket needs a compartment 40 mm wide with its divider in place."""
+    bad = GridError(tr("Invalid box."))
+    if not (isinstance(d, list) and len(d) <= MAX_LABELS and all(
+            isinstance(q, list) and len(q) == 3 and type(q[0]) is int and type(q[1]) is int and isinstance(q[2], str) for q in d)):
+        raise bad
+    rows, out = box["rows"], {}
+    for r, i, text in d:
+        text = " ".join("".join(c for c in text if c.isprintable()).split())
+        if not text or not 0 <= r < len(rows) or not 0 <= i < len(rows[r][1]):
+            continue
+        if len(text) > MAX_TEXT:
+            raise GridError(tr("A label can have at most {n} characters.", n=MAX_TEXT))
+        width = (wide - 2.4 - 1.2 * (len(rows[r][1]) - 1)) * rows[r][1][i] / sum(rows[r][1])
+        depth = (deep - 2.4 - 1.2 * (len(rows) - 1)) * rows[r][0] / sum(x[0] for x in rows)
+        if (box["height"] < 3 or width < 39.5 or (r > 0 and depth < 20) or (r == 0 and box["join"][2])
+                or (len(rows[r]) > 2 and rows[r][2][i] != "") or any(o[0] == r - 1 and o[2] == i for o in box.get("open", []))):
+            raise GridError(tr("No room for the label “{text}”: it needs an empty compartment at least 40 mm wide, with a wall in front of it and height 3 or more.", text=text))
+        out[r, i] = text
+    return [[r, i, text] for (r, i), text in sorted(out.items())]
+
+
 def check(d) -> dict:
     """Clean box from untrusted input; everything that reaches OpenSCAD passes through here."""
     bad = GridError(tr("Invalid box."))
@@ -106,20 +138,33 @@ def check(d) -> dict:
         if type(d.get(key)) is not int or not lo <= d[key] <= hi:
             raise bad
         box[key] = d[key]
-    for key in ("narrow", "scoop", "lip"):
+    for key in ("scoop", "lip"):
         box[key] = d.get(key) is True
+    for key in ("narrow", "narrow_y"):  # off, the 39.5 mm drawer column, or a width of its own
+        v = d.get(key)
+        if type(v) in (int, float):
+            if not 15 <= v < 42:
+                raise bad
+            v = True if v == NARROW_MM else round(float(v), 1)
+        elif v not in (None, True, False):
+            v = False
+        if key == "narrow" or v:  # narrow_y is not stored when off, older boxes stay as they are
+            box[key] = v or False
     join, rows = d.get("join"), d.get("rows")
     if not (isinstance(join, list) and len(join) == 4 and all(type(x) is bool for x in join)):
         raise bad
     if box["narrow"] and join[1]:
         raise GridError(tr("The narrow column ends at the drawer wall, nothing can be joined to its right."))
+    if box.get("narrow_y") and join[3]:
+        raise GridError(tr("The narrow row ends at the drawer wall, nothing can be joined behind it."))
     box["join"] = list(join)
     if not (isinstance(rows, list) and rows and all(isinstance(r, list) and len(r) in (2, 3) for r in rows)):
         raise bad
-    depths = _ratios([r[0] for r in rows], box["ny"] * 42 - .5, box["ny"])
+    wide, deep = box["nx"] * 42 - 42 + _cell(box["narrow"]) - .5, box["ny"] * 42 - 42 + _cell(box.get("narrow_y")) - .5
+    depths = _ratios([r[0] for r in rows], deep, box["ny"])
     box["rows"] = []
     for depth, r in zip(depths, rows):
-        row = [depth, _ratios(r[1], box["nx"] * 42 - (2.5 if box["narrow"] else 0) - .5, box["nx"])]
+        row = [depth, _ratios(r[1], wide, box["nx"])]
         if len(r) == 3:
             if not (isinstance(r[2], list) and len(r[2]) == len(r[1])):
                 raise bad
@@ -131,6 +176,8 @@ def check(d) -> dict:
         box["open"] = joined
     if d.get("hex") and (holes := _hex(box, d["hex"])):
         box["hex"] = holes
+    if d.get("labels") and (labels := _labels(box, d["labels"], wide, deep)):
+        box["labels"] = labels
     return box
 
 
@@ -155,6 +202,91 @@ def _hex(box: dict, d) -> dict | None:
     return {"walls": walls, "x": x, "y": y} if any(walls) or x or y else None
 
 
+# --- baseplates for a shelf ----------------------------------------------------------------------
+
+PIECE = 252.4           # longest piece that fits on the plate (= BED - 2 * MARGIN)
+SHELF_MIN, SHELF_MAX = 43, 1500
+MOUNTS = ("", "screws", "magnets")
+
+
+def check_plate(d) -> dict:
+    bad = GridError(tr("Invalid box."))
+    if not isinstance(d, dict):
+        raise bad
+    plate = {}
+    for key in ("width", "depth"):
+        if type(d.get(key)) not in (int, float) or not SHELF_MIN <= d[key] <= SHELF_MAX:
+            raise GridError(tr("The shelf has to be {lo} to {hi} mm.", lo=SHELF_MIN, hi=SHELF_MAX))
+        plate[key] = round(float(d[key]), 1)
+    for key, sides in (("x", ("right", "left")), ("y", ("back", "front"))):
+        v = d.get(key)
+        if not (isinstance(v, list) and len(v) == 2 and v[0] in ("edge", "narrow") and v[1] in sides):
+            raise bad
+        plate[key] = list(v)
+    if d.get("mount", "") not in MOUNTS:
+        raise bad
+    plate["mount"] = d.get("mount", "")
+    return plate
+
+
+def _axis(length: float, mode: str, at_start: bool) -> list[dict]:
+    """One direction of the shelf cut into pieces: [{cells: [mm], edge: [before, after]}]."""
+    n = int((length - .5) // 42)          # .5 mm of play in the shelf
+    rest = round(length - .5 - n * 42, 1)
+    narrow = mode == "narrow" and rest >= 15
+    cells = [42] * n + ([rest] if narrow else [])
+    edge = 0 if narrow or rest < 2 else rest   # a strip under 2 mm would only curl
+    for k in range(1, len(cells) + 1):
+        base, extra = divmod(len(cells), k)
+        groups, at = [], 0
+        for i in range(k):
+            size = base + (i < extra)
+            groups.append(cells[at:at + size])
+            at += size
+        if all(sum(g) + (edge if i == k - 1 else 0) <= PIECE for i, g in enumerate(groups)):
+            break
+    out = [{"cells": g, "edge": [0, edge if i == len(groups) - 1 else 0]} for i, g in enumerate(groups)]
+    if at_start:  # the same, mirrored
+        out = [{"cells": p["cells"][::-1], "edge": p["edge"][::-1]} for p in out[::-1]]
+    return out
+
+
+def plate_layout(plate: dict) -> dict:
+    """{pieces: [{col, row, x, y, w, d, cols, rows, edge, pockets}], connectors, cells: [nx, ny], rest: [x, y]}; x, y from the front left corner."""
+    xs = _axis(plate["width"], plate["x"][0], plate["x"][1] == "left")
+    ys = _axis(plate["depth"], plate["y"][0], plate["y"][1] == "front")
+    pieces, connectors, y = [], 0, 0
+    for j, py in enumerate(ys):
+        x = 0
+        for i, px in enumerate(xs):
+            w, d = sum(px["cells"]) + sum(px["edge"]), sum(py["cells"]) + sum(py["edge"])
+            pieces.append({"col": i, "row": j, "x": round(x, 1), "y": round(y, 1), "w": round(w, 1), "d": round(d, 1),
+                           "cols": px["cells"], "rows": py["cells"], "edge": px["edge"] + py["edge"],
+                           "pockets": [int(i > 0), int(i < len(xs) - 1), int(j > 0), int(j < len(ys) - 1)]})
+            connectors += (len(py["cells"]) // 2 if i else 0) + (len(px["cells"]) // 2 if j else 0)
+            x += w
+        y += d
+    whole = [sum(c == 42 for p in a for c in p["cells"]) for a in (xs, ys)]
+    rest = [round(plate[k] - .5 - sum(sum(p["cells"]) for p in a), 1) for k, a in (("width", xs), ("depth", ys))]  # a narrow row uses it up
+    return {"pieces": pieces, "connectors": connectors, "cells": whole, "rest": rest}
+
+
+def plate_parts(plate: dict) -> list[tuple]:
+    """Pieces to print, the same ones counted together: [(defs of plate.scad, count)]; connectors with two spares."""
+    layout = plate_layout(plate)
+    parts = []
+    for p in layout["pieces"]:
+        defs = {"cols": p["cols"], "rows": p["rows"], "edge": p["edge"], "pockets": p["pockets"], "mount": plate["mount"]}
+        same = next((x for x in parts if x[0] == defs), None)
+        if same:
+            same[1] += 1
+        else:
+            parts.append([defs, 1])
+    if layout["connectors"]:
+        parts.append([{"part": "bone"}, layout["connectors"] + 2])
+    return [tuple(x) for x in parts]
+
+
 def clean_name(name) -> str:
     return re.sub(r"[^\w+ .-]", "", str(name or "")).strip()[:60]
 
@@ -167,6 +299,12 @@ def default_name(box: dict) -> str:
 def check_print(d: dict) -> dict:
     """{boxes: [box + count + name], filaments: [{type, color} body, lip]} to the spec stored with the job."""
     boxes, fils = d.get("boxes"), d.get("filaments")
+    if d.get("plate") is not None:
+        plate = check_plate(d["plate"])
+        if not (isinstance(fils, list) and fils and isinstance(fils[0], dict) and isinstance(fils[0].get("color"), str)
+                and COLOR.fullmatch(fils[0]["color"]) and base_type(str(fils[0].get("type") or "")) in KNOWN_TYPES):
+            raise GridError(tr("Choose the filament of the box and of the lip."))
+        return {"boxes": [], "plate": plate, "filaments": [{"type": base_type(fils[0]["type"]), "color": fils[0]["color"].upper()}]}
     if not (isinstance(boxes, list) and 1 <= len(boxes) <= MAX_BOXES):
         raise GridError(tr("Add 1 to {n} boxes.", n=MAX_BOXES))
     out = []
@@ -187,7 +325,7 @@ def check_print(d: dict) -> dict:
             and base_type(str(f.get("type") or "")) in KNOWN_TYPES for f in fils)):
         raise GridError(tr("Choose the filament of the box and of the lip."))
     fils = [{"type": base_type(f["type"]), "color": f["color"].upper()} for f in fils]
-    if any(x["box"]["lip"] for x in out):
+    if any(x["box"]["lip"] or x["box"].get("labels") for x in out):
         if fils[0]["type"] != fils[1]["type"]:
             raise GridError(tr("The box and the lip must be printed from the same material."))
     else:
@@ -196,6 +334,8 @@ def check_print(d: dict) -> dict:
 
 
 def title(spec: dict) -> str:
+    if p := spec.get("plate"):
+        return f"Gridfinity {p['width']:g}x{p['depth']:g}"
     n = sum(x["count"] for x in spec["boxes"])
     names = list(dict.fromkeys(x["name"] for x in spec["boxes"]))
     return ", ".join(names[:3]) + ("…" if len(names) > 3 else "") + (f" ({n}×)" if n > 1 else "")
@@ -240,20 +380,21 @@ class Library:
 # --- OpenSCAD -----------------------------------------------------------------------------------
 
 def _defs(box: dict) -> dict:
-    return {"nx": box["nx"], "ny": box["ny"], "height": box["height"], "narrow": box["narrow"],
+    return {"nx": box["nx"], "ny": box["ny"], "height": box["height"], "narrow": box["narrow"], "narrow_y": box.get("narrow_y", False),
+            "labels": [q[:2] for q in box.get("labels", [])],
             "scoop": 8 if box["scoop"] else 0, "join": [int(x) for x in box["join"]], "rows": box["rows"], "open": box.get("open", []),
             "hex": [[int(v) for v in h["walls"]], h["x"], h["y"]] if (h := box.get("hex")) else []}
 
 
-async def _openscad(defs: dict, height: int = 99) -> tuple[str, list]:
-    """Run gridfinity.scad; returns (OFF text, batteries [[row, compartment, type, count, top in mm]])."""
+async def _openscad(defs: dict, height: int = 99, scad: Path = SCAD) -> tuple[str, list]:
+    """Run gridfinity.scad (or plate.scad); returns (OFF text, batteries [[row, compartment, type, count, top in mm]])."""
     args = [x for k, v in defs.items() for x in ("-D", f"{k}={json.dumps(v)}")]
     async with _one:
         with tempfile.TemporaryDirectory() as d:
             out = Path(d) / "out.off"
             try:
                 p = await asyncio.create_subprocess_exec(
-                    "nice", "-n", "10", "node", OPENSCAD, "-o", str(out), *args, str(SCAD),
+                    "nice", "-n", "10", "node", OPENSCAD, "-o", str(out), *args, str(scad),
                     stdout=asyncio.subprocess.DEVNULL, stderr=asyncio.subprocess.PIPE)
             except OSError as e:
                 raise GridError(tr("The box could not be generated, see the add-on log.")) from e
@@ -304,21 +445,47 @@ def parse_off(text: str) -> tuple[list, list]:
 
 def joints(items: list) -> list[tuple]:
     """Clips and wedges for the joined sides: [(part, box height, count)]. Two marked sides make one joint, an odd one gets a full set."""
-    sides = {}  # (height, cells along the joint, narrow) -> marked sides in the whole job
+    sides = {}  # (height, cells along the joint, narrow cell) -> marked sides in the whole job
     for x in items:
         b = x["box"]
         j = b["join"]
-        for n, key in ((j[0] + j[1], (b["height"], b["ny"], False)), (j[2] + j[3], (b["height"], b["nx"], b["narrow"]))):
+        for n, key in ((j[0] + j[1], (b["height"], b["ny"], b.get("narrow_y", False))), (j[2] + j[3], (b["height"], b["nx"], b["narrow"]))):
             sides[key] = sides.get(key, 0) + n * x["count"]
     clips, wedges = 0, {}
-    for (height, cells, _), n in sides.items():
+    for (height, cells, short), n in sides.items():
         pairs = -(-n // 2)
-        clips += 2 * cells * pairs
+        clips += (2 * cells - (_cell(short) < 36)) * pairs
         groove = 7 * height - 1 - 5.75
         wedge = min(14, int(groove * 5) / 5 - .2)  # = wh in gridfinity.scad
         kind = min(height, 3)  # from height 3 up the wedge is the same 14 mm part
         wedges[kind] = wedges.get(kind, 0) + 2 * pairs * int(groove // wedge)
     return [("clip", 3, clips)] * bool(clips) + [("wedge", h, n) for h, n in wedges.items() if n]
+
+
+async def card_text(text: str) -> tuple:
+    """Raised text of a label card, fitted to 31 x 9 mm and centered on the card."""
+    font = next(f for f in FONTS if Path(f).exists())
+    with tempfile.TemporaryDirectory() as d:
+        src = Path(d) / "text.scad"
+        lines = [text]
+        if len(text) > 13 and (spaces := [i for i, c in enumerate(text) if c == " "]):  # a long text in two lines stays readable
+            cut = min(spaces, key=lambda i: abs(i - len(text) / 2))
+            lines = [text[:cut], text[cut + 1:]]
+        src.write_text(f'use <{font}>\n' + "".join(
+            f'translate([0, {4 * (len(lines) - 1) - 8 * n}, 0]) linear_extrude(0.6) text({json.dumps(line, ensure_ascii=False)}, size=6, $fn=24, '
+            'font="DejaVu Sans:style=Bold", halign="center", valign="center");\n' for n, line in enumerate(lines)), "utf-8")
+        off, _ = await _openscad({}, scad=src)
+    vs, tris = parse_off(off)
+    (x0, x1), (y0, y1) = [(min(c), max(c)) for c in list(zip(*vs))[:2]]
+    k = min(1, 31 / (x1 - x0), 9 / (y1 - y0))
+    return [((x - (x0 + x1) / 2) * k, (y - (y0 + y1) / 2) * k, z + .8) for x, y, z in vs], tris
+
+
+def card() -> tuple:
+    """The card itself, 36 x 12 x 0.8 mm."""
+    vs = [(x, y, z) for z in (0, .8) for y in (-6, 6) for x in (-18, 18)]
+    quads = ((0, 2, 3, 1), (4, 5, 7, 6), (0, 1, 5, 4), (2, 6, 7, 3), (0, 4, 6, 2), (1, 3, 7, 5))
+    return vs, [t for a, b, c, d in quads for t in ((a, b, c), (a, c, d))]
 
 
 def pack(sizes: list[tuple]) -> list[tuple]:
@@ -375,7 +542,13 @@ def write_3mf(path: Path, parts: list[dict], filaments: list[dict], studio: bool
         pts = [v for m in p["meshes"] for v in m[0]]
         boxes.append([(min(c), max(c)) for c in zip(*pts)])
     copies = [(i, k) for i, p in enumerate(parts) for k in range(p["count"])]
-    spots = pack([tuple(hi - lo for lo, hi in boxes[i][:2]) for i, _ in copies])
+    sizes = [tuple(hi - lo for lo, hi in boxes[i][:2]) for i, _ in copies]
+    spots, first = [None] * len(copies), 0
+    for own in (False, True):  # label cards on plates of their own: their second color would slow down every box next to them
+        some = [n for n, (i, _) in enumerate(copies) if parts[i].get("own_plate", False) == own]
+        for n, (plate, x, y) in zip(some, pack([sizes[n] for n in some])):
+            spots[n] = (first + plate, x, y)
+        first = max([first, *(s[0] + 1 for s in spots if s)])
     plates = max(s[0] for s in spots) + 1
     cols = math.ceil(math.sqrt(plates))
     res, build, cfg, oid, ids = [], [], [], 0, []
@@ -418,6 +591,16 @@ def write_3mf(path: Path, parts: list[dict], filaments: list[dict], studio: bool
 async def build(spec: dict, path: Path, studio: bool = False) -> int:
     """Generate every part of the job and write the 3MF project."""
     parts = []
+    for defs, n in plate_parts(spec["plate"]) if spec.get("plate") else []:
+        off, _ = await _openscad(defs, scad=PLATE_SCAD)
+        name = "bone" if defs.get("part") else f"plate {len(defs['cols'])}x{len(defs['rows'])}"
+        parts.append({"name": name, "count": n, "meshes": [parse_off(off)]})
+    cards = {}
+    for x in spec["boxes"]:
+        for *_, text in x["box"].get("labels", []):
+            cards[text] = cards.get(text, 0) + x["count"]
+    for text, n in cards.items():
+        parts.append({"name": f"label {text}", "count": n, "meshes": [card(), await card_text(text)], "own_plate": True})
     for x in spec["boxes"]:
         box = x["box"]
         meshes = []

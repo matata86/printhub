@@ -391,6 +391,11 @@ async def grid_preview(request: web.Request) -> web.Response:
     return resp
 
 
+async def grid_plate(request: web.Request) -> web.Response:
+    """Layout of the baseplate pieces for the 2D plan."""
+    return web.json_response(gridfinity.plate_layout(gridfinity.check_plate(await body(request))))
+
+
 async def grid_library(request: web.Request) -> web.Response:
     return web.json_response({"boxes": request.app[BOXES].load()})
 
@@ -523,6 +528,7 @@ def create_app(cfg: settings.Settings) -> web.Application:
     r.add_post("/api/jobs/{id}/cancel", job_cancel)
     r.add_delete("/api/jobs/{id}", job_delete)
     r.add_post("/api/gridfinity/preview", grid_preview)
+    r.add_post("/api/gridfinity/plate", grid_plate)
     r.add_get("/api/gridfinity/library", grid_library)
     r.add_post("/api/gridfinity/library", grid_save)
     r.add_delete("/api/gridfinity/library/{name}", grid_delete)

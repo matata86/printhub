@@ -251,6 +251,10 @@ CATALOG = {
     "Downloading the model failed ({err}).": ("Stažení modelu selhalo ({err}).", "Herunterladen des Modells fehlgeschlagen ({err})."),
     # Gridfinity boxes
     "Invalid box.": ("Neplatná krabička.", "Ungültige Box."),
+    "The shelf has to be {lo} to {hi} mm.": ("Police musí mít {lo} až {hi} mm.", "Das Regal muss {lo} bis {hi} mm groß sein."),
+    "The narrow row ends at the drawer wall, nothing can be joined behind it.": ("Úzká řada končí u stěny šuplíku, za ni nejde nic napojit.", "Die schmale Reihe endet an der Schubladenwand, dahinter lässt sich nichts verbinden."),
+    "A label can have at most {n} characters.": ("Cedulka může mít nejvýš {n} znaků.", "Ein Schild kann höchstens {n} Zeichen haben."),
+    "No room for the label “{text}”: it needs an empty compartment at least 40 mm wide, with a wall in front of it and height 3 or more.": ("Na cedulku „{text}“ není místo: potřebuje prázdnou přihrádku širokou aspoň 40 mm, stěnu před ní a výšku 3 a víc.", "Kein Platz für das Schild „{text}“: es braucht ein leeres Fach von mindestens 40 mm Breite, eine Wand davor und Höhe 3 oder mehr."),
     "A compartment would be narrower than 8 mm.": ("Přihrádka by byla užší než 8 mm.", "Ein Fach wäre schmaler als 8 mm."),
     "The narrow column ends at the drawer wall, nothing can be joined to its right.": (
         "Úzký sloupec končí u stěny šuplíku, vpravo od něj nejde nic napojit.",

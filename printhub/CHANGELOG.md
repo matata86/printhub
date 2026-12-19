@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.12.0
+- Boxes: label cards. Type a text for a compartment; the card slides into the front wall, or onto a ledge on the divider behind the front row, and is printed in two colors on its own plate.
+- Boxes: the narrow right column can be 15 to 41.5 mm wide, and there is a narrow back row for what is left at the back of a drawer or shelf. The shelf card offers a box with the measure of its narrow cells.
+- Baseplates for a shelf: enter its size, choose where the rest goes (solid edge or narrow cells) and how to fix them (laid, Ø3 countersunk screws, 6 × 2 magnets). The add-on cuts it into pieces for the plate and adds the connectors.
+
 ## 0.11.0
 - Boxes: honeycomb holes in the walls and dividers you pick, or everywhere. Walls of filled compartments stay solid, a joined side has none.
 

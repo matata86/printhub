@@ -34,6 +34,8 @@ Der Reiter **Boxen** entwirft Gridfinity-Boxen (Raster 42 mm, Höhe in Schritten
 
 **Wabenmuster** setzt sechseckige Löcher in Wände und Trennwände: Werkzeug wählen und auf eine Wand oder Trennwand klicken, oder **Waben überall** einschalten. Wände gefüllter Fächer bleiben massiv, eine verbundene Seite hat keine Wand.
 
+**Grundplatten für ein Regal**: Breite und Tiefe des Regals eingeben, die Seite für den Rest wählen und ob daraus ein fester Rand oder schmale Felder (ab 15 mm) werden, dazu die Befestigung: nur gelegt oder geklebt, Senkkopfschrauben Ø3 (Kopf bis 6 mm) oder Magnete 6 × 2 für ein Metallregal. Das Add-on teilt das Regal in Platten, die auf die Druckplatte passen, und legt die Verbinder bei, die sie von unten halten. Schrauben und Magnete sitzen nahe den vier Ecken jeder Platte; eine ein Feld breite Platte hat keine. Boxen für schmale Felder entstehen mit **Schmale rechte Spalte** und **Schmale hintere Reihe**; die Regalkarte bietet dafür eine Taste mit dem genauen Maß. Für einen Rest links oder vorn werden die Boxen nicht gespiegelt (die schmale Spalte ist immer rechts, die Reihe hinten).
+
 Mit der Schaltfläche in der Ecke der Vorschau vergrößerst du sie; in der großen Vorschau drehst du die Box durch Ziehen und zoomst mit dem Mausrad oder zwei Fingern.
 
 | Batterie | Gesamthöhe mit Batterien | Niedrigste Box |
@@ -46,7 +48,9 @@ Mit der Schaltfläche in der Ecke der Vorschau vergrößerst du sie; in der gro�
 | CR2032, CR1632 | 25,8 mm | 3 Einheiten |
 | LR44 | 17,4 mm | 3 Einheiten |
 
-Eine Box mit mehr als 6 Feldern besteht aus zwei oder mehr Teilen: Öffne unter **Weitere Box verbinden** die Seiten, die zusammengehören. Klammern und Keile kommen automatisch zum Druck dazu. **Schmale rechte Spalte** macht die letzte Spalte 39,5 mm breit, für Schubladen, deren Breite kein Vielfaches von 42 mm ist.
+Eine Box mit mehr als 6 Feldern besteht aus zwei oder mehr Teilen: Öffne unter **Weitere Box verbinden** die Seiten, die zusammengehören. Klammern und Keile kommen automatisch zum Druck dazu. **Schmale rechte Spalte** und **Schmale hintere Reihe** machen die letzte Spalte oder die hintere Reihe 15 bis 41,9 mm breit (Standard 39,5 mm), für Schubladen oder Regale, deren Maß kein Vielfaches von 42 mm ist.
+
+**Schilder**: Unter **Schilder** einen Text (höchstens 24 Zeichen) für ein leeres Fach eintragen, das mindestens 40 mm breit ist, in einer Box ab Höhe 3. In der vorderen Reihe wird die 36 × 12 mm große Karte von oben in die Vorderwand geschoben, in den anderen Reihen von hinten auf eine Leiste an der Trennwand und von oben gelesen. Die Karten werden auf einer eigenen Platte in zwei Farben gedruckt (Text in der Randfarbe).
 
 ## Voraussetzungen
 
