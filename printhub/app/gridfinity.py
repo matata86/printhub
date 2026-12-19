@@ -129,7 +129,30 @@ def check(d) -> dict:
         box["rows"].append(row)
     if d.get("open") and (joined := _merged(box["rows"], d["open"])):
         box["open"] = joined
+    if d.get("hex") and (holes := _hex(box, d["hex"])):
+        box["hex"] = holes
     return box
+
+
+def _hex(box: dict, d) -> dict | None:
+    """Walls and dividers with honeycomb holes; what no longer exists (a removed divider, a joined side) is dropped."""
+    bad = GridError(tr("Invalid box."))
+    if not isinstance(d, dict):
+        raise bad
+    walls, rows = d.get("walls"), box["rows"]
+    if not (isinstance(walls, list) and len(walls) == 4 and all(type(v) is bool for v in walls)):
+        raise bad
+    lists = []
+    for key, size in (("x", 2), ("y", 3)):
+        v = d.get(key, [])
+        if not (isinstance(v, list) and len(v) <= 200 and all(
+                isinstance(q, list) and len(q) == size and all(type(n) is int for n in q) for q in v)):
+            raise bad
+        lists.append(sorted({tuple(q) for q in v}))
+    x = [[r, i] for r, i in lists[0] if 0 <= r < len(rows) and 0 < i < len(rows[r][1])]
+    y = [[r, i, k] for r, i, k in lists[1] if 0 <= r < len(rows) - 1 and 0 <= i < len(rows[r][1]) and 0 <= k < len(rows[r + 1][1])]
+    walls = [w and not j for w, j in zip(walls, box["join"])]
+    return {"walls": walls, "x": x, "y": y} if any(walls) or x or y else None
 
 
 def clean_name(name) -> str:
@@ -218,7 +241,8 @@ class Library:
 
 def _defs(box: dict) -> dict:
     return {"nx": box["nx"], "ny": box["ny"], "height": box["height"], "narrow": box["narrow"],
-            "scoop": 8 if box["scoop"] else 0, "join": [int(x) for x in box["join"]], "rows": box["rows"], "open": box.get("open", [])}
+            "scoop": 8 if box["scoop"] else 0, "join": [int(x) for x in box["join"]], "rows": box["rows"], "open": box.get("open", []),
+            "hex": [[int(v) for v in h["walls"]], h["x"], h["y"]] if (h := box.get("hex")) else []}
 
 
 async def _openscad(defs: dict, height: int = 99) -> tuple[str, list]:

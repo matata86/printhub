@@ -12,6 +12,11 @@ const GRID_I18N = {
     '{w} × {d} × {h} mm.': '{w} × {d} × {h} mm.',
     '{h} mm with the batteries in, no other box fits on top.': 'S bateriemi celkem {h} mm, další krabička se na ni nepostaví.',
     'Undo': 'Zpět', 'Redo': 'Vpřed',
+    'A joined side has no wall.': 'Napojovaná strana nemá stěnu.',
+    'Honeycomb': 'Voština',
+    'Honeycomb everywhere': 'Voština všude',
+    'Holes in every wall and divider, saves material': 'Díry ve všech stěnách a přepážkách, šetří materiál',
+    'Click a wall or a divider to give it honeycomb holes, click again to make it solid. Walls of filled compartments stay solid.': 'Klikněte na stěnu nebo přepážku a dostane voštinové díry, dalším klikem bude zase plná. Stěny vyplněných přihrádek zůstávají plné.',
     'Dividers': 'Přepážky',
     'What a click on the plan does': 'Co dělá kliknutí do půdorysu',
     'Click a grid line to add a divider. Click a divider to remove only that part of it, click the gap to put it back. Click an edge to open that side for joining.': 'Klikněte na čáru mřížky: přidá se přepážka. Klik na přepážku odebere jen její část mezi kříženími, klik do mezery ji vrátí. Klik na okraj otevře stranu pro napojení.',
@@ -93,6 +98,11 @@ const GRID_I18N = {
     '{w} × {d} × {h} mm.': '{w} × {d} × {h} mm.',
     '{h} mm with the batteries in, no other box fits on top.': 'Mit Batterien {h} mm, darauf passt keine weitere Box.',
     'Undo': 'Rückgängig', 'Redo': 'Wiederholen',
+    'A joined side has no wall.': 'Eine verbundene Seite hat keine Wand.',
+    'Honeycomb': 'Wabenmuster',
+    'Honeycomb everywhere': 'Waben überall',
+    'Holes in every wall and divider, saves material': 'Löcher in allen Wänden und Trennwänden, spart Material',
+    'Click a wall or a divider to give it honeycomb holes, click again to make it solid. Walls of filled compartments stay solid.': 'Klicken Sie auf eine Wand oder Trennwand, um sie mit Waben zu versehen, erneut klicken macht sie massiv. Wände gefüllter Fächer bleiben massiv.',
     'Dividers': 'Trennwände',
     'What a click on the plan does': 'Was ein Klick in den Grundriss bewirkt',
     'Click a grid line to add a divider. Click a divider to remove only that part of it, click the gap to put it back. Click an edge to open that side for joining.': 'Klicke auf eine Rasterlinie, um eine Trennwand hinzuzufügen. Ein Klick auf eine Trennwand entfernt nur diesen Teil, ein Klick in die Lücke setzt ihn zurück. Ein Klick auf den Rand öffnet die Seite zum Verbinden.',
@@ -170,7 +180,7 @@ const viewGridfinity = (() => {
   const CELL = 42, EPS = 1e-3, LIP = 3.9, NARROW = 2.5 / CELL;
   const BATTERIES = ['AA', 'AAA', 'CR2032', 'LR44', '9V', '18650', '21700'];
   const MATERIALS = ['PLA', 'PETG', 'ABS', 'ASA', 'TPU', 'PC', 'PA', 'PVA', 'HIPS']; // KNOWN_TYPES in slicer.py
-  const COINS = ['CR2032', 'LR44'], SOLID = 'solid';
+  const COINS = ['CR2032', 'LR44'], SOLID = 'solid', HEX = 'hex';
   const SHAPES = { circle: 'Circle', ellipse: 'Ellipse', rect: 'Rectangle', slot: 'Oval slot', hex: 'Hexagon' }; // = SHAPES in gridfinity.py
   const SIZES = { circle: [20, 20], ellipse: [30, 20], rect: [30, 15], slot: [30, 12], hex: [15, 15] };
   const FALLBACK = [{ type: 'PETG', color: '#000000' }, { type: 'PETG', color: '#FFFFFF' }];
@@ -182,6 +192,7 @@ const viewGridfinity = (() => {
   // Rows front to back: d = depth in cells, x = divider positions in cells, b = filling of each compartment ('' = none, a battery,
   // or a list of holes in a solid block), o = [[from, to]] in cells where the divider behind the row is missing.
   let S = { nx: 3, ny: 2, height: 3, narrow: false, scoop: false, lip: true, join: [false, false, false, false],
+    hw: [false, false, false, false], // honeycomb holes: hw = outer walls, hx = vertical dividers of a row, hy = the divider behind it
     rows: [{ d: 1, x: [1, 2], b: ['', '', ''], o: [] }, { d: 1, x: [], b: [''], o: [] }] };
   let name = '', count = 1, tool = '', sel = null, // sel = [row, compartment, hole or -1] of the edited block
     list = stored('list', []), slots = stored('slots', [null, null]);
@@ -197,12 +208,14 @@ const viewGridfinity = (() => {
     const at = (r) => sizes(r.x).map((w, k) => [k ? r.x[k - 1] : 0, (k ? r.x[k - 1] : 0) + w]);
     const back = at(S.rows[i + 1]);
     return at(S.rows[i]).flatMap(([a, b], k) => back.map(([c, e], m) => [k, m, Math.max(a, c), Math.min(b, e)])).filter(([, , lo, hi]) => hi - lo > 0.1)
-      .map((q) => [...q, S.rows[i].o.some(([a, b]) => a < q[2] + 0.01 && b > q[3] - 0.01)]);
+      .map((q) => [...q, covers(S.rows[i].o, q[2], q[3])]);
   }
   const opened = () => S.rows.slice(0, -1).flatMap((_, i) => touching(i).filter((q) => q[4]).map(([k, m]) => [i, k, m]));
-  function setOpen(r, lo, hi, on) {
-    if (!on) { r.o = r.o.flatMap(([a, b]) => [[a, Math.min(b, lo)], [Math.max(a, hi), b]]).filter(([a, b]) => b - a > 0.1); return; }
-    r.o = [...r.o, [lo, hi]].sort((a, b) => a[0] - b[0]).reduce((out, [a, b]) => {
+  const covers = (list2, lo, hi) => (list2 || []).some(([a, b]) => a < lo + 0.01 && b > hi - 0.01);
+  const has = (list2, v) => (list2 || []).some((a) => Math.abs(a - v) < 0.01);
+  function setOpen(r, lo, hi, on, key = 'o') {
+    if (!on) { r[key] = (r[key] || []).flatMap(([a, b]) => [[a, Math.min(b, lo)], [Math.max(a, hi), b]]).filter(([a, b]) => b - a > 0.1); return; }
+    r[key] = [...(r[key] || []), [lo, hi]].sort((a, b) => a[0] - b[0]).reduce((out, [a, b]) => {
       const last = out.at(-1);
       if (last && a < last[1] + 0.01) last[1] = Math.max(last[1], b); else out.push([a, b]);
       return out;
@@ -221,6 +234,17 @@ const viewGridfinity = (() => {
     const span = ([r, c]) => [c ? S.rows[r].x[c - 1] : 0, c < S.rows[r].x.length ? S.rows[r].x[c] : width()];
     const [lo, hi] = span(all[0]);
     return { all, box: all.every((c, n) => (!n || c[0] !== all[n - 1][0]) && Math.abs(span(c)[0] - lo) < 0.02 && Math.abs(span(c)[1] - hi) < 0.02) };
+  }
+  function honeycomb() { // as sent to the add-on, or null
+    const walls = S.hw.map((v, i) => v && !S.join[i]);
+    const x = S.rows.flatMap((r, i) => r.x.flatMap((v, k) => (has(r.hx, v) ? [[i, k + 1]] : [])));
+    const y = S.rows.slice(0, -1).flatMap((r, i) => touching(i).filter((q) => !q[4] && covers(r.hy, q[2], q[3])).map(([k, m]) => [i, k, m]));
+    return walls.some((v) => v) || x.length || y.length ? { walls, x, y } : null;
+  }
+  const allHex = () => S.hw.every((v, i) => v || S.join[i]) && S.rows.every((r, i) => r.x.every((v) => has(r.hx, v)) && (i === S.rows.length - 1 || touching(i).every((q) => q[4] || covers(r.hy, q[2], q[3]))));
+  function setAllHex(on) {
+    S.hw = [on, on, on, on];
+    S.rows.forEach((r) => { r.hx = on ? [...r.x] : []; r.hy = on ? [[0, width()]] : []; });
   }
   // inner size in mm of merged compartments that form a rectangle and the free area for holes inside it (= area() in gridfinity.scad), from the corner of the plan
   function area(all) {
@@ -282,7 +306,7 @@ const viewGridfinity = (() => {
     for (let j = S.rows.length - 2; j >= 0; j--) {
       const r = S.rows[j], next = S.rows[j + 1];
       if (r.x.length !== next.x.length || !r.x.every((v, n) => Math.abs(v - next.x[n]) < EPS) || !touching(j).every((q) => q[4])) continue;
-      r.d += next.d; r.o = next.o; r.b = r.b.map((v, n) => pickFill([v, next.b[n]])); // nothing is left of the divider
+      r.d += next.d; r.o = next.o; r.hy = next.hy; r.b = r.b.map((v, n) => pickFill([v, next.b[n]])); // nothing is left of the divider
       S.rows.splice(j + 1, 1);
       if (sel && sel[0] > j) sel[0] -= 1;
     }
@@ -298,7 +322,8 @@ const viewGridfinity = (() => {
     if (!Array.isArray(holes)) sel = null; else if (sel[2] >= holes.length) sel[2] = -1;
   }
   const data = () => ({ nx: S.nx, ny: S.ny, height: S.height, narrow: S.narrow, scoop: S.scoop, lip: S.lip, join: [...S.join],
-    rows: S.rows.map((r) => [+r.d.toFixed(6), sizes(r.x), ...(r.b.some((v) => v) ? [structuredClone(r.b)] : [])]), ...(opened().length ? { open: opened() } : {}) });
+    rows: S.rows.map((r) => [+r.d.toFixed(6), sizes(r.x), ...(r.b.some((v) => v) ? [structuredClone(r.b)] : [])]), ...(opened().length ? { open: opened() } : {}),
+    ...(honeycomb() ? { hex: honeycomb() } : {}) });
   const even = (n) => Array.from({ length: n - 1 }, (_, i) => width() * (i + 1) / n);
   // grid lines: cell edges and halves
   const linesX = () => Array.from({ length: S.nx * 2 - 1 }, (_, i) => (i + 1) / 2).map((v) => (v > S.nx - 1 ? (S.nx - 1 + width()) / 2 : v));
@@ -309,12 +334,12 @@ const viewGridfinity = (() => {
     S.nx = nx; S.narrow = narrow;
     if (narrow) S.join[1] = false;
     const f = width() / old;
-    S.rows.forEach((r) => { r.x = r.x.map((x) => x * f); r.o = r.o.map((q) => q.map((x) => x * f)); });
+    S.rows.forEach((r) => { r.x = r.x.map((x) => x * f); r.o = r.o.map((q) => q.map((x) => x * f)); r.hx = (r.hx || []).map((x) => x * f); r.hy = (r.hy || []).map((q) => q.map((x) => x * f)); });
   }
   function open(box, title) {
     const total = box.rows.reduce((a, r) => a + r[0], 0);
-    const { open: links = [], ...rest } = structuredClone(box);
-    S = { ...rest, rows: [] };
+    const { open: links = [], hex, ...rest } = structuredClone(box);
+    S = { ...rest, hw: hex ? [...hex.walls] : [false, false, false, false], rows: [] };
     sel = null;
     S.rows = box.rows.map(([d, widths, b]) => {
       const sum = widths.reduce((a, v) => a + v, 0);
@@ -322,6 +347,10 @@ const viewGridfinity = (() => {
       return { d: d / total * box.ny, x: widths.slice(0, -1).map((v) => (c += v) / sum * width()), b: b ? structuredClone(b) : widths.map(() => ''), o: [] };
     });
     links.forEach(([i, k, m]) => { const q = touching(i).find((v) => v[0] === k && v[1] === m); if (q) setOpen(S.rows[i], q[2], q[3], true); });
+    if (hex) {
+      hex.x.forEach(([i, k]) => { const r = S.rows[i]; (r.hx ||= []).push(r.x[k - 1]); });
+      hex.y.forEach(([i, k, m]) => { const q = touching(i).find((v) => v[0] === k && v[1] === m); if (q) setOpen(S.rows[i], q[2], q[3], true, 'hy'); });
+    }
     name = title || '';
   }
   const label = (b) => b.name ? `${b.name} (${b.nx}×${b.ny}×${b.height})` : [`${b.nx}×${b.ny}×${b.height}`, tn(b.rows.reduce((a, r) => a + r[1].length, 0), '{n} compartment|{n} compartments'),
@@ -337,16 +366,16 @@ const viewGridfinity = (() => {
     let from = 0, i = 0;
     while (i < S.rows.length - 1 && y > from + S.rows[i].d) from += S.rows[i++].d;
     const r = S.rows[i];
-    if (tool) return x < 0 || x > width() || y < 0 || y > S.ny ? null : { i, cell: r.x.filter((v) => v < x).length };
+    if (tool && tool !== HEX) return x < 0 || x > width() || y < 0 || y > S.ny ? null : { i, cell: r.x.filter((v) => v < x).length };
     const dist = [x * CELL, (width() - x) * CELL, y * CELL, (S.ny - y) * CELL], side = dist.indexOf(Math.min(...dist));
     if (dist[side] < -4) return null;
-    if (dist[side] < 7) return side === 1 && S.narrow ? null : { side, line: edges()[side] };
+    if (dist[side] < 7) return side === 1 && S.narrow && tool !== HEX ? null : { side, line: edges()[side] };
     const borders = [];
     S.rows.slice(0, -1).reduce((a, b) => (borders.push(a + b.d), a + b.d), 0);
     const nearest = (v, grid, own) => [...own, ...grid.filter((j) => !own.some((a) => Math.abs(a - j) < 0.2))].sort((a, b) => Math.abs(a - v) - Math.abs(b - v))[0];
-    const X = nearest(x, linesX(), r.x), Y = nearest(y, Array.from({ length: S.ny * 2 - 1 }, (_, k) => (k + 1) / 2), borders);
+    const X = nearest(x, tool === HEX ? [] : linesX(), r.x), Y = nearest(y, tool === HEX ? [] : Array.from({ length: S.ny * 2 - 1 }, (_, k) => (k + 1) / 2), borders);
     const dx = X == null ? 1e4 : Math.abs(X - x), dy = Y == null ? 1e4 : Math.abs(Y - y);
-    if (dx === 1e4 && dy === 1e4) return null;
+    if ((dx === 1e4 && dy === 1e4) || (tool === HEX && Math.min(dx, dy) * CELL > 10)) return null; // honeycomb: only an existing divider
     const j = borders.indexOf(Y), part = j < 0 || dx <= dy ? null : touching(j).find(([, , lo, hi]) => x >= lo && x <= hi);
     if (part) return { j, part, line: [part[2] * CELL, (S.ny - Y) * CELL, part[3] * CELL, (S.ny - Y) * CELL] };
     if (j >= 0 && dy < dx) return null;
@@ -370,7 +399,15 @@ const viewGridfinity = (() => {
     else { let c = 0; r.x = widen(w, k, [S.join[0], S.join[1]]).slice(0, -1).map((v) => (c += v)); }
   }
   function apply(c) {
-    if (c.cell != null) {
+    if (tool === HEX) {
+      if (c.side != null) {
+        if (S.join[c.side]) toast(t('A joined side has no wall.'));
+        else S.hw[c.side] = !S.hw[c.side];
+      } else if (c.X != null) {
+        const r = S.rows[c.i];
+        r.hx = has(r.hx, c.X) ? r.hx.filter((v) => Math.abs(v - c.X) >= 0.01) : [...(r.hx || []), c.X];
+      } else if (c.part && !c.part[4]) setOpen(S.rows[c.j], c.part[2], c.part[3], !covers(S.rows[c.j].hy, c.part[2], c.part[3]), 'hy');
+    } else if (c.cell != null) {
       const m = merged(c.i, c.cell), [i, k] = m.all[0], b = S.rows[i].b;
       if (!m.box) { toast(t('Only a rectangular compartment can be filled.')); return; }
       if (tool === SOLID) { if (!Array.isArray(b[k])) b[k] = []; sel = [i, k, -1]; return; }
@@ -392,8 +429,8 @@ const viewGridfinity = (() => {
       let from = 0, i = 0;
       while (c.Y > from + S.rows[i].d) from += S.rows[i++].d;
       const r = S.rows[i];
-      S.rows.splice(i + 1, 0, { d: from + r.d - c.Y, x: [...r.x], b: structuredClone(r.b), o: r.o });
-      r.d = c.Y - from; r.o = [];
+      S.rows.splice(i + 1, 0, { d: from + r.d - c.Y, x: [...r.x], b: structuredClone(r.b), o: r.o, hx: [...(r.hx || [])], hy: r.hy });
+      r.d = c.Y - from; r.o = []; r.hy = [];
     }
   }
 
@@ -464,9 +501,15 @@ const viewGridfinity = (() => {
       y += r.d;
     });
     out.push(...holes);
+    let at = 0;
+    S.rows.forEach((r, ri) => {
+      r.x.forEach((x) => { if (has(r.hx, x)) line(x * CELL, Y(at), x * CELL, Y(at + r.d), 'gf-hex'); });
+      at += r.d;
+      if (ri < S.rows.length - 1) touching(ri).forEach(([, , lo, hi, gone]) => { if (!gone && covers(r.hy, lo, hi)) line(lo * CELL, Y(at), hi * CELL, Y(at), 'gf-hex'); });
+    });
     if (ghost) line(...ghost, 'gf-ghost');
     edges().forEach(([a, b, c, e], i) => {
-      if (!S.join[i]) { line(a, b, c, e, 'gf-edge'); return; }
+      if (!S.join[i]) { line(a, b, c, e, 'gf-edge'); if (S.hw[i]) line(a, b, c, e, 'gf-hex'); return; }
       for (let k = 0; k < (i < 2 ? S.ny : S.nx); k++) {
         for (const q of [14, (i > 1 && S.narrow && k === S.nx - 1 ? 39.5 : CELL) - 14]) { // clips instead of the wall
           const s = k * CELL + q;
@@ -611,7 +654,7 @@ const viewGridfinity = (() => {
     });
     const rows = number(t('Rows'), 1, 12, () => S.rows.length, (v) => {
       if (v === S.rows.length) return;
-      S.rows = Array.from({ length: v }, (_, i) => { const r = S.rows[i] || S.rows.at(-1); return { d: S.ny / v, x: [...r.x], b: structuredClone(r.b), o: i < S.rows.length && i < v - 1 ? r.o : [] }; });
+      S.rows = Array.from({ length: v }, (_, i) => { const r = S.rows[i] || S.rows.at(-1); return { d: S.ny / v, x: [...r.x], b: structuredClone(r.b), o: i < S.rows.length && i < v - 1 ? r.o : [], hx: [...(r.hx || [])], hy: i < S.rows.length && i < v - 1 ? r.hy : [] }; });
       changed();
     });
     const size = h('p', { class: 'muted small', role: 'status' });
@@ -644,6 +687,7 @@ const viewGridfinity = (() => {
 
     const narrow = toggle(t('Narrow right column'), t('For the 39.5 mm column at the drawer wall'), () => S.narrow, (v) => { setWidth(S.nx, v); changed(); });
     const scoop = toggle(t('Scoop'), t('Rounded front of each compartment'), () => S.scoop, (v) => { S.scoop = v; changed(); });
+    const honey = toggle(t('Honeycomb everywhere'), t('Holes in every wall and divider, saves material'), allHex, (v) => { setAllHex(v); changed(); });
     const lip = toggle(t('Lip in another color'), t('One filament change near the end of the print'), () => S.lip, (v) => { S.lip = v; changed(); });
     const joins = h('div', { class: 'chips', style: 'flex-wrap:wrap' });
     const joinNote = h('div', { class: 'stack', hidden: true }, h('p', { class: 'muted small', text: t('The open side has no wall. The other box needs the same height, an equally long side and its opposite side open. Clips and wedges are added to the print by themselves.') }),
@@ -651,6 +695,7 @@ const viewGridfinity = (() => {
         const [l, r, f, b] = S.join;
         if (l) setWidth(S.nx, false);
         S.join = [r, l, b, f];
+        S.hw = [S.hw[1], S.hw[0], S.hw[3], S.hw[2]];
         name = '';
         changed();
         toast(t('The opposite sides are open now, change the dividers as you like.'));
@@ -696,7 +741,7 @@ const viewGridfinity = (() => {
           h('div', { class: 'gf-nums' }, rows), h('p', { class: 'muted small', text: t('Compartments in each row') }), perRow),
         h('div', { class: 'stack' }, h('div', { class: 'card stack' }, head('box', t('Preview')),
           gl ? [shown, big] : note('warn', 'alert', t('This browser cannot show the 3D preview.'))),
-        h('div', { class: 'card' }, head('layers', t('Shape')), narrow, scoop, lip),
+        h('div', { class: 'card' }, head('layers', t('Shape')), narrow, scoop, honey, lip),
         h('div', { class: 'card stack' }, head('link', t('Join another box')), joins, joinNote))),
       h('div', { class: 'stack' },
         h('div', { class: 'card' }, fils),
@@ -786,9 +831,10 @@ const viewGridfinity = (() => {
     }
 
     function drawTools() {
-      put(tools, ['', SOLID, ...BATTERIES].map((b) => h('button', { type: 'button', class: 'chip' + (b === tool ? ' on' : ''), 'aria-pressed': b === tool ? 'true' : 'false',
-        onclick: () => { tool = b; drawTools(); drawPlan(plan); drawBlock(); } }, b === SOLID ? t('Solid with holes') : b === 'CR2032' ? t('CR2032 and 1632') : b || t('Dividers'))));
+      put(tools, ['', HEX, SOLID, ...BATTERIES].map((b) => h('button', { type: 'button', class: 'chip' + (b === tool ? ' on' : ''), 'aria-pressed': b === tool ? 'true' : 'false',
+        onclick: () => { tool = b; drawTools(); drawPlan(plan); drawBlock(); } }, b === HEX ? t('Honeycomb') : b === SOLID ? t('Solid with holes') : b === 'CR2032' ? t('CR2032 and 1632') : b || t('Dividers'))));
       hint.textContent = !tool ? t('Click a grid line to add a divider. Click a divider to remove only that part of it, click the gap to put it back. Click an edge to open that side for joining.')
+        : tool === HEX ? t('Click a wall or a divider to give it honeycomb holes, click again to make it solid. Walls of filled compartments stay solid.')
         : tool === SOLID ? t('Click a compartment to fill it with a solid block, then add holes to it below.')
         : COINS.includes(tool) ? t('Click a compartment to fill it with slots for {type} standing on edge. Click again to remove them.', { type: tool })
           : t('Click a compartment to fill it with holders for {type} standing upright. Click again to remove them.', { type: tool });
@@ -835,7 +881,7 @@ const viewGridfinity = (() => {
         } }, t('Remove the filling')));
     }
     function draw() {
-      [nx, ny, hi, rows, pieces, narrow, scoop, lip].forEach((c) => c.sync());
+      [nx, ny, hi, rows, pieces, narrow, scoop, honey, lip].forEach((c) => c.sync());
       nameIn.value = name;
       undo.disabled = !past.length; redo.disabled = !future.length;
       const w = width() * CELL - 0.5 + 0.2 * (S.join[0] + S.join[1]), d = S.ny * CELL - 0.5 + 0.2 * (S.join[2] + S.join[3]);

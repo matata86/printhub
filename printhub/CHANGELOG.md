@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.11.0
+- Boxes: honeycomb holes in the walls and dividers you pick, or everywhere. Walls of filled compartments stay solid, a joined side has none.
+
 ## 0.10.0
 - Boxes: heights of 3, 6, 9 … 33 units (up to 235 mm with the lip) instead of 2 to 6. Saved boxes with other heights keep them.
 

@@ -5,6 +5,7 @@ height = 3;            // units of 7 mm
 rows = [[1, [1]]];     // rows front to back: [[depth, [widths left to right], [filling per compartment]], ...]; depths and widths are ratios, the last list is optional
                        // filling: "" = none, "AA" = battery, [[shape, x, y, width, length, depth, angle], ...] = solid block with holes, in mm from the front left corner of area()
 open = [];             // removed parts of dividers [[r, i, k], ...]: between compartment i of row r and compartment k of row r+1; fillings of merged compartments belong to the front one
+hex = [];              // honeycomb holes [walls [left, right, front, back] as 0/1, vertical dividers [[r, i]] left of compartment i, dividers behind a row [[r, i, k]] like open]
 narrow = false;        // true = the rightmost column is 39.5 mm instead of 42 (drawers that are not a multiple of 42)
 scoop = 8;             // radius of the scoop at the front of a compartment, 0 = none
 t = 1.2;               // outer wall
@@ -211,6 +212,30 @@ module hollow() difference() {
     }
     sides() side_ends() translate([-5, 0, 0]) cube([6, wo + 3, zp]);   // post for the wedge
 }
+// Honeycomb: whole hexagons only, pointed top so that there are no flat ceilings; [opening across flats, web] grows with the height
+hs = height < 6 ? [4, 2] : height < 12 ? [10, 3] : height < 18 ? [18, 4] : [25, 4];   // large holes print faster
+hz0 = zf + (sc > 0 ? sc + 2 : 3); hz1 = zp - 3;          // solid above the floor and the scoop, and below the lip
+module honey(u0, u1) { s = min(hs[0], u1 - u0, (hz1 - hz0)*sqrt(3)/2); // smaller in a narrow wall, rather than none
+    r = s/sqrt(3); p = s + hs[1]; q = p*sqrt(3)/2;
+    n = s < 4 ? 0 : floor((u1 - u0 - s)/p + 0.001) + 1; m = s < 4 ? 0 : floor((hz1 - hz0 - 2*r)/q + 0.001) + 1;
+    for (j = [0:1:m-1], i = [0:1:n - 1 - (j % 2)]) translate([(u0 + u1)/2 + (i - (n - 1 - (j % 2))/2)*p, (hz0 + hz1)/2 + (j - (m - 1)/2)*q]) rotate(30) circle(r = r, $fn = 6);
+}
+module across_y(y0, y1) translate([0, y1, 0]) rotate([90, 0, 0]) linear_extrude(y1 - y0) children();   // wall in the xz plane
+module across_x(x0, x1) translate([x0, 0, 0]) rotate([90, 0, 90]) linear_extrude(x1 - x0) children();  // wall in the yz plane
+// a filled compartment (and those merged into it) keeps its walls
+function full(r, i) = solid(r, i) || !is_undef(battery(r, i));
+function filled(r, i) = len([for (q = [0:r], c = [0:len(rows[q][1])-1]) if (full(q, c)) for (s = stack(q, c)) if (s[0] == r && s[1] == i) 1]) > 0;
+module hex_cuts() if (len(hex) > 0) {
+    m = len(rows) - 1;
+    for (side = [0, 1]) if (hex[0][side] && !join[side]) for (j = [0:m]) if (!filled(j, side*(len(rows[j][1])-1)))
+        across_x(side ? xb - eps : -W/2 - 1, side ? W/2 + 1 : xa + eps) honey(max(py(j) + 2, ya + (F ? 9 : 4)), min(py(j+1) - tp - 2, yb - (B ? 9 : 4)));
+    for (side = [0, 1]) if (hex[0][2 + side] && !join[2 + side]) let (j = side*m) for (i = [0:len(rows[j][1])-1]) if (!filled(j, i))
+        across_y(side ? yb - eps : -D/2 - 1, side ? D/2 + 1 : ya + eps) honey(max(px(j, i) + 2, xa + (L ? 9 : 4)), min(px(j, i+1) - tp - 2, xb - (P ? 9 : 4)));
+    for (v = hex[1]) if (!filled(v[0], v[1]-1) && !filled(v[0], v[1]))
+        across_x(px(v[0], v[1]) - tp - eps, px(v[0], v[1]) + eps) honey(max(py(v[0]) + 2, ya + 4), min(py(v[0]+1) - tp - 2, yb - 4));
+    for (v = hex[2]) if (!filled(v[0], v[1]) && !filled(v[0]+1, v[2]))
+        across_y(py(v[0]+1) - tp - eps, py(v[0]+1) + eps) honey(max(px(v[0], v[1]), px(v[0]+1, v[2])) + 2, min(px(v[0], v[1]+1), px(v[0]+1, v[2]+1)) - tp - 2);
+}
 module box() {
     feet();
     difference() {
@@ -223,6 +248,7 @@ module box() {
         translate([cx, cy, 0]) layers(Wt, Dt, [[H - eps, 2.6], [H + 0.7, 1.9], [H + 2.5, 1.9], [H + 4.4, 0]]);
         joint_holes();
         foot_holes();
+        hex_cuts();
     }
 }
 module body() intersection() { box(); translate([-W, -D, 0]) cube([2*W, 2*D, H]); }

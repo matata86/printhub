@@ -32,6 +32,8 @@ Záložka **Krabičky** navrhne krabičky Gridfinity (mřížka 42 mm, výška p
 5. **Naslicovat tuto krabičku**, nebo přes **Přidat k tisku** nasbírej víc krabiček a naslicuj je jako jednu úlohu. Když jedna deska nestačí, vznikne jich víc.
 6. Na počítači můžeš místo slicování v Home Assistantu zvolit **Otevřít v Bambu Studiu**. Prohlížeč se zeptá, zda Studio spustit, a Studio upozorní na soubor z neznámého zdroje; potvrď obojí. Studio musí mít nainstalovaný síťový plugin a dosáhnout na adresu, na které máš Home Assistant otevřený. Odkaz na soubor platí 15 minut.
 
+**Voština** dělá do stěn a přepážek šestihranné díry: vyber nástroj a klikni na stěnu nebo přepážku, případně zapni **Voština všude**. Stěny vyplněných přihrádek zůstávají plné a napojovaná strana stěnu nemá.
+
 Náhled zvětšíš tlačítkem v jeho rohu; ve velkém náhledu krabičku otáčej tažením a přibližuj kolečkem nebo dvěma prsty.
 
 | Baterie | Celková výška s bateriemi | Nejnižší krabička |

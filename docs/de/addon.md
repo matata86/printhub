@@ -32,6 +32,8 @@ Der Reiter **Boxen** entwirft Gridfinity-Boxen (Raster 42 mm, Höhe in Schritten
 5. **Diese Box slicen**, oder sammle mit **Zum Druck hinzufügen** mehrere Boxen und slice sie als einen Auftrag. Reicht eine Platte nicht, entstehen mehrere.
 6. Am Computer kannst du statt des Slicens in Home Assistant **In Bambu Studio öffnen** wählen. Der Browser fragt, ob Studio gestartet werden soll, und Studio warnt vor einer Datei aus unbekannter Quelle; bestätige beides. Studio braucht das installierte Netzwerk-Plugin und muss die Adresse erreichen, unter der du Home Assistant geöffnet hast. Der Link zur Datei gilt 15 Minuten.
 
+**Wabenmuster** setzt sechseckige Löcher in Wände und Trennwände: Werkzeug wählen und auf eine Wand oder Trennwand klicken, oder **Waben überall** einschalten. Wände gefüllter Fächer bleiben massiv, eine verbundene Seite hat keine Wand.
+
 Mit der Schaltfläche in der Ecke der Vorschau vergrößerst du sie; in der großen Vorschau drehst du die Box durch Ziehen und zoomst mit dem Mausrad oder zwei Fingern.
 
 | Batterie | Gesamthöhe mit Batterien | Niedrigste Box |

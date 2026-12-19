@@ -517,6 +517,7 @@ dialog h3 { text-align: center; font-size: 1.2rem; margin-bottom: 12px; }
 .gf-plan .gf-half { stroke-width: .4; }
 .gf-plan .gf-wall { stroke: var(--text); stroke-width: 2.4; }
 .gf-plan .gf-edge { stroke: var(--muted); stroke-width: 3; stroke-linecap: round; }
+.gf-plan .gf-hex { stroke: var(--accent); stroke-width: 4.5; stroke-dasharray: 2 3; }
 .gf-plan .gf-ghost { stroke: var(--accent); stroke-width: 3; stroke-dasharray: 5 3; }
 .gf-clip { fill: var(--accent); }
 .gf-narrow { fill: var(--accent); opacity: .12; }

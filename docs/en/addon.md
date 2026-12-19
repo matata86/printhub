@@ -32,6 +32,8 @@ The **Boxes** tab draws Gridfinity boxes (42 mm grid, 7 mm height units, up to 6
 5. **Slice this box**, or collect more boxes with **Add to print** and slice them as one job. Several plates are made when one is not enough.
 6. On a computer you can choose **Open in Bambu Studio** instead of slicing in Home Assistant. The browser asks whether to start Studio, and Studio warns about a file from an unknown source; confirm both. Studio needs its network plugin installed and must be able to reach the address you opened Home Assistant on. The file link is valid for 15 minutes.
 
+**Honeycomb** puts hexagonal holes into walls and dividers: pick the tool and click a wall or a divider, or switch on **Honeycomb everywhere**. Walls of filled compartments stay solid and a joined side has no wall.
+
 The button in the corner of the preview enlarges it; in the large preview drag to rotate the box and zoom with the wheel or two fingers.
 
 | Battery | Total height with batteries | Lowest box |

@@ -35,6 +35,19 @@ class Check(unittest.TestCase):
         with self.assertRaises(g.GridError):
             g.check(None)
 
+    def test_hex(self):
+        box = {"nx": 2, "ny": 2, "height": 12, "narrow": False, "scoop": True, "lip": True, "join": [False, True, False, False],
+               "rows": [[1, [1, 1]], [1, [1]]]}
+        want = {"walls": [True, True, False, False], "x": [[0, 1], [0, 2], [5, 1]], "y": [[0, 1, 0], [1, 0, 0]]}
+        got = g.check({**box, "hex": want})
+        self.assertEqual(got["hex"], {"walls": [True, False, False, False], "x": [[0, 1]], "y": [[0, 1, 0]]})
+        self.assertEqual(g.check(got), got)
+        self.assertNotIn("hex", g.check({**box, "hex": {"walls": [False] * 4}}))
+        self.assertNotIn("hex", g.check(box))
+        for bad in ([1], {"walls": [1, 0, 0, 0]}, {"walls": [False] * 4, "x": [[0]]}):
+            with self.assertRaises(g.GridError):
+                g.check({**box, "hex": bad})
+
     def test_height(self):
         for n in (2, 4, 33):  # 2 and 4 are in boxes saved before the panel offered steps of 3
             self.assertEqual(g.check({**OK, "height": n})["height"], n)
