@@ -33,7 +33,7 @@ const GRID_I18N = {
     'Print the baseplates': 'Vytisknout desky',
     '{x} × {y} cells, {n} pieces and {c} connectors + 2 spare. Left over: {rx} × {ry} mm.': '{x} × {y} polí, {n} desek a {c} spojek + 2 náhradní. Zbytek: {rx} × {ry} mm.',
     'Baseplates for a shelf': 'Desky do police',
-    'Cut into pieces for the plate, joined from below by connectors. Printed from the filament of the box.': 'Rozdělené na kusy podle podložky tiskárny, zespodu je drží spojky. Tisknou se z filamentu krabičky.',
+    'Cut into pieces for the plate, joined from below by connectors.': 'Rozdělené na kusy podle podložky tiskárny, zespodu je drží spojky.',
     'solid edge': 'pevný okraj',
     'narrow cells (from 15 mm)': 'úzká řada (od 15 mm)',
     'Shelf width in mm': 'Šířka police v mm',
@@ -70,6 +70,7 @@ const GRID_I18N = {
     'Click a compartment to fill it with slots for {type} standing on edge. Click again to remove them.': 'Klikněte do přihrádky: vytvoří se v ní štěrbiny na {type} na hraně. Dalším kliknutím se zruší.',
     'CR2032 and 1632': 'CR2032 a 1632',
     'Plan of the box': 'Půdorys krabičky',
+    'front of the shelf': 'přední strana police',
     'front of the drawer': 'přední strana šuplíku',
     'Row {r}, compartment {c}: {what}': 'Řada {r}, přihrádka {c}: {what}',
     'Preview': 'Náhled',
@@ -95,13 +96,13 @@ const GRID_I18N = {
     'Load this filament into the AMS before you start the print.': 'Před spuštěním tisku vložte tento filament do AMS.',
     'The box and the lip must be printed from the same material.': 'Krabička a lem musí být ze stejného materiálu.',
     'This box': 'Tato krabička',
+    'Box': 'Krabička', 'What to make': 'Co vyrobit', 'Batteries': 'Baterie', 'Battery type': 'Typ baterie', 'Rows and compartments': 'Řady a přihrádky', 'Baseplate filament': 'Filament desek',
     'Name (optional)': 'Název (nepovinný)',
     'Pieces': 'Kusů',
     'Add to print': 'Přidat k tisku',
     'Saved as {name}.': 'Uloženo jako {name}.',
     'Added to the print list.': 'Přidáno k tisku.',
     'To print': 'K tisku',
-    'The list is empty, only the box above will be sliced.': 'Seznam je prázdný, naslicuje se jen rozdělaná krabička.',
     'Everything goes into one job, on several plates when needed.': 'Všechno půjde do jedné úlohy, podle potřeby na víc desek.',
     'Slice this box': 'Naslicovat tuto krabičku',
     'Slice the list ({n}×)': 'Naslicovat seznam ({n} ks)',
@@ -146,7 +147,7 @@ const GRID_I18N = {
     'Print the baseplates': 'Grundplatten drucken',
     '{x} × {y} cells, {n} pieces and {c} connectors + 2 spare. Left over: {rx} × {ry} mm.': '{x} × {y} Felder, {n} Platten und {c} Verbinder + 2 Ersatz. Rest: {rx} × {ry} mm.',
     'Baseplates for a shelf': 'Grundplatten für ein Regal',
-    'Cut into pieces for the plate, joined from below by connectors. Printed from the filament of the box.': 'In Stücke für die Druckplatte geteilt, von unten mit Verbindern zusammengehalten. Gedruckt aus dem Filament der Box.',
+    'Cut into pieces for the plate, joined from below by connectors.': 'In Stücke für die Druckplatte geteilt, von unten mit Verbindern zusammengehalten.',
     'solid edge': 'fester Rand',
     'narrow cells (from 15 mm)': 'schmale Reihe (ab 15 mm)',
     'Shelf width in mm': 'Regalbreite in mm',
@@ -183,6 +184,7 @@ const GRID_I18N = {
     'Click a compartment to fill it with slots for {type} standing on edge. Click again to remove them.': 'Klicke in ein Fach, um es mit Schlitzen für hochkant stehende {type} zu füllen. Ein weiterer Klick entfernt sie.',
     'CR2032 and 1632': 'CR2032 und 1632',
     'Plan of the box': 'Grundriss der Box',
+    'front of the shelf': 'Vorderseite des Regals',
     'front of the drawer': 'Vorderseite der Schublade',
     'Row {r}, compartment {c}: {what}': 'Reihe {r}, Fach {c}: {what}',
     'Preview': 'Vorschau',
@@ -208,13 +210,13 @@ const GRID_I18N = {
     'Load this filament into the AMS before you start the print.': 'Lege dieses Filament vor dem Druckstart ins AMS ein.',
     'The box and the lip must be printed from the same material.': 'Box und Rand müssen aus demselben Material gedruckt werden.',
     'This box': 'Diese Box',
+    'Box': 'Box', 'What to make': 'Was erstellen', 'Batteries': 'Batterien', 'Battery type': 'Batterietyp', 'Rows and compartments': 'Reihen und Fächer', 'Baseplate filament': 'Filament der Grundplatten',
     'Name (optional)': 'Name (optional)',
     'Pieces': 'Stück',
     'Add to print': 'Zum Druck hinzufügen',
     'Saved as {name}.': 'Gespeichert als {name}.',
     'Added to the print list.': 'Zur Druckliste hinzugefügt.',
     'To print': 'Zu drucken',
-    'The list is empty, only the box above will be sliced.': 'Die Liste ist leer, nur die aktuelle Box wird gesliced.',
     'Everything goes into one job, on several plates when needed.': 'Alles kommt in einen Auftrag, bei Bedarf auf mehrere Platten.',
     'Slice this box': 'Diese Box slicen',
     'Slice the list ({n}×)': 'Liste slicen ({n}×)',
@@ -248,7 +250,7 @@ const viewGridfinity = (() => {
   let S = { nx: 3, ny: 2, height: 3, narrow: false, narrow_y: false, scoop: false, lip: true, join: [false, false, false, false],
     hw: [false, false, false, false], // honeycomb holes: hw = outer walls, hx = vertical dividers of a row, hy = the divider behind it
     rows: [{ d: 1, x: [1, 2], b: ['', '', ''], o: [] }, { d: 1, x: [], b: [''], o: [] }] };
-  let name = '', count = 1, tool = '', sel = null, // sel = [row, compartment, hole or -1] of the edited block
+  let mode = stored('mode', 'box'), battery = 'AA', name = '', count = 1, tool = '', sel = null, // sel = [row, compartment, hole or -1] of the edited block
     list = stored('list', []), slots = stored('slots', [null, null]);
   let past = [], future = [], now = ''; // undo and redo: JSON of [S, name] after every change
   const snap = () => JSON.stringify([S, name]);
@@ -716,6 +718,12 @@ const viewGridfinity = (() => {
     el.sync = (off) => { box.checked = get(); box.disabled = !!off; };
     return el;
   }
+  function fold(ic, title, ...body) { // closed card, its header shows what is set inside
+    const sum = h('span', { class: 'gf-sum' });
+    const el = h('details', { class: 'card gf-fold' }, h('summary', null, h('h3', null, icon(ic), title), sum, icon('chevron', 's')), h('div', { class: 'stack' }, body));
+    el.sum = (...kids) => put(sum, ...kids);
+    return el;
+  }
   const head = (ic, title, n) => h('div', { class: 'card-head' }, h('h3', null, icon(ic), title), n ? h('span', { class: 'count', text: String(n) }) : null);
 
   return () => {
@@ -740,6 +748,7 @@ const viewGridfinity = (() => {
     const undo = h('button', { type: 'button', class: 'icon-btn tonal', 'aria-label': t('Undo'), title: `${t('Undo')} (Ctrl+Z)`, onclick: () => travel(past, future) }, icon('undo'));
     const redo = h('button', { type: 'button', class: 'icon-btn tonal', 'aria-label': t('Redo'), title: `${t('Redo')} (Ctrl+Y)`, onclick: () => travel(future, past) }, icon('redo'));
     const keys = (e) => {
+      if (mode !== 'box') return;
       const k = e.key.toLowerCase(), at = e.target;
       if (!(e.ctrlKey || e.metaKey) || e.altKey || (k !== 'z' && k !== 'y') || document.querySelector('dialog[open]')) return;
       if (at.matches && at.matches('input') && (at.type === 'number' ? at.value !== at.defaultValue : ['text', 'search'].includes(at.type))) return; // the field undoes its own typing
@@ -749,6 +758,7 @@ const viewGridfinity = (() => {
     document.addEventListener('keydown', keys);
     cleanup.push(() => document.removeEventListener('keydown', keys));
     const tools = h('div', { class: 'chips', style: 'flex-wrap:wrap', role: 'group', 'aria-label': t('What a click on the plan does') });
+    const types = h('div', { class: 'chips', style: 'flex-wrap:wrap', role: 'group', 'aria-label': t('Battery type') });
     const hint = h('p', { class: 'muted small' });
     const plan = svgEl('svg', { class: 'gf-plan', role: 'group', 'aria-label': t('Plan of the box') });
     const block = h('div', { class: 'stack', hidden: true });
@@ -817,7 +827,7 @@ const viewGridfinity = (() => {
       link.click();
       toast(t('Bambu Studio is opening. Confirm that you trust the file.'));
     }).finally(buttons) }, icon('external'), t('Open in Bambu Studio'));
-    const saved = h('div', { class: 'stack' });
+    const saved = h('div', { class: 'stack' }), clashNote = h('div', { role: 'alert' });
 
     // baseplates for a shelf: the add-on cuts it into pieces, the panel only draws them
     const shelf = { width: 800, depth: 400, x: ['edge', 'right'], y: ['edge', 'back'], mount: '', ...stored('shelf', {}) };
@@ -863,7 +873,7 @@ const viewGridfinity = (() => {
       // a box for a narrow cell has the same measure as the cell
       const make = (key, text, set) => {
         const size = layout.pieces.flatMap((p) => p[key]).find((v) => v < 42);
-        return size ? h('button', { type: 'button', class: 'btn tonal', onclick: () => { set(size === NARROW ? true : size); name = ''; changed(); view.scrollIntoView(); } }, t(text, { mm: mm(size) })) : null;
+        return size ? h('button', { type: 'button', class: 'btn tonal', onclick: () => { set(size === NARROW ? true : size); name = ''; setMode('box'); changed(); view.scrollIntoView(); } }, t(text, { mm: mm(size) })) : null;
       };
       put(shelfNarrow, make('cols', 'Box for the narrow column ({mm} mm)', (v) => setWidth(S.nx, v)), make('rows', 'Box for the narrow row ({mm} mm)', (v) => setDepth(S.ny, v)));
     }
@@ -874,31 +884,43 @@ const viewGridfinity = (() => {
     const choose = (text, value, options, set) => h('label', { class: 'gf-field' }, h('span', { class: 'small', text }),
       h('select', { class: 'gf-select', onchange: (e) => { set(e.target.value); drawShelf(); } }, options.map(([v, o]) => h('option', { value: v, selected: v === value }, o))));
     const rest = [['edge', t('solid edge')], ['narrow', t('narrow cells (from 15 mm)')]];
-    const shelfCard = h('div', { class: 'card stack' }, head('layers', t('Baseplates for a shelf')),
-      h('p', { class: 'muted small', text: t('Cut into pieces for the plate, joined from below by connectors. Printed from the filament of the box.') }),
-      h('div', { class: 'gf-nums' }, size2('width', t('Shelf width in mm')), size2('depth', t('Shelf depth in mm'))),
-      h('div', { class: 'gf-nums' },
-        choose(t('Left over in width'), shelf.x[0], rest, (v) => { shelf.x[0] = v; }),
-        choose(t('on the side'), shelf.x[1], [['left', t('Left')], ['right', t('Right')]], (v) => { shelf.x[1] = v; }),
-        choose(t('Left over in depth'), shelf.y[0], rest, (v) => { shelf.y[0] = v; }),
-        choose(t('on the side'), shelf.y[1], [['front', t('Front')], ['back', t('Back side')]], (v) => { shelf.y[1] = v; }),
-        choose(t('Fixing'), shelf.mount, [['', t('just laid or tape')], ['screws', t('countersunk screws Ø3 (head up to 6 mm)')], ['magnets', t('6 × 2 magnets, metal shelf')]], (v) => { shelf.mount = v; })),
-      shelfPlan, shelfInfo, shelfNarrow, shelfPrint, shelfStudio);
-
-    put(view, page(pageHead('Gridfinity', t('Gridfinity boxes')), h('div', { class: 'gf' },
-      h('div', { class: 'stack' },
-        h('div', { class: 'card stack' }, h('div', { class: 'gf-nums' }, nx, ny, hi), h('div', { class: 'gf-top' }, size, h('div', { class: 'gf-undo' }, undo, redo)), tools, hint, problem, plan, h('p', { class: 'muted small gf-front', text: t('front of the drawer') }), block,
-          h('div', { class: 'gf-nums' }, rows), h('p', { class: 'muted small', text: t('Compartments in each row') }), perRow),
-        h('div', { class: 'stack' }, h('div', { class: 'card stack' }, head('box', t('Preview')),
-          gl ? [shown, big] : note('warn', 'alert', t('This browser cannot show the 3D preview.'))),
-        h('div', { class: 'card' }, head('layers', t('Shape')), narrow, narrowW, narrowY, narrowD, scoop, honey, lip),
-        h('div', { class: 'card stack' }, head('box', t('Labels')), h('p', { class: 'muted small', text: t('A card slides into the front wall, behind the front row onto a ledge on the divider. It is printed separately with the text in the second color.') }), labelList),
-        h('div', { class: 'card stack' }, head('link', t('Join another box')), joins, joinNote))),
-      h('div', { class: 'stack' },
-        h('div', { class: 'card' }, fils),
-        h('div', { class: 'card stack' }, head('box', t('This box')), h('div', { class: 'field box' }, nameIn), pieces, h('div', { class: 'actions' }, add, save)),
-        h('div', { class: 'card stack' }, queue, print, studio, opened),
-        h('div', { class: 'card stack' }, saved))), shelfCard));
+    const rowsFold = fold('layers', t('Rows and compartments'), h('div', { class: 'gf-nums' }, rows), h('p', { class: 'muted small', text: t('Compartments in each row') }), perRow);
+    const shapeFold = fold('box', t('Shape'), h('div', null, narrow, narrowW, narrowY, narrowD, scoop, honey, lip));
+    const labelFold = fold('bookmark', t('Labels'), h('p', { class: 'muted small', text: t('A card slides into the front wall, behind the front row onto a ledge on the divider. It is printed separately with the text in the second color.') }), labelList);
+    const joinFold = fold('link', t('Join another box'), joins, joinNote);
+    const filFold = fold('spool', t('Filaments'), fils);
+    const savedFold = fold('bookmark', t('Saved boxes'), saved);
+    const settings = h('div', { class: 'stack gf-set' }, rowsFold, shapeFold, labelFold, joinFold, filFold, savedFold);
+    const boxView = h('div', { class: 'gf' },
+      h('div', { class: 'card stack gf-a' }, h('div', { class: 'gf-nums' }, nx, ny, hi), h('div', { class: 'gf-top' }, size, h('div', { class: 'gf-undo' }, undo, redo)), tools, types, hint, problem, plan, h('p', { class: 'muted small gf-front', text: t('front of the drawer') }), block),
+      h('div', { class: 'card stack gf-b' }, gl ? [shown, big] : note('warn', 'alert', t('This browser cannot show the 3D preview.'))),
+      settings,
+      h('div', { class: 'card stack gf-d' }, head('box', t('This box')), h('div', { class: 'field box' }, nameIn), h('div', { class: 'gf-nums' }, pieces, add, save), queue, clashNote, print, studio, opened));
+    const shelfSet = h('div', { class: 'stack' },
+      h('div', { class: 'card stack' },
+        h('div', { class: 'gf-nums' }, size2('width', t('Shelf width in mm')), size2('depth', t('Shelf depth in mm'))),
+        h('div', { class: 'gf-nums' },
+          choose(t('Left over in width'), shelf.x[0], rest, (v) => { shelf.x[0] = v; }),
+          choose(t('on the side'), shelf.x[1], [['left', t('Left')], ['right', t('Right')]], (v) => { shelf.x[1] = v; })),
+        h('div', { class: 'gf-nums' },
+          choose(t('Left over in depth'), shelf.y[0], rest, (v) => { shelf.y[0] = v; }),
+          choose(t('on the side'), shelf.y[1], [['front', t('Front')], ['back', t('Back side')]], (v) => { shelf.y[1] = v; })),
+        choose(t('Fixing'), shelf.mount, [['', t('just laid or tape')], ['screws', t('countersunk screws Ø3 (head up to 6 mm)')], ['magnets', t('6 × 2 magnets, metal shelf')]], (v) => { shelf.mount = v; })));
+    const shelfView = h('div', { class: 'gf gf-two' },
+      h('div', { class: 'card stack' }, h('p', { class: 'muted small', text: t('Cut into pieces for the plate, joined from below by connectors.') }), shelfPlan, h('p', { class: 'muted small gf-front', text: t('front of the shelf') }), shelfInfo, shelfNarrow),
+      shelfSet);
+    const shelfGo = h('div', { class: 'card stack' }, shelfPrint, shelfStudio);
+    const modes = h('div', { class: 'gf-modes', role: 'group', 'aria-label': t('What to make') });
+    function setMode(v) {
+      mode = v;
+      store('mode', v);
+      put(modes, [['box', 'box', t('Box')], ['shelf', 'layers', t('Baseplates for a shelf')]].map(([k, ic, text]) => h('button', { type: 'button', class: k === v ? 'on' : '', 'aria-pressed': k === v ? 'true' : 'false', onclick: () => { setMode(k); modes.querySelector('.on').focus(); } }, icon(ic), text)));
+      boxView.hidden = v !== 'box';
+      shelfView.hidden = v === 'box';
+      if (v === 'box') savedFold.before(filFold); else shelfSet.append(filFold, shelfGo); // both use the same filaments
+      drawFilaments();
+    }
+    put(view, page(pageHead('Gridfinity', t('Gridfinity boxes')), modes, boxView, shelfView));
 
     const loaded = () => ((status && status.slots) || []).filter((s) => !s.empty && s.type);
     const color = (s) => safeColor(s.color) || '#808080';
@@ -942,8 +964,10 @@ const viewGridfinity = (() => {
             tile(out, t('Filament that is not in the AMS'), out ? cur.color : null, t('Other'), out ? cur.type : '…', () => { if (!out) set(which, { type: baseType(cur.type), color: color(cur) }); })),
           out ? other(which, title, cur, set) : null);
       };
-      put(fils, head('spool', t('Filaments')), choice(0, t('Box filament')), anyLip() ? choice(1, t('Lip and label text')) : null,
-      clash() ? note('err', 'alert', t('The box and the lip must be printed from the same material.')) : null);
+      const two = mode === 'box' && anyLip();
+      put(fils, choice(0, mode === 'box' ? t('Box filament') : t('Baseplate filament')), two ? choice(1, t('Lip and label text')) : null);
+      filFold.sum(filaments().slice(0, two ? 2 : 1).map((f) => [swatch(f.color), f.type]));
+      put(clashNote, clash() ? note('err', 'alert', t('The box and the lip must be printed from the same material.')) : null);
       const [a, b] = filaments().map((f) => f.color);
       if (gl) gl.colors([a, S.lip ? b : a, '#5AA9E6']);
       buttons();
@@ -956,25 +980,27 @@ const viewGridfinity = (() => {
     }
     function drawList() {
       store('list', list);
-      put(queue, head('clipboard', t('To print'), list.length),
+      queue.hidden = !list.length;
+      put(queue, h('b', { text: `${t('To print')} (${list.length})` }),
         list.map((b, i) => h('div', { class: 'gf-item' },
           h('button', { type: 'button', class: 'btn text', title: t('Open {name}', { name: label(b) }), onclick: () => { const { count: c, name: n, ...box } = b; open(box, n); changed(); window.scrollTo(0, 0); } }, label(b)),
           number(t('Pieces'), 1, 20, () => b.count, (v) => { b.count = v; store('list', list); buttons(); }),
           h('button', { type: 'button', class: 'icon-btn', 'aria-label': t('Remove {name}', { name: label(b) }), onclick: () => { list.splice(i, 1); drawList(); } }, icon('close')))),
-        h('p', { class: 'muted small', text: list.length ? t('Everything goes into one job, on several plates when needed.') : t('The list is empty, only the box above will be sliced.') }),
-        list.length ? h('button', { type: 'button', class: 'btn text', onclick: async () => {
+        h('p', { class: 'muted small', text: t('Everything goes into one job, on several plates when needed.') }),
+        h('button', { type: 'button', class: 'btn text', onclick: async () => {
           if (await confirmDialog(t('Clear the print list?'), [], t('Clear the list'), true)) { list = []; if (g === gen) drawList(); }
-        } }, t('Clear the list')) : null);
+        } }, t('Clear the list')));
       drawFilaments();
     }
     async function loadLibrary() {
       try { library = (await api('api/gridfinity/library')).boxes || {}; } catch (e) {
-        if (g === gen) put(saved, head('bookmark', t('Saved boxes')), note('err', 'alert', e.message));
+        if (g === gen) { put(saved, note('err', 'alert', e.message)); savedFold.open = true; }
         return;
       }
       if (g !== gen) return;
       const names = Object.keys(library);
-      put(saved, head('bookmark', t('Saved boxes'), names.length), names.length ? names.map((n) => h('div', { class: 'gf-item' },
+      savedFold.sum(names.length ? String(names.length) : '');
+      put(saved, names.length ? names.map((n) => h('div', { class: 'gf-item' },
         h('button', { type: 'button', class: 'btn text', title: t('Open {name}', { name: n }), onclick: () => { open(library[n], n); changed(); window.scrollTo(0, 0); } }, n),
         h('button', { type: 'button', class: 'icon-btn', 'aria-label': `${t('Delete')}: ${n}`, onclick: async () => {
           if (!(await confirmDialog(t('Delete the saved box?'), [n], t('Delete'), true))) return;
@@ -983,8 +1009,11 @@ const viewGridfinity = (() => {
     }
 
     function drawTools() {
-      put(tools, ['', HEX, SOLID, ...BATTERIES].map((b) => h('button', { type: 'button', class: 'chip' + (b === tool ? ' on' : ''), 'aria-pressed': b === tool ? 'true' : 'false',
-        onclick: () => { tool = b; drawTools(); drawPlan(plan); drawBlock(); } }, b === HEX ? t('Honeycomb') : b === SOLID ? t('Solid with holes') : b === 'CR2032' ? t('CR2032 and 1632') : b || t('Dividers'))));
+      const bat = BATTERIES.includes(tool);
+      const chip = (on, text, to) => h('button', { type: 'button', class: 'chip' + (on ? ' on' : ''), 'aria-pressed': on ? 'true' : 'false', onclick: () => { tool = to; if (BATTERIES.includes(to)) battery = to; drawTools(); drawPlan(plan); drawBlock(); } }, text);
+      put(tools, chip(!tool, t('Dividers'), ''), chip(tool === HEX, t('Honeycomb'), HEX), chip(tool === SOLID, t('Solid with holes'), SOLID), chip(bat, t('Batteries'), battery));
+      types.hidden = !bat;
+      put(types, BATTERIES.map((b) => chip(b === tool, b === 'CR2032' ? t('CR2032 and 1632') : b, b)));
       hint.textContent = !tool ? t('Click a grid line to add a divider. Click a divider to remove only that part of it, click the gap to put it back. Click an edge to open that side for joining.')
         : tool === HEX ? t('Click a wall or a divider to give it honeycomb holes, click again to make it solid. Walls of filled compartments stay solid.')
         : tool === SOLID ? t('Click a compartment to fill it with a solid block, then add holes to it below.')
@@ -1044,6 +1073,10 @@ const viewGridfinity = (() => {
       put(joins, [t('Left'), t('Right'), t('Front'), t('Back side')].map((s, i) => h('button', { type: 'button', class: 'chip' + (S.join[i] ? ' on' : ''),
         'aria-pressed': S.join[i] ? 'true' : 'false', disabled: !!((i === 1 && S.narrow) || (i === 3 && S.narrow_y)), onclick: () => { S.join[i] = !S.join[i]; changed(); } }, s)));
       joinNote.hidden = !S.join.some((v) => v);
+      rowsFold.sum(S.rows.map((r) => r.x.length + 1).join(' + '));
+      shapeFold.sum([S.narrow && t('Narrow right column'), S.narrow_y && t('Narrow back row'), S.scoop && t('Scoop'), allHex() && t('Honeycomb everywhere'), S.lip && t('Lip in another color')].filter(Boolean).join(', '));
+      labelFold.sum(String((data().labels || []).length || ''));
+      joinFold.sum([t('Left'), t('Right'), t('Front'), t('Back side')].filter((_, i) => S.join[i]).join(', '));
       narrowW.hidden = !S.narrow; narrowD.hidden = !S.narrow_y;
       const offered = labelable();
       put(labelList, offered.length ? offered.map(([r, i]) => h('label', { class: 'gf-field' },
@@ -1156,6 +1189,7 @@ const viewGridfinity = (() => {
     api('api/gridfinity/stock').then((r) => { if (g === gen && r.items.length) { stock = r.items; drawFilaments(); } }).catch(() => {}); // optional
 
     now = snap();
+    setMode(mode === 'shelf' ? 'shelf' : 'box');
     drawTools();
     if (gl && off) gl.mesh(off);
     draw();

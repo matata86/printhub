@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.12.1
+- Boxes: a tidier page. Boxes and shelf baseplates have their own view, battery types show only after you pick Batteries, and rows, shape, labels, joining, filaments and saved boxes are folded, with a summary in the header.
+
 ## 0.12.0
 - Boxes: label cards. Type a text for a compartment; the card slides into the front wall, or onto a ledge on the divider behind the front row, and is printed in two colors on its own plate.
 - Boxes: the narrow right column can be 15 to 41.5 mm wide, and there is a narrow back row for what is left at the back of a drawer or shelf. The shelf card offers a box with the measure of its narrow cells.
