@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.12.2
+- Fixed: prints sliced by PrintHub showed 0 g in ha-bambulab ("No such file or directory" in the Home Assistant log), so the filament use was unknown. The sent file is now cached under the name ha-bambulab expects.
+
 ## 0.12.1
 - Boxes: a tidier page. Boxes and shelf baseplates have their own view, battery types show only after you pick Batteries, and rows, shape, labels, joining, filaments and saved boxes are folded, with a summary in the header.
 

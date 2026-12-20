@@ -177,6 +177,8 @@ class JobTracker:
     """Follows one print job and returns grams used per stock item when it ends."""
 
     def __init__(self) -> None:
+        self.idle: tuple[dict[str, float], float] = ({}, 0.0)  # grams last seen outside a job
+        self.unweighed = False  # the job that just ended never got its grams
         self.reset()
 
     def reset(self) -> None:
@@ -189,6 +191,7 @@ class JobTracker:
         self.last_item: str | None = None
         self.slot: str | None = None  # slot active right now
         self.backups: dict[str, list[str]] = {}  # planned slot -> slots that took over when it ran out
+        self.stale: tuple[dict[str, float], float] | None = None  # the previous job's grams, still on the sensor at the start
 
     def update(
         self,
@@ -204,13 +207,18 @@ class JobTracker:
         slots maps slot name ('AMS 1 Tray 2', 'External Spool') to (item key, is active).
         stock is the grams on stock per item; it tells how much a slot that ran out had left.
         Returns {item key: grams} once, when a job ends; otherwise None.
+        After a job ends, unweighed tells that the printer gave no grams for it.
         """
         if status in PRINTING:
             if not self.active:
                 self.reset()
                 self.active = True
+                self.stale = self.idle
             self._observe(progress, total, weights, slots)
             return None
+        if status not in NO_INFO:
+            self.idle = (dict(weights), total or 0.0)
+            self.unweighed = False
         if not self.active or status in NO_INFO:
             return None
         # Job ended. Final values may arrive together with the status change.
@@ -219,6 +227,7 @@ class JobTracker:
         if total:
             self.total = total
         factor = 1.0 if status == "finish" else self.progress / 100
+        self.unweighed = not self.weights and not self.total and (status == "finish" or self.progress > 0)
         usage = self._usage(factor, stock or {})
         self.reset()
         return usage
@@ -239,6 +248,11 @@ class JobTracker:
             self.progress = progress
         if current:
             self.last_item = current
+        if total == 0 and not weights:
+            # The sensor was cleared for this job: what was read before that belongs to the previous one.
+            if self.stale == (self.weights, self.total):
+                self.weights, self.total = {}, 0.0
+            self.stale = None
         if weights:
             self.weights = dict(weights)
         if total:

@@ -407,6 +407,10 @@ class Jobs:
             pstate = await self.printer.state()  # the upload can take minutes; someone else may have started a print
             if pstate not in IDLE_STATES:
                 raise JobError(tr("The printer started other work in the meantime (state: {state}), print not started.", state=pstate))
+            serial = (await self.printer.entities()).serial
+            renamed = await asyncio.to_thread(self.printer.settle_cache, filepath, serial)
+            if renamed and job["source"] == "printer" and not job.get("sd"):
+                job["printer_file"] = f"{serial}/prints/cache/{renamed}"  # a repeated print must find the file
             await self.printer.start(filepath, job["plate"], opts["mapping"], opts["timelapse"], opts["bed_leveling"])
             if not await self.printer.wait_started(90):
                 raise JobError(tr("The printer did not start the print within 90 s. Check the printer and the Home Assistant log."))

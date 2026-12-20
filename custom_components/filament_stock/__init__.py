@@ -54,6 +54,11 @@ SHORTAGE_MESSAGE = {
     "de": ("Filament im AMS reicht eventuell nicht", "{item}: der Druck braucht {need:.0f} g, auf der Spule sind noch {loaded:.0f} g."),
     "en": ("Filament in the AMS may run out", "{item}: the print needs {need:.0f} g, the spool holds {loaded:.0f} g."),
 }
+UNWEIGHED_MESSAGE = {
+    "cs": ("Spotřeba tisku není známá", "{job}: tiskárna nedala gramy, ze skladu se nic neodečetlo. Uprav sklad ručně."),
+    "de": ("Verbrauch des Drucks unbekannt", "{job}: der Drucker hat keine Gramm gemeldet, vom Bestand wurde nichts abgezogen. Bitte den Bestand von Hand anpassen."),
+    "en": ("Filament use of the print is unknown", "{job}: the printer reported no grams, nothing was deducted. Adjust the stock by hand."),
+}
 SHORTAGE_EVENT = f"{DOMAIN}_shortage"
 SLOT_EVENT = f"{DOMAIN}_slot_set"  # a slot was set from an NFC tag or the set_slot action
 
@@ -370,6 +375,21 @@ class Stock:
             _LOGGER.info("Print ended, deducting %s (x%.2f waste)", usage, factor)
             for key, grams in usage.items():
                 self.set(key, self.items.get(key, 0.0) - grams * factor)
+        elif usage is not None and self.tracker.unweighed:
+            self.warn_unweighed()
+
+    @callback
+    def warn_unweighed(self) -> None:
+        """Tell the user that a print ended without grams, so nothing was deducted."""
+        state = self.hass.states.get(self.watch_entities.get("job", ""))
+        job = state.state if state else "?"
+        if job.startswith("auto_"):  # calibration jobs carry no grams
+            return
+        title, text = UNWEIGHED_MESSAGE.get(self.hass.config.language, UNWEIGHED_MESSAGE["en"])
+        _LOGGER.warning("Print %s ended without grams, nothing deducted", job)
+        persistent_notification.async_create(
+            self.hass, text.format(job=job), title, f"{DOMAIN}_unweighed_{self.entry.entry_id}"
+        )
 
     @callback
     def check_job(self, weights: dict[str, float], factor: float) -> None:

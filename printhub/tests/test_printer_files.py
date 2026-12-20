@@ -12,7 +12,7 @@ from aiohttp import web
 from aiohttp.test_utils import TestClient, TestServer
 
 from app import sdcard, threemf
-from app.printer import cache_filename, display_name
+from app.printer import Printer, cache_filename, display_name
 from app.server import create_app
 from tests.test_flow import SERIAL, MockHA
 from tests.test_server import make_cfg
@@ -190,6 +190,24 @@ class PrinterFiles(Env, unittest.IsolatedAsyncioTestCase):
             self.assertEqual((await self.client.get("/api/printer/file_thumb", params={"path": bad})).status, 400, bad)
         self.assertEqual((await self.client.get("/api/printer/file_thumb", params={"path": PATH})).status, 404)  # not an image
         self.assertEqual(self.mock.fetched, [THUMB, PATH])  # nothing else reached HA
+
+    async def test_settle_cache(self):
+        (self.tmp / "settle").mkdir()
+        printer = Printer(make_cfg(self.tmp / "settle"), None)
+        cache = printer.cache_dir(SERIAL)
+        cache.mkdir(parents=True)
+        (cache / "X.gcode.3mf").write_bytes(b"12345")
+        (cache / "X.gcode.png").write_bytes(b"png")
+        self.assertEqual(printer.settle_cache("cache/X.gcode.3mf", SERIAL), "5-X.gcode.3mf")
+        self.assertEqual(sorted(f.name for f in cache.iterdir()), ["5-X.gcode.3mf", "5-X.gcode.png"])
+        # already prefixed with its size: nothing to do
+        self.assertIsNone(printer.settle_cache("cache/5-X.gcode.3mf", SERIAL))
+        self.assertEqual(sorted(f.name for f in cache.iterdir()), ["5-X.gcode.3mf", "5-X.gcode.png"])
+        # missing file, path outside cache/
+        self.assertIsNone(printer.settle_cache("cache/missing.gcode.3mf", SERIAL))
+        (cache / "Y.gcode.3mf").write_bytes(b"1")
+        self.assertIsNone(printer.settle_cache("other/Y.gcode.3mf", SERIAL))
+        self.assertTrue((cache / "Y.gcode.3mf").exists())
 
     async def test_presliced_job_skips_slicer_and_prints_from_cache(self):
         r = await self.client.post("/api/jobs", json={"printer_file": PATH})

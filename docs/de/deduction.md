@@ -8,6 +8,8 @@ Ein Druck wird von den Druckerzuständen `prepare` / `running` / `pause` bis zu 
 
 Die Hauptquelle ist der Sensor `print_weight` des Druckers. Seine Attribute enthalten die Gramm pro Slot, zum Beispiel `AMS 1 Tray 2: 12.5` oder `External Spool: 4.8`. Jeder Slot wird anhand dessen, was während des Drucks darin war, einem Bestandseintrag zugeordnet, sodass ein mehrfarbiger Druck von jeder verwendeten Spule abzieht.
 
+Kommen für einen Auftrag keine Gramm an, wird nichts abgezogen und es erscheint eine dauerhafte Benachrichtigung „Verbrauch des Drucks unbekannt“. Die Gramm des vorherigen Auftrags, die noch auf dem Sensor stehen, werden nicht verwendet.
+
 Beim AMS-Auto-Refill (Filament-Backup) plant der Slicer die Gramm auf einen Slot, und der Drucker wechselt zu einem anderen Slot, wenn der erste leer läuft. Die Integration erkennt den Wechsel zu einem Slot, für den der Slicer nichts geplant hat. Dem leeren Slot wird abgezogen, was der Bestand noch dafür hatte (er endet also bei 0 g), und der Backup-Slot bekommt den Rest. Halte den Bestand einer fast leeren Spule direkt vor einem solchen Druck aktuell.
 
 ## Rückfall nach Fortschritt

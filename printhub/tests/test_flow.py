@@ -219,9 +219,11 @@ class Flow(unittest.IsolatedAsyncioTestCase):
                           call["vibration_cali"], call["layer_inspect"], call["use_ams"]),
                          (1, False, True, False, False, True, True))
         cache = self.tmp / "media/ha-bambulab" / SERIAL / "prints/cache"
-        stem = f"p2st-{jid}-drzak.gcode"
+        stem = f"{ensure['expected_size']}-p2st-{jid}-drzak.gcode"  # renamed to the name ha-bambulab looks for
         for suffix in (".3mf", ".slice_info.config", ".png"):
             self.assertTrue((cache / (stem + suffix)).exists(), suffix)
+        self.assertEqual(len((cache / (stem + ".3mf")).read_bytes()), ensure["expected_size"])
+        self.assertEqual([f.name for f in cache.glob("p2st-*")], [])  # nothing left without the size prefix
         # second print attempt is refused (idempotence / busy)
         r = await self.client.post(f"/api/jobs/{jid}/print", json={})
         self.assertEqual(r.status, 409)

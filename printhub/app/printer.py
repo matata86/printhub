@@ -212,6 +212,32 @@ class Printer:
                 (cache / f"{name}.gcode.png").write_bytes(threemf.read_limited(zf, png, threemf.MAX_PNG))
         return dest, dest.stat().st_size
 
+    def settle_cache(self, filepath: str, serial: str) -> str | None:
+        """Rename a cached 3MF (and its sidecars) to '<size>-<name>', the name ha-bambulab looks for.
+
+        ha-bambulab 3.0.x fails to migrate an unprefixed '*.gcode.3mf' itself (it looks for '*.3mf')
+        and then reports no grams for the print. Returns the new file name, None when nothing was renamed.
+        """
+        path = filepath.lstrip("/")
+        if not path.startswith("cache/"):
+            return None
+        src = self.cache_dir(serial) / path.rsplit("/", 1)[-1]
+        try:
+            if src.suffix != ".3mf" or not src.is_file():
+                return None
+            size = src.stat().st_size
+            if src.name.startswith(f"{size}-"):
+                return None
+            stem = src.name[:-len(".3mf")]
+            for ext in (".gcode", ".png", ".slice_info.config", ".3mf"):
+                part = src.with_name(stem + ext)
+                if part.is_file():
+                    part.replace(src.with_name(f"{size}-{stem}{ext}"))
+        except OSError as e:  # only the grams in Home Assistant depend on it, the print does not
+            log.warning("cannot rename the cached file: %s", e)
+            return None
+        return f"{size}-{src.name}"
+
     async def upload(self, filename: str, size: int) -> str:
         """ensure_cache_file (FTPS upload without starting a print). Returns the filepath for print_project_file."""
         serial = (await self.entities()).serial

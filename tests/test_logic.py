@@ -283,11 +283,34 @@ def test_swatch():
     assert "swatch" not in FACTS
 
 
-if __name__ == "__main__":
-    for name, fn in list(globals().items()):
-        if name.startswith("test_"):
-            fn()
-    print("ok")
+def test_previous_job_grams_are_not_deducted():
+    w = {"AMS 1 Tray 1": 100.0}
+    t = JobTracker()
+    t.update("idle", 100, 100.0, w, slots())
+    t.update("prepare", 0, 100.0, w, slots())  # the old value is still on the sensor
+    t.update("prepare", 0, 0.0, {}, slots())  # cleared for this job
+    t.update("running", 50, 0.0, {}, slots(1))
+    assert t.update("finish", 100, 0.0, {}, slots()) == {}
+    assert t.unweighed is True
+    # The printer gives the grams of the new job after the clearing.
+    t.update("idle", 100, 0.0, {}, slots())
+    t.update("prepare", 0, 0.0, w, slots())
+    t.update("prepare", 0, 0.0, {}, slots())
+    t.update("running", 10, 40.0, {"AMS 1 Tray 1": 40.0}, slots(1))
+    assert t.update("finish", 100, 0.0, {}, slots()) == {GREY: 40.0}
+    assert t.unweighed is False
+    # The same job printed again: the grams repeat, a later zero (reconnect) does not drop them.
+    t = JobTracker()
+    t.update("idle", 100, 100.0, w, slots())
+    t.update("prepare", 0, 100.0, w, slots())
+    t.update("prepare", 0, 0.0, {}, slots())
+    t.update("running", 10, 100.0, w, slots(1))
+    t.update("running", 50, 0.0, {}, slots(1))
+    assert t.update("finish", 100, 0.0, {}, slots()) == {GREY: 100.0}
+    # A tracker created in the middle of a print.
+    t = JobTracker()
+    t.update("running", 50, 100.0, w, slots(1))
+    assert t.update("finish", 100, 100.0, {}, slots()) == {GREY: 100.0}
 
 
 def test_recolor_slots():
@@ -302,3 +325,10 @@ def test_recolor_slots():
     assert slots_to_recolor(slots, "P1", {"P2": "P1"}, True) == ([("s2", "P1"), ("s3", "P2")], ["s1"])
     # a built-in profile is never recoloured
     assert slots_to_recolor(slots, "GFG99_FFFFFF", {}, False) == ([], [])
+
+
+if __name__ == "__main__":
+    for name, fn in list(globals().items()):
+        if name.startswith("test_"):
+            fn()
+    print("ok")
