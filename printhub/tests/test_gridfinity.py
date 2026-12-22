@@ -177,6 +177,10 @@ class Project(unittest.TestCase):
             self.assertTrue(a[1] >= 1 and a[2] >= 1 and a[3] <= 255 and a[4] <= 255, a)
             for b in rects[:i]:
                 self.assertTrue(a[0] != b[0] or a[1] >= b[3] + 2.9 or b[1] >= a[3] + 2.9 or a[2] >= b[4] + 2.9 or b[2] >= a[4] + 2.9)
+        for p in {r[0] for r in rects}:  # in the middle of the plate
+            for k in (1, 2):
+                self.assertAlmostEqual(min(r[k] for r in rects if r[0] == p) + max(r[k + 2] for r in rects if r[0] == p), g.BED)
+        self.assertEqual([round(v, 6) for v in g.pack([(100, 40)])[0]], [0, 78, 108])
         with self.assertRaises(g.GridError):
             g.pack([(253, 10)])
 
@@ -190,7 +194,7 @@ class Project(unittest.TestCase):
             self.assertEqual(threemf.count_plates(f), 3)
             self.assertEqual(threemf.plate_objects(f, 1)[0], 'a"&')
             with zipfile.ZipFile(f) as z:
-                self.assertIn('objectid="3" transform="1 0 0 0 1 0 0 0 1 309.0000 1.8000 0.0000"', z.read("3D/3dmodel.model").decode())
+                self.assertIn('objectid="3" transform="1 0 0 0 1 0 0 0 1 310.2000 3.0000 0.0000"', z.read("3D/3dmodel.model").decode())
 
     def test_plate_type(self):  # the slicer's default Cool Plate refuses PETG
         self.assertEqual(g.profiles({"filaments": FILS})["process"]["curr_bed_type"], "Textured PEI Plate")

@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.13.1
+- Gridfinity: the parts are placed in the middle of the build plate instead of its front left corner.
+
 ## 0.13.0
 - Boxes: cut-outs for your hand. Pick Cut-out, set the depth (a quarter to all the way to the floor) and the width, and click the front edge or a divider between rows.
 - Boxes: label cards now sit at the back of the compartment, so the back rows stay readable. Choose lying (read from above, for a drawer) or upright (read from the front, for a shelf). A box printed earlier keeps its old place for the card, the cards fit both.

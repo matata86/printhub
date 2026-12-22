@@ -520,7 +520,7 @@ def card() -> tuple:
 
 
 def pack(sizes: list[tuple]) -> list[tuple]:
-    """Shelf packing of (w, d) rectangles: [(plate, x, y)] of their lower left corners, in input order."""
+    """Shelf packing of (w, d) rectangles, each plate centered: [(plate, x, y)] of their lower left corners, in input order."""
     out = [None] * len(sizes)
     room = BED - 2 * MARGIN + 1e-6
     shelves = []  # [plate, y, depth, used width]
@@ -539,6 +539,11 @@ def pack(sizes: list[tuple]) -> list[tuple]:
             shelves.append(shelf)
         out[i] = (shelf[0], MARGIN + shelf[3], MARGIN + shelf[1])
         shelf[3] += w + GAP
+    for p in range(len(used)):
+        some = [i for i, s in enumerate(out) if s[0] == p]
+        dx, dy = ((BED - MARGIN - max(out[i][k + 1] + sizes[i][k] for i in some)) / 2 for k in (0, 1))
+        for i in some:
+            out[i] = (p, out[i][1] + dx, out[i][2] + dy)
     return out
 
 
