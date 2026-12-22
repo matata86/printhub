@@ -34,7 +34,7 @@ Záložka **Krabičky** navrhne krabičky Gridfinity (mřížka 42 mm, výška p
 
 **Voština** dělá do stěn a přepážek šestihranné díry: vyber nástroj a klikni na stěnu nebo přepážku, případně zapni **Voština všude**. Stěny vyplněných přihrádek zůstávají plné a napojovaná strana stěnu nemá.
 
-**Desky do police**: přepni na ně nahoře na stránce, zadej šířku a hloubku police, vyber, na kterou stranu půjde zbytek a jestli to bude pevný okraj nebo úzká řada (od 15 mm), a uchycení: jen položené nebo na pásce, zápustné vruty Ø3 (hlava do 6 mm), nebo magnety 6 × 2 pro kovovou polici. Doplněk polici rozdělí na desky, které se vejdou na podložku, a přidá spojky, které je drží zespodu. Vruty a magnety jsou ve čtyřech rozích mřížky každé desky; deska široká jedno pole je nemá. Krabičky do úzkých řad nakreslíš přepínači **Úzký pravý sloupec** a **Úzká zadní řada**; karta police k tomu nabídne tlačítko s přesným rozměrem. Zbytek police vlevo nebo vpředu krabičky neobrátí (úzký sloupec je vždy vpravo, řada vzadu).
+**Desky do police**: přepni na ně nahoře na stránce, zadej šířku a hloubku police, vyber, na kterou stranu půjde zbytek (nebo napůl na obě strany, mřížka pak sedí uprostřed) a jestli to bude pevný okraj nebo úzká řada (od 15 mm), a uchycení: jen položené nebo na pásce, zápustné vruty Ø3 (hlava do 6 mm), nebo magnety 6 × 2 pro kovovou polici. Doplněk polici rozdělí na desky, které se vejdou na podložku, a přidá spojky dlouhé 30 mm, které je drží zespodu na každé hranici polí. Desky a spojky tiskni ze stejné verze. Vruty a magnety jsou ve čtyřech rozích mřížky každé desky; deska široká jedno pole je nemá. Krabičky do úzkých řad nakreslíš přepínači **Úzký pravý sloupec** a **Úzká zadní řada**; karta police k tomu nabídne tlačítko s přesným rozměrem. Zbytek police vlevo nebo vpředu krabičky neobrátí (úzký sloupec je vždy vpravo, řada vzadu).
 
 Náhled zvětšíš tlačítkem v jeho rohu; ve velkém náhledu krabičku otáčej tažením a přibližuj kolečkem nebo dvěma prsty.
 
@@ -48,9 +48,11 @@ Náhled zvětšíš tlačítkem v jeho rohu; ve velkém náhledu krabičku otá�
 | CR2032, CR1632 | 25,8 mm | 3 jednotky |
 | LR44 | 17,4 mm | 3 jednotky |
 
-Krabička delší než 6 polí se skládá ze dvou a více kusů: v části **Napojit další krabičku** otevři strany, které k sobě patří. Sponky a klínky se k tisku přidají samy. **Úzký pravý sloupec** a **Úzká zadní řada** zúží poslední sloupec nebo zadní řadu na 15 až 41,9 mm (výchozí 39,5 mm) pro šuplík nebo polici, jejichž rozměr není násobkem 42 mm.
+Krabička delší než 6 polí se skládá ze dvou a více kusů: v části **Napojit další krabičku** otevři strany, které k sobě patří. Sponky do dna a dva klíny (jeden do každého rohu, dlouhé na celou výšku) se k tisku přidají samy. **Úzký pravý sloupec** a **Úzká zadní řada** zúží poslední sloupec nebo zadní řadu na 15 až 41,9 mm (výchozí 39,5 mm) pro šuplík nebo polici, jejichž rozměr není násobkem 42 mm.
 
-**Cedulky**: v části **Cedulky** napiš text (nejvýš 24 znaků) k prázdné přihrádce široké aspoň 40 mm, u krabičky vysoké aspoň 3. U přední řady se kartička 36 × 12 mm zasune shora do přední stěny, u dalších řad zezadu na poličku na přepážce a čte se shora. Kartičky se tisknou zvlášť na své podložce ve dvou barvách (text má barvu lemu).
+**Cedulky**: v části **Cedulky** napiš text (nejvýš 24 znaků) k prázdné přihrádce široké aspoň 39 mm, u krabičky vysoké aspoň 3. Kartička 36 × 12 mm sedí vzadu v přihrádce, takže je vidět i ve druhé řadě. **Naležato** se zasune zepředu na poličku a čte se shora (šuplík), **nastojato** se zasune shora do kapsy a čte se zepředu (police). Za přihrádkou musí být stěna; je-li v ní výřez, cedulka se posune pod něj. Kartičky se tisknou zvlášť na své podložce ve dvou barvách (text má barvu lemu).
+
+**Výřez pro ruku**: vyber nástroj **Výřez**, nastav hloubku (¼ až ke dnu) a šířku a klikni na přední okraj nebo na přepážku mezi řadami. Druhý klik se stejným nastavením stěnu vrátí. Stěna musí být široká aspoň 28 mm.
 
 ## Požadavky
 

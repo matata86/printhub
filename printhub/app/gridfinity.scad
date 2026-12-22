@@ -8,7 +8,9 @@ open = [];             // removed parts of dividers [[r, i, k], ...]: between co
 hex = [];              // honeycomb holes [walls [left, right, front, back] as 0/1, vertical dividers [[r, i]] left of compartment i, dividers behind a row [[r, i, k]] like open]
 narrow = false;        // true = the rightmost column is 39.5 mm instead of 42 (drawers that are not a multiple of 42), a number = its width 15..41.9
 narrow_y = false;      // the same for the back row
-labels = [];           // pockets for label cards [[row, compartment]]: front row in the outer wall, others on the divider in front, read from above
+labels = [];           // places for label cards [[row, compartment]] at the back of the compartment, below its upper edge
+stand = false;         // label cards: false = lying on a ledge, read from above (drawer), true = upright, read from the front (shelf)
+cuts = [];             // hand openings [[r, i, k, depth in % (100 = down to the floor), width in %]]: in the divider like open, r = -1: in the front wall at compartment k of the front row
 scoop = 8;             // radius of the scoop at the front of a compartment, 0 = none
 t = 1.2;               // outer wall
 tp = 1.2;              // divider
@@ -16,6 +18,7 @@ gap = 0.5;             // how much smaller than its grid cells the box is (calib
 narrow_column = 39.5;
 join = [0, 0, 0, 0];   // sides to join to another box [left, right, front, back]: no wall there, clips in the floor + wedges in the corners
 jc = 0.05;             // joint clearance per side (calibration knob: loose = less, cannot be pushed in = more)
+jl = 0.1;              // the same for wedges longer than 40 mm, they rub along their whole length
 bc = 0.6;              // how much larger than the battery its hole is (calibration knob)
 part = "";             // "body" / "lip" = below / above the stacking plane (lip in another color), "clip" / "wedge" = joint parts, "cells" = the batteries (for checks)
 preview = [];          // [body color, lip color]: colored box with batteries
@@ -71,7 +74,7 @@ function axes_x(r) = [for (i = [1:1:len(rows[r][1])-1]) px(r, i) - tp/2];
 
 // wedge (vertical bow tie) in the corner at the joint, from the floor to the divider height; 4.6 mm from the outer edge so that it passes under the lip
 wo = 4.6; wl = 3.5;
-wh = min(14, floor((zp - zf)*5)/5 - 0.2);
+wh = floor((zp - zf)*5)/5 - 0.2;   // one piece per corner
 module bowtie(o) polygon([[0, .9+o], [wl+o, 1.8+o], [wl+o, -1.8-o], [0, -.9-o], [-wl-o, -1.8-o], [-wl-o, 1.8+o]]);
 // clip: 1 mm plate in the floor plane, legs go down into the feet of the boxes
 cw = 8;
@@ -89,7 +92,7 @@ module sides() {
 }
 module side_ends() for (k = [0, 1]) if ($ends[k]) mirror([0, k, 0]) translate([0, -$d/2, 0]) children();
 module joint_holes() sides() {
-    side_ends() translate([0, wo, zf]) linear_extrude(H) bowtie(jc);
+    side_ends() translate([0, wo, zf]) linear_extrude(H) bowtie(wh > 40 ? jl : jc);
     for (p = $cells, q = p[1] < 36 ? [p[1]/2] : [14, p[1] - 14]) { // 14 mm from the grid lines: clear of corners and of dividers at half cells; one clip in a narrow cell
         y = p[0] + q;
         if (len([for (a = $axes) if (abs(a - y) < cw/2 + tp/2 + .4) 1]) == 0) translate([0, y, 0]) clip(jc, .15);
@@ -194,23 +197,45 @@ module all_cells() each_battery() at_spots($r, $i) cell($b, 0);
 each_battery() echo(str("BATTERY ", $r, " ", $i, " ", $b[0], " ", len(spots($r, $i)), " ",
     ceil((coin($b) ? zf + $b[3]*.55 + 1 : floor_z($b) + 11)/7), " ", floor_z($b) + $b[3]));
 
-// Label cards 36 x 12 x 0.8 slide into a 1.1 mm slot. Front row: in a thickened outer wall, from above, the face is open over the text.
-// Other rows: a ledge behind the divider (45 degrees underneath), the card slides in from the back and is read from above.
-ls = 36.5; lb = 39;                              // slot and boss width
-lz = H - 14;                                     // bottom of the front card
-function lx(r, i) = (px(r, i) + px(r, i+1) - tp)/2;
+// Hand openings, open upwards: [r, i, k, depth in %, width in %]
+cr = 3;                                          // rounding of the upper corners
+function cut_z(v) = zp - (zp - zf)*v[3]/100;
+function cut_x(v) = let (f = v[0] < 0, a = f ? px(0, v[2]) : max(px(v[0], v[1]), px(v[0]+1, v[2])), b = (f ? px(0, v[2]+1) : min(px(v[0], v[1]+1), px(v[0]+1, v[2]+1))) - tp,
+        l = a + 4 + cr + (f && v[2] == 0 && L ? 5 : 0), h = b - 4 - cr - (f && v[2] == len(rows[0][1])-1 && P ? 5 : 0),   // clear of the box corners and of the wedge posts
+        w = min(h - l, max(14, (h - l)*v[4]/100))) [(l + h - w)/2, (l + h + w)/2];
+module cut_shape(v) { x = cut_x(v); z = cut_z(v); zt = v[0] < 0 ? H + lip : zp; c = min(cr, (zt - z)/2); q = min(8, (zt - z)/2, (x[1] - x[0])/2 - eps);
+    hull() { for (a = [x[0] + q, x[1] - q]) translate([a, z + q]) circle(r = q); translate([x[0], zt - eps]) square([x[1] - x[0], 20]); }
+    for (m = [0, 1]) translate([x[m], zt - c]) mirror([1 - m, 0]) difference() { translate([-eps, 0]) square([c + eps, 20]); translate([c, 0]) circle(r = c); }
+}
+module cut_outs() for (v = cuts) let (f = v[0] < 0, y = f ? ya : py(v[0]+1), d = filled(v[0]+1, v[2]) ? eps : max(sc, 1) + 1) {
+    across_y(f ? -D/2 - 1 : y - tp - eps, y + d) cut_shape(v);
+    if (f) intersection() { across_y(-D/2 - 1, y + 2) cut_shape(v); translate([-W, -D, H - 1.5]) cube([2*W, 2*D, 20]); }   // the overhang of the lip in front of a filling
+}
+
+// Label cards 36 x 12 x 0.8 slide into a 1.1 mm slot at the back of a compartment: onto a ledge (45 degrees underneath, read from above, the card goes in from the front)
+// or, with stand, into an upright pocket (read from the front, the card goes in from above). A hand opening in the wall behind moves them below it.
+ls = 36.5;                                       // slot width
+function last(r) = r == len(rows) - 1;
+function lx0(r, i) = px(r, i) + (i == 0 && L ? 5 : 0);            // clear of the wedge posts
+function lx1(r, i) = px(r, i+1) - tp - (i == len(rows[r][1])-1 && P ? 5 : 0);
+function lx(r, i) = (lx0(r, i) + lx1(r, i))/2;
+function lb(r, i) = let (w = lx1(r, i) - lx0(r, i)) w < 43 ? w + 2*eps : 39;   // up to the walls when they are near
+function lt(r, i) = min([zp, for (v = cuts) if (v[0] == r && v[1] == i) cut_z(v)]);
+function lw(r) = last(r) ? yb : py(r+1) - tp;    // the wall behind
+function ly(r) = last(r) ? D/2 - 2.7 : lw(r);    // back of the slot, in front of the lip overhang
+function lh(r) = (stand ? 13.2 + 1.9 : 2.9 + 12.4) + lw(r) - ly(r);   // height at the wall
 module box_at(x, w, y0, y1, z0, z1) translate([x - w/2, y0, z0]) cube([w, y1 - y0, z1 - z0]);
-module label_boss() for (l = labels) let (r = l[0], x = lx(r, l[1]), y = py(r))
-    if (r == 0) box_at(x, lb, -D/2 + t - eps, -D/2 + 3, zf - eps, zp);
-    else intersection() {
-        translate([x - lb/2, 0, 0]) rotate([90, 0, 90]) linear_extrude(lb) polygon([[y - eps, zp], [y + 12.4, zp], [y + 12.4, zp - 2.9], [y - eps, zp - 15.3]]);
-        box_at(x, lb, y - 1, y + 13, zf - eps, zp);
+module label_boss() for (l = labels) let (r = l[0], x = lx(r, l[1]), w = lb(r, l[1]), y = ly(r), z = lt(r, l[1]), d = stand ? 1.9 : 12.4, e = stand ? 13.2 : 2.9)
+    intersection() {
+        across_x(x - w/2, x + w/2) polygon([[lw(r) + eps, z], [y - d, z], [y - d, z - e], [lw(r) + eps, z - lh(r) - eps]]);
+        box_at(x, w + 1, -D, D, zf - eps, H);
     }
-module label_slots() for (l = labels) let (r = l[0], x = lx(r, l[1]), y = py(r))
-    if (r == 0) { box_at(x, ls, -D/2 + .8, -D/2 + 1.9, lz, H + 10); box_at(x, 32, -D/2 - 1, -D/2 + .8 + eps, lz + 1, H + 10); }
-    else { box_at(x, ls, y, y + 14, zp - 1.9, zp - .8); box_at(x, 32, y, y + 14, zp - .8 - eps, zp + eps); }
-module label_keep() for (l = labels) let (r = l[0], x = lx(r, l[1]))
-    box_at(x, lb, r == 0 ? -D/2 - 2 : py(r) - tp - 1, r == 0 ? -D/2 + 4 : py(r) + 13, 0, H + 10);
+module label_slots() for (l = labels) let (r = l[0], x = lx(r, l[1]), y = ly(r), z = lt(r, l[1]))
+    if (stand) { box_at(x, ls, y - 1.1, y, z - 12.2, z + 20); box_at(x, 32, y - 3, y - 1.1 + eps, z - 11.2, z + 20); }
+    else { box_at(x, ls, y - 14, y, z - 1.9, z - .8); box_at(x, 32, y - 14, y, z - .8 - eps, z + eps); }
+// parts of a wall without honeycomb holes [x from, to, everything above z]: wall behind compartment i of row r, in front of k of the next one
+function solid_at(r, i, k) = concat([for (l = labels) if (l[0] == r && l[1] == i) [lx(r, i) - lb(r, i)/2, lx(r, i) + lb(r, i)/2, lt(r, i) - lh(r)]],
+    [for (v = cuts) if (v[0] == r && v[1] == i && v[2] == k) let (x = cut_x(v)) [x[0], x[1], cut_z(v)]]);
 module hollow() union() { difference() {
     translate([cx, cy, 0]) layers(Wt, Dt, [[zf, t], [H - (2.6 - t), t], [H, 2.6]]);
     for (j = [0:len(rows)-1]) {
@@ -240,10 +265,11 @@ module hollow() union() { difference() {
 // Honeycomb: whole hexagons only, pointed top so that there are no flat ceilings; [opening across flats, web] grows with the height
 hs = height < 6 ? [4, 2] : height < 12 ? [10, 3] : height < 18 ? [18, 4] : [25, 4];   // large holes print faster
 hz0 = zf + (sc > 0 ? sc + 2 : 3); hz1 = zp - 3;          // solid above the floor and the scoop, and below the lip
-module honey(u0, u1) { s = min(hs[0], u1 - u0, (hz1 - hz0)*sqrt(3)/2); // smaller in a narrow wall, rather than none
+module honey(u0, u1, no = []) { s = min(hs[0], u1 - u0, (hz1 - hz0)*sqrt(3)/2); // smaller in a narrow wall, rather than none
     r = s/sqrt(3); p = s + hs[1]; q = p*sqrt(3)/2;
     n = s < 4 ? 0 : floor((u1 - u0 - s)/p + 0.001) + 1; m = s < 4 ? 0 : floor((hz1 - hz0 - 2*r)/q + 0.001) + 1;
-    for (j = [0:1:m-1], i = [0:1:n - 1 - (j % 2)]) translate([(u0 + u1)/2 + (i - (n - 1 - (j % 2))/2)*p, (hz0 + hz1)/2 + (j - (m - 1)/2)*q]) rotate(30) circle(r = r, $fn = 6);
+    for (j = [0:1:m-1], i = [0:1:n - 1 - (j % 2)]) let (x = (u0 + u1)/2 + (i - (n - 1 - (j % 2))/2)*p, z = (hz0 + hz1)/2 + (j - (m - 1)/2)*q)
+        if (len([for (a = no) if (x + s/2 + 3 > a[0] && x - s/2 - 3 < a[1] && z + r + 3 > a[2]) 1]) == 0) translate([x, z]) rotate(30) circle(r = r, $fn = 6);
 }
 module across_y(y0, y1) translate([0, y1, 0]) rotate([90, 0, 0]) linear_extrude(y1 - y0) children();   // wall in the xz plane
 module across_x(x0, x1) translate([x0, 0, 0]) rotate([90, 0, 90]) linear_extrude(x1 - x0) children();  // wall in the yz plane
@@ -255,11 +281,11 @@ module hex_cuts() if (len(hex) > 0) {
     for (side = [0, 1]) if (hex[0][side] && !join[side]) for (j = [0:m]) if (!filled(j, side*(len(rows[j][1])-1)))
         across_x(side ? xb - eps : -W/2 - 1, side ? W/2 + 1 : xa + eps) honey(max(py(j) + 2, ya + (F ? 9 : 4)), min(py(j+1) - tp - 2, yb - (B ? 9 : 4)));
     for (side = [0, 1]) if (hex[0][2 + side] && !join[2 + side]) let (j = side*m) for (i = [0:len(rows[j][1])-1]) if (!filled(j, i))
-        across_y(side ? yb - eps : -D/2 - 1, side ? D/2 + 1 : ya + eps) honey(max(px(j, i) + 2, xa + (L ? 9 : 4)), min(px(j, i+1) - tp - 2, xb - (P ? 9 : 4)));
+        across_y(side ? yb - eps : -D/2 - 1, side ? D/2 + 1 : ya + eps) honey(max(px(j, i) + 2, xa + (L ? 9 : 4)), min(px(j, i+1) - tp - 2, xb - (P ? 9 : 4)), side ? solid_at(m, i, -1) : solid_at(-1, 0, i));
     for (v = hex[1]) if (!filled(v[0], v[1]-1) && !filled(v[0], v[1]))
         across_x(px(v[0], v[1]) - tp - eps, px(v[0], v[1]) + eps) honey(max(py(v[0]) + 2, ya + 4), min(py(v[0]+1) - tp - 2, yb - 4));
     for (v = hex[2]) if (!filled(v[0], v[1]) && !filled(v[0]+1, v[2]))
-        across_y(py(v[0]+1) - tp - eps, py(v[0]+1) + eps) honey(max(px(v[0], v[1]), px(v[0]+1, v[2])) + 2, min(px(v[0], v[1]+1), px(v[0]+1, v[2]+1)) - tp - 2);
+        across_y(py(v[0]+1) - tp - eps, py(v[0]+1) + eps) honey(max(px(v[0], v[1]), px(v[0]+1, v[2])) + 2, min(px(v[0], v[1]+1), px(v[0]+1, v[2]+1)) - tp - 2, solid_at(v[0], v[1], v[2]));
 }
 module box() {
     feet();
@@ -273,7 +299,8 @@ module box() {
         translate([cx, cy, 0]) layers(Wt, Dt, [[H - eps, 2.6], [H + 0.7, 1.9], [H + 2.5, 1.9], [H + 4.4, 0]]);
         joint_holes();
         foot_holes();
-        difference() { hex_cuts(); label_keep(); }
+        hex_cuts();
+        cut_outs();
         label_slots();
     }
 }
@@ -284,5 +311,5 @@ else if (part == "body") body();
 else if (part == "lip") rim();
 else if (part == "cells") all_cells();
 else if (part == "clip") translate([0, 0, zf]) rotate([180, 0, 0]) clip(0, 0);   // plate down on the bed
-else if (part == "wedge") linear_extrude(wh) bowtie(0);
+else if (part == "wedge") rotate([0, 90, 0]) linear_extrude(wh) difference() { bowtie(0); for (a = [-1, 1], b = [-1, 1]) translate([a*wl, b*1.8]) rotate(45) square(.6, center = true); }   // lying, edges broken against the elephant foot
 else box();

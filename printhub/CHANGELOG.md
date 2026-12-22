@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.13.0
+- Boxes: cut-outs for your hand. Pick Cut-out, set the depth (a quarter to all the way to the floor) and the width, and click the front edge or a divider between rows.
+- Boxes: label cards now sit at the back of the compartment, so the back rows stay readable. Choose lying (read from above, for a drawer) or upright (read from the front, for a shelf). A box printed earlier keeps its old place for the card, the cards fit both.
+- Boxes: joined boxes are held by one long wedge in each corner instead of a stack of short ones (2 pieces instead of 10 at height 12). Print both halves with the same version.
+- Baseplates: what is left of the shelf can be split in half to both sides (Half on each side), so the grid sits in the middle.
+- Baseplates: longer connectors (30 mm instead of 20) at every cell boundary of a seam instead of every other one. They have play across and a wider pocket mouth, so they no longer push the pieces up. Print the pieces and the connectors with the same version.
+
 ## 0.12.2
 - Fixed: prints sliced by PrintHub showed 0 g in ha-bambulab ("No such file or directory" in the Home Assistant log), so the filament use was unknown. The sent file is now cached under the name ha-bambulab expects.
 

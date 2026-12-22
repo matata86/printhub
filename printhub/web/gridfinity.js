@@ -6,10 +6,21 @@ const GRID_I18N = {
     'Box for the narrow row ({mm} mm)': 'Krabička do úzké řady ({mm} mm)',
     'Box for the narrow column ({mm} mm)': 'Krabička do úzkého sloupce ({mm} mm)',
     'Lip and label text': 'Lem a text cedulek',
-    'A label needs an empty compartment at least 40 mm wide and height 3 or more.': 'Cedulka potřebuje prázdnou přihrádku širokou aspoň 40 mm a výšku 3 a víc.',
+    'A label needs an empty compartment at least 39 mm wide, a wall behind it and height 3 or more.': 'Cedulka potřebuje prázdnou přihrádku širokou aspoň 39 mm, za ní stěnu a výšku 3 a víc.',
     'Row {r}, compartment {c}': 'Řada {r}, přihrádka {c}',
-    'A card slides into the front wall, behind the front row onto a ledge on the divider. It is printed separately with the text in the second color.': 'Kartička se zasune do přední stěny, za přední řadou na poličku na přepážce. Tiskne se zvlášť, text druhou barvou.',
+    'The card sits at the back of the compartment, so the back rows stay readable too. It is printed separately with the text in the second color.': 'Kartička sedí vzadu v přihrádce, takže je vidět i ve druhé řadě. Tiskne se zvlášť, text druhou barvou.',
     'Labels': 'Cedulky',
+    'Cut-out': 'Výřez',
+    'Depth of the cut-out': 'Hloubka výřezu',
+    'Width of the cut-out': 'Šířka výřezu',
+    'to the floor': 'ke dnu',
+    'full width': 'celá šířka',
+    'Click the front edge or a divider between rows to cut it out for your hand. Click again with the same depth and width to put the wall back.': 'Klikni na přední okraj nebo na přepážku mezi řadami a vyřízne se otvor pro ruku. Druhý klik se stejnou hloubkou a šířkou stěnu vrátí.',
+    'There is no wall to cut out.': 'Tady není žádná stěna na výřez.',
+    'This wall is too narrow for a cut-out.': 'Tahle stěna je na výřez moc úzká.',
+    'Lying, for a drawer': 'Naležato, do šuplíku',
+    'Upright, for a shelf': 'Nastojato, do police',
+    'How the card sits': 'Jak kartička sedí',
     'Row depth in mm': 'Hloubka řady v mm',
     'Column width in mm': 'Šířka sloupce v mm',
     'For what is left at the back of the drawer': 'Na to, co zbude vzadu v šuplíku',
@@ -87,7 +98,7 @@ const GRID_I18N = {
     'Lip in another color': 'Lem jinou barvou',
     'One filament change near the end of the print': 'Jedna výměna filamentu ke konci tisku',
     'Join another box': 'Napojit další krabičku',
-    'Left': 'Vlevo', 'Right': 'Vpravo', 'Front': 'Vpředu', 'Back side': 'Vzadu',
+    'Left': 'Vlevo', 'Right': 'Vpravo', 'Front': 'Vpředu', 'Back side': 'Vzadu', 'Half on each side': 'Napůl na obě strany',
     'The open side has no wall. The other box needs the same height, an equally long side and its opposite side open. Clips and wedges are added to the print by themselves.': 'Na otevřené straně nebude stěna. Druhá krabička potřebuje stejnou výšku, stejně dlouhou stranu a otevřenou protější stranu. Sponky a klínky se k tisku přidají samy.',
     'Make the counterpart': 'Přejít na protikus',
     'The opposite sides are open now, change the dividers as you like.': 'Otevřené strany jsou prohozené, přepážky si můžete upravit.',
@@ -120,10 +131,21 @@ const GRID_I18N = {
     'Box for the narrow row ({mm} mm)': 'Box für die schmale Reihe ({mm} mm)',
     'Box for the narrow column ({mm} mm)': 'Box für die schmale Spalte ({mm} mm)',
     'Lip and label text': 'Rand und Schildertext',
-    'A label needs an empty compartment at least 40 mm wide and height 3 or more.': 'Ein Schild braucht ein leeres Fach von mindestens 40 mm Breite und Höhe 3 oder mehr.',
+    'A label needs an empty compartment at least 39 mm wide, a wall behind it and height 3 or more.': 'Ein Schild braucht ein leeres Fach von mindestens 39 mm Breite, eine Wand dahinter und Höhe 3 oder mehr.',
     'Row {r}, compartment {c}': 'Reihe {r}, Fach {c}',
-    'A card slides into the front wall, behind the front row onto a ledge on the divider. It is printed separately with the text in the second color.': 'Eine Karte wird in die Vorderwand geschoben, hinter der ersten Reihe auf eine Leiste an der Trennwand. Sie wird separat gedruckt, der Text in der zweiten Farbe.',
+    'The card sits at the back of the compartment, so the back rows stay readable too. It is printed separately with the text in the second color.': 'Die Karte sitzt hinten im Fach, so bleiben auch die hinteren Reihen lesbar. Sie wird separat gedruckt, der Text in der zweiten Farbe.',
     'Labels': 'Schilder',
+    'Cut-out': 'Ausschnitt',
+    'Depth of the cut-out': 'Tiefe des Ausschnitts',
+    'Width of the cut-out': 'Breite des Ausschnitts',
+    'to the floor': 'bis zum Boden',
+    'full width': 'ganze Breite',
+    'Click the front edge or a divider between rows to cut it out for your hand. Click again with the same depth and width to put the wall back.': 'Klicke auf die Vorderkante oder eine Trennwand zwischen den Reihen, um einen Griffausschnitt zu machen. Ein zweiter Klick mit derselben Tiefe und Breite stellt die Wand wieder her.',
+    'There is no wall to cut out.': 'Hier gibt es keine Wand für einen Ausschnitt.',
+    'This wall is too narrow for a cut-out.': 'Diese Wand ist zu schmal für einen Ausschnitt.',
+    'Lying, for a drawer': 'Liegend, für die Schublade',
+    'Upright, for a shelf': 'Stehend, für das Regal',
+    'How the card sits': 'Lage der Karte',
     'Row depth in mm': 'Reihentiefe in mm',
     'Column width in mm': 'Spaltenbreite in mm',
     'For what is left at the back of the drawer': 'Für den Rest hinten in der Schublade',
@@ -201,7 +223,7 @@ const GRID_I18N = {
     'Lip in another color': 'Rand in anderer Farbe',
     'One filament change near the end of the print': 'Ein Filamentwechsel gegen Ende des Drucks',
     'Join another box': 'Weitere Box verbinden',
-    'Left': 'Links', 'Right': 'Rechts', 'Front': 'Vorne', 'Back side': 'Hinten',
+    'Left': 'Links', 'Right': 'Rechts', 'Front': 'Vorne', 'Back side': 'Hinten', 'Half on each side': 'Halb auf jeder Seite',
     'The open side has no wall. The other box needs the same height, an equally long side and its opposite side open. Clips and wedges are added to the print by themselves.': 'Die offene Seite hat keine Wand. Die andere Box braucht dieselbe Höhe, eine gleich lange Seite und die gegenüberliegende Seite offen. Klammern und Keile kommen automatisch zum Druck dazu.',
     'Make the counterpart': 'Zum Gegenstück',
     'The opposite sides are open now, change the dividers as you like.': 'Die offenen Seiten sind vertauscht, die Trennwände kannst du anpassen.',
@@ -236,7 +258,7 @@ const viewGridfinity = (() => {
   const CELL = 42, EPS = 1e-3, LIP = 3.9, NARROW = 39.5;
   const BATTERIES = ['AA', 'AAA', 'CR2032', 'LR44', '9V', '18650', '21700'];
   const MATERIALS = ['PLA', 'PETG', 'ABS', 'ASA', 'TPU', 'PC', 'PA', 'PVA', 'HIPS']; // KNOWN_TYPES in slicer.py
-  const COINS = ['CR2032', 'LR44'], SOLID = 'solid', HEX = 'hex';
+  const COINS = ['CR2032', 'LR44'], SOLID = 'solid', HEX = 'hex', CUT = 'cut';
   const SHAPES = { circle: 'Circle', ellipse: 'Ellipse', rect: 'Rectangle', slot: 'Oval slot', hex: 'Hexagon' }; // = SHAPES in gridfinity.py
   const SIZES = { circle: [20, 20], ellipse: [30, 20], rect: [30, 15], slot: [30, 12], hex: [15, 15] };
   const FALLBACK = [{ type: 'PETG', color: '#000000' }, { type: 'PETG', color: '#FFFFFF' }];
@@ -246,11 +268,13 @@ const viewGridfinity = (() => {
   const clamp = (v, lo, hi, step = 1) => Math.min(hi, Math.max(lo, Number.isFinite(+v) && v !== '' ? +(Math.round(v / step) * step).toFixed(3) : lo));
 
   // Rows front to back: d = depth in cells, x = divider positions in cells, b = filling of each compartment ('' = none, a battery,
-  // or a list of holes in a solid block), o = [[from, to]] in cells where the divider behind the row is missing.
+  // or a list of holes in a solid block), o = [[from, to]] in cells where the divider behind the row is missing,
+  // c = hand openings in that divider [[center in cells, depth %, width %]], S.fc = those in the front wall.
   let S = { nx: 3, ny: 2, height: 3, narrow: false, narrow_y: false, scoop: false, lip: true, join: [false, false, false, false],
     hw: [false, false, false, false], // honeycomb holes: hw = outer walls, hx = vertical dividers of a row, hy = the divider behind it
+    fc: [], stand: false, // stand = label cards stand upright
     rows: [{ d: 1, x: [1, 2], b: ['', '', ''], o: [] }, { d: 1, x: [], b: [''], o: [] }] };
-  let mode = stored('mode', 'box'), battery = 'AA', name = '', count = 1, tool = '', sel = null, // sel = [row, compartment, hole or -1] of the edited block
+  let mode = stored('mode', 'box'), battery = 'AA', name = '', count = 1, tool = '', cut = [50, 75], sel = null, // cut = depth and width in % for the next click, sel = [row, compartment, hole or -1] of the edited block
     list = stored('list', []), slots = stored('slots', [null, null]);
   let past = [], future = [], now = ''; // undo and redo: JSON of [S, name] after every change
   const snap = () => JSON.stringify([S, name]);
@@ -300,6 +324,15 @@ const viewGridfinity = (() => {
     const y = S.rows.slice(0, -1).flatMap((r, i) => touching(i).filter((q) => !q[4] && covers(r.hy, q[2], q[3])).map(([k, m]) => [i, k, m]));
     return walls.some((v) => v) || x.length || y.length ? { walls, x, y } : null;
   }
+  const MIN_CUT = 28.05; // mm of free wall (= _cuts() in gridfinity.py)
+  // walls that can be cut out: [row in front or -1, compartment in front of it, behind it, from, to in cells, free mm, list with its cuts, is there a wall?]
+  function cuttable(j) {
+    const span = (r, i) => { const x = S.rows[r].x, f = CELL - (2.9 + 1.2 * x.length) / width(); return [(i ? x[i - 1] : 0) * f + 1.2 * i, (i < x.length ? x[i] : width()) * f + 1.2 * i]; };
+    if (j < 0) return sizes(S.rows[0].x).map((w, k) => { const [a, b] = span(0, k), x = k ? S.rows[0].x[k - 1] : 0; return [-1, 0, k, x, x + w, b - a, S.fc, !S.join[2]]; });
+    return touching(j).map(([i, k, lo, hi, gone]) => { const [a, b] = span(j, i), [c, e] = span(j + 1, k); return [j, i, k, lo, hi, Math.min(b, e) - Math.max(a, c), S.rows[j].c ||= [], !gone]; });
+  }
+  const cutIn = (q) => q[6].findLast((v) => v[0] > q[3] && v[0] < q[4]);
+  const cuts = () => S.rows.flatMap((_, n) => cuttable(n - 1).flatMap((q) => { const v = q[7] && q[5] >= MIN_CUT && cutIn(q); return v ? [[q[0], q[1], q[2], v[1], v[2]]] : []; }));
   const allHex = () => S.hw.every((v, i) => v || S.join[i]) && S.rows.every((r, i) => r.x.every((v) => has(r.hx, v)) && (i === S.rows.length - 1 || touching(i).every((q) => q[4] || covers(r.hy, q[2], q[3]))));
   function setAllHex(on) {
     S.hw = [on, on, on, on];
@@ -361,11 +394,15 @@ const viewGridfinity = (() => {
     return best;
   }
   const pickFill = (v) => v.find(Array.isArray) || v.find((b) => b) || '';
-  function settle() { // after every change: the filling belongs to the front compartment, holes stay inside
+  function settle() { // after every change: the filling belongs to the front compartment and the label to the back one, holes stay inside
+    opened().forEach(([i, k, m]) => {
+      const a = S.rows[i].l ||= [], b = S.rows[i + 1].l ||= [];
+      if (a[k] && !b[m]) { b[m] = a[k]; a[k] = ''; }
+    });
     for (let j = S.rows.length - 2; j >= 0; j--) {
       const r = S.rows[j], next = S.rows[j + 1];
       if (r.x.length !== next.x.length || !r.x.every((v, n) => Math.abs(v - next.x[n]) < EPS) || !touching(j).every((q) => q[4])) continue;
-      r.d += next.d; r.o = next.o; r.hy = next.hy; r.b = r.b.map((v, n) => pickFill([v, next.b[n]])); // nothing is left of the divider
+      r.d += next.d; r.o = next.o; r.hy = next.hy; r.c = next.c; r.l = next.l; r.b = r.b.map((v, n) => pickFill([v, next.b[n]])); // nothing is left of the divider
       S.rows.splice(j + 1, 1);
       if (sel && sel[0] > j) sel[0] -= 1;
     }
@@ -382,7 +419,7 @@ const viewGridfinity = (() => {
   }
   const data = () => ({ nx: S.nx, ny: S.ny, height: S.height, narrow: S.narrow, ...(S.narrow_y ? { narrow_y: S.narrow_y } : {}), scoop: S.scoop, lip: S.lip, join: [...S.join],
     rows: S.rows.map((r) => [+r.d.toFixed(6), sizes(r.x), ...(r.b.some((v) => v) ? [structuredClone(r.b)] : [])]), ...(opened().length ? { open: opened() } : {}),
-    ...(honeycomb() ? { hex: honeycomb() } : {}), ...(labels().length ? { labels: labels() } : {}) });
+    ...(honeycomb() ? { hex: honeycomb() } : {}), ...(cuts().length ? { cuts: cuts() } : {}), ...(labels().length ? { labels: labels(), ...(S.stand ? { stand: true } : {}) } : {}) });
   const even = (n) => Array.from({ length: n - 1 }, (_, i) => width() * (i + 1) / n);
   // grid lines: cell edges and halves
   const lines = (n, size) => Array.from({ length: n * 2 - 1 }, (_, i) => (i + 1) / 2).map((v) => (v > n - 1 ? (n - 1 + size) / 2 : v));
@@ -394,7 +431,8 @@ const viewGridfinity = (() => {
     S.nx = nx; S.narrow = narrow;
     if (narrow) S.join[1] = false;
     const f = width() / old;
-    S.rows.forEach((r) => { r.x = r.x.map((x) => x * f); r.o = r.o.map((q) => q.map((x) => x * f)); r.hx = (r.hx || []).map((x) => x * f); r.hy = (r.hy || []).map((q) => q.map((x) => x * f)); });
+    S.rows.forEach((r) => { r.x = r.x.map((x) => x * f); r.o = r.o.map((q) => q.map((x) => x * f)); r.hx = (r.hx || []).map((x) => x * f); r.hy = (r.hy || []).map((q) => q.map((x) => x * f)); r.c = (r.c || []).map(([x, ...v]) => [x * f, ...v]); });
+    S.fc = S.fc.map(([x, ...v]) => [x * f, ...v]);
   }
   function setDepth(ny, narrow) {
     const old = deep();
@@ -402,13 +440,14 @@ const viewGridfinity = (() => {
     if (narrow) S.join[3] = false;
     S.rows.forEach((r) => { r.d *= deep() / old; });
   }
-  // label cards: r.l[i] = text of compartment i; only compartments with room for the pocket are offered and sent (= _labels() in gridfinity.py)
+  // label cards: r.l[i] = text of compartment i; only compartments with room for the card at the back are offered and sent (= _labels() in gridfinity.py)
   function labelable() {
-    if (S.height < 3) return [];
-    const links = opened(), total = S.rows.reduce((a, r) => a + r.d, 0);
+    const links = opened(), total = S.rows.reduce((a, r) => a + r.d, 0), cut2 = cuts(), last = S.rows.length - 1;
     return S.rows.flatMap((r, ri) => sizes(r.x).flatMap((w, i) => {
-      const across = (width() * CELL - 2.9 - 1.2 * r.x.length) * w / width(), along = (deep() * CELL - 2.9 - 1.2 * (S.rows.length - 1)) * r.d / total;
-      const no = across < 39.5 || (ri ? along < 20 : S.join[2]) || (r.b[i] && r.b[i] !== '') || links.some(([a, , m]) => a === ri - 1 && m === i);
+      const across = (width() * CELL - 2.9 - 1.2 * r.x.length) * w / width() - 5 * (S.join[0] && !i) - 5 * (S.join[1] && i === r.x.length), along = (deep() * CELL - 2.9 - 1.2 * last) * r.d / total;
+      const room = deepest() * (1 - Math.max(0, ...cut2.filter((q) => q[0] === ri && q[1] === i).map((q) => q[3])) / 100); // below a hand opening
+      const no = room < 14 || across < 39 || along < (S.stand ? 14 : 24) || (ri === last && S.join[3]) || links.some(([a, k]) => a === ri && k === i)
+        || merged(ri, i, links).all.some(([a, k]) => S.rows[a].b[k]);
       return no ? [] : [[ri, i]];
     }));
   }
@@ -416,8 +455,8 @@ const viewGridfinity = (() => {
   function open(box, title) {
     const total = box.rows.reduce((a, r) => a + r[0], 0);
     const { open: links = [], hex, ...rest } = structuredClone(box);
-    S = { narrow_y: false, ...rest, hw: hex ? [...hex.walls] : [false, false, false, false], rows: [] };
-    delete S.labels;
+    S = { narrow_y: false, stand: false, ...rest, fc: [], hw: hex ? [...hex.walls] : [false, false, false, false], rows: [] };
+    delete S.labels; delete S.cuts;
     sel = null;
     S.rows = box.rows.map(([d, widths, b]) => {
       const sum = widths.reduce((a, v) => a + v, 0);
@@ -429,6 +468,7 @@ const viewGridfinity = (() => {
       hex.x.forEach(([i, k]) => { const r = S.rows[i]; (r.hx ||= []).push(r.x[k - 1]); });
       hex.y.forEach(([i, k, m]) => { const q = touching(i).find((v) => v[0] === k && v[1] === m); if (q) setOpen(S.rows[i], q[2], q[3], true, 'hy'); });
     }
+    (box.cuts || []).forEach(([i, k, m, ...v]) => { const q = cuttable(i).find((c) => c[1] === k && c[2] === m); if (q) q[6].push([(q[3] + q[4]) / 2, ...v]); });
     (box.labels || []).forEach(([i, k, v]) => { (S.rows[i].l ||= [])[k] = v; });
     name = title || '';
   }
@@ -445,9 +485,15 @@ const viewGridfinity = (() => {
     let from = 0, i = 0;
     while (i < S.rows.length - 1 && y > from + S.rows[i].d) from += S.rows[i++].d;
     const r = S.rows[i];
-    if (tool && tool !== HEX) return x < 0 || x > width() || y < 0 || y > deep() ? null : { i, cell: r.x.filter((v) => v < x).length };
+    if (tool && tool !== HEX && tool !== CUT) return x < 0 || x > width() || y < 0 || y > deep() ? null : { i, cell: r.x.filter((v) => v < x).length };
     const dist = [x * CELL, (width() - x) * CELL, y * CELL, (deep() - y) * CELL], side = dist.indexOf(Math.min(...dist));
     if (dist[side] < -4) return null;
+    if (tool === CUT) { // the nearest wall across: the front one or a divider
+      let at = 0;
+      const [n, Y] = [0, ...S.rows.slice(0, -1).map((q) => (at += q.d))].map((v, k) => [k - 1, v]).sort((a, b) => Math.abs(a[1] - y) - Math.abs(b[1] - y))[0];
+      const wall = Math.abs(Y - y) * CELL < 12 && cuttable(n).find((v) => x >= v[3] && x <= v[4]);
+      return wall ? { wall, line: [wall[3] * CELL, (deep() - Y) * CELL, wall[4] * CELL, (deep() - Y) * CELL] } : null;
+    }
     if (dist[side] < 7) return ((side === 1 && S.narrow) || (side === 3 && S.narrow_y)) && tool !== HEX ? null : { side, line: edges()[side] };
     const borders = [];
     S.rows.slice(0, -1).reduce((a, b) => (borders.push(a + b.d), a + b.d), 0);
@@ -478,7 +524,12 @@ const viewGridfinity = (() => {
     else { let c = 0; r.x = widen(w, k, [S.join[0], S.join[1]]).slice(0, -1).map((v) => (c += v)); }
   }
   function apply(c) {
-    if (tool === HEX) {
+    if (c.wall) {
+      const [, , , lo, hi, free, own, there] = c.wall, old = cutIn(c.wall);
+      if (!there || free < MIN_CUT) { toast(t(there ? 'This wall is too narrow for a cut-out.' : 'There is no wall to cut out.')); return; }
+      own.splice(0, own.length, ...own.filter((v) => v[0] <= lo || v[0] >= hi));
+      if (!old || old[1] !== cut[0] || old[2] !== cut[1]) own.push([(lo + hi) / 2, ...cut]);
+    } else if (tool === HEX) {
       if (c.side != null) {
         if (S.join[c.side]) toast(t('A joined side has no wall.'));
         else S.hw[c.side] = !S.hw[c.side];
@@ -508,8 +559,8 @@ const viewGridfinity = (() => {
       let from = 0, i = 0;
       while (c.Y > from + S.rows[i].d) from += S.rows[i++].d;
       const r = S.rows[i];
-      S.rows.splice(i + 1, 0, { d: from + r.d - c.Y, x: [...r.x], b: structuredClone(r.b), o: r.o, hx: [...(r.hx || [])], hy: r.hy, l: [] });
-      r.d = c.Y - from; r.o = []; r.hy = [];
+      S.rows.splice(i + 1, 0, { d: from + r.d - c.Y, x: [...r.x], b: structuredClone(r.b), o: r.o, hx: [...(r.hx || [])], hy: r.hy, c: r.c, l: r.l });
+      r.d = c.Y - from; r.o = []; r.hy = []; r.c = []; r.l = []; // the label stays at the back
     }
   }
 
@@ -519,7 +570,7 @@ const viewGridfinity = (() => {
     return S.rows.flatMap((r, i) => r.b.flatMap((b, k) => { const m = Array.isArray(b) && merged(i, k, links); return m && m.box ? [{ b, o: area(m.all) }] : []; }));
   }
   function click(c) {
-    if (c.cell != null || c.side != null) { apply(c); return; }
+    if (c.cell != null || c.side != null || c.wall) { apply(c); return; }
     const holes = solids().flatMap(({ b, o }) => b.map((q) => [q[0], q[1] + o.x, q[2] + o.y, ...q.slice(3)]));
     apply(c);
     settle();
@@ -553,7 +604,7 @@ const viewGridfinity = (() => {
         if (m.box && !front) return; // drawn with the front one
         const deep = all.reduce((q, [k]) => q + S.rows[k].d, 0), b = r.b[i], n = info.counts[`${ri} ${i} ${b}`], o = area(all), solid = Array.isArray(b);
         const text = solid ? (b.length ? '' : t('solid')) : b ? b + (n ? ` ×${n}` : '') : o.inner.map((v) => Math.round(v)).join(' × ');
-        if (b || tool) {
+        if (b || (tool && tool !== CUT)) {
           const on = solid && tool === SOLID && sel && sel[0] === ri && sel[1] === i;
           const cell = svgEl('rect', { x: left * CELL + 2, y: Y(y + deep) + 2, width: Math.max(0, a * CELL - 4), height: Math.max(0, deep * CELL - 4), rx: 2, class: (b ? 'gf-bat' : 'gf-cell') + (on ? ' on' : '') });
           if (tool) {
@@ -587,7 +638,17 @@ const viewGridfinity = (() => {
       at += r.d;
       if (ri < S.rows.length - 1) touching(ri).forEach(([, , lo, hi, gone]) => { if (!gone && covers(r.hy, lo, hi)) line(lo * CELL, Y(at), hi * CELL, Y(at), 'gf-hex'); });
     });
-    if (ghost) line(...ghost, 'gf-ghost');
+    const front = []; // hand openings: the deeper, the thicker
+    at = 0;
+    S.rows.forEach((r, ri) => {
+      cuttable(ri - 1).forEach((q) => {
+        const v = q[7] && q[5] >= MIN_CUT && cutIn(q);
+        if (!v) return;
+        const m = (q[3] + q[4]) / 2, u = Math.max(7, ((q[4] - q[3]) * CELL - 14) * v[2] / 200);
+        (ri ? out : front).push(svgEl('line', { x1: m * CELL - u, y1: Y(at), x2: m * CELL + u, y2: Y(at), class: 'gf-cut', style: `stroke-width:${2.5 + v[1] / 20}` }));
+      });
+      at += r.d;
+    });
     edges().forEach(([a, b, c, e], i) => {
       if (!S.join[i]) { line(a, b, c, e, 'gf-edge'); if (S.hw[i]) line(a, b, c, e, 'gf-hex'); return; }
       for (let k = 0; k < (i < 2 ? S.ny : S.nx); k++) {
@@ -598,6 +659,8 @@ const viewGridfinity = (() => {
         }
       }
     });
+    out.push(...front);
+    if (ghost) line(...ghost, 'gf-ghost');
     svg.setAttribute('viewBox', `-4 -4 ${w + 8} ${d + 8}`);
     svg.replaceChildren(...out);
   }
@@ -741,7 +804,7 @@ const viewGridfinity = (() => {
     });
     const rows = number(t('Rows'), 1, 12, () => S.rows.length, (v) => {
       if (v === S.rows.length) return;
-      S.rows = Array.from({ length: v }, (_, i) => { const r = S.rows[i] || S.rows.at(-1); return { d: deep() / v, x: [...r.x], l: [...(r.l || [])], b: structuredClone(r.b), o: i < S.rows.length && i < v - 1 ? r.o : [], hx: [...(r.hx || [])], hy: i < S.rows.length && i < v - 1 ? r.hy : [] }; });
+      S.rows = Array.from({ length: v }, (_, i) => { const r = S.rows[i] || S.rows.at(-1); return { d: deep() / v, x: [...r.x], l: [...(r.l || [])], b: structuredClone(r.b), o: i < S.rows.length && i < v - 1 ? r.o : [], hx: [...(r.hx || [])], hy: i < S.rows.length && i < v - 1 ? r.hy : [], c: i < S.rows.length && i < v - 1 ? r.c : [] }; });
       changed();
     });
     const size = h('p', { class: 'muted small', role: 'status' });
@@ -759,6 +822,7 @@ const viewGridfinity = (() => {
     cleanup.push(() => document.removeEventListener('keydown', keys));
     const tools = h('div', { class: 'chips', style: 'flex-wrap:wrap', role: 'group', 'aria-label': t('What a click on the plan does') });
     const types = h('div', { class: 'chips', style: 'flex-wrap:wrap', role: 'group', 'aria-label': t('Battery type') });
+    const cutSize = h('div', { class: 'stack', hidden: true });
     const hint = h('p', { class: 'muted small' });
     const plan = svgEl('svg', { class: 'gf-plan', role: 'group', 'aria-label': t('Plan of the box') });
     const block = h('div', { class: 'stack', hidden: true });
@@ -778,6 +842,7 @@ const viewGridfinity = (() => {
     const narrowY = toggle(t('Narrow back row'), t('For what is left at the back of the drawer'), () => !!S.narrow_y, (v) => { setDepth(S.ny, v); changed(); });
     const narrowW = number(t('Column width in mm'), 15, 41.9, () => cellMM(S.narrow), (v) => { setWidth(S.nx, v === NARROW ? true : v); changed(); }, 0.1);
     const narrowD = number(t('Row depth in mm'), 15, 41.9, () => cellMM(S.narrow_y), (v) => { setDepth(S.ny, v === NARROW ? true : v); changed(); }, 0.1);
+    const labelWay = h('div', { class: 'chips', style: 'flex-wrap:wrap', role: 'group', 'aria-label': t('How the card sits') });
     const labelList = h('div', { class: 'stack' });
     const scoop = toggle(t('Scoop'), t('Rounded front of each compartment'), () => S.scoop, (v) => { S.scoop = v; changed(); });
     const honey = toggle(t('Honeycomb everywhere'), t('Holes in every wall and divider, saves material'), allHex, (v) => { setAllHex(v); changed(); });
@@ -886,13 +951,13 @@ const viewGridfinity = (() => {
     const rest = [['edge', t('solid edge')], ['narrow', t('narrow cells (from 15 mm)')]];
     const rowsFold = fold('layers', t('Rows and compartments'), h('div', { class: 'gf-nums' }, rows), h('p', { class: 'muted small', text: t('Compartments in each row') }), perRow);
     const shapeFold = fold('box', t('Shape'), h('div', null, narrow, narrowW, narrowY, narrowD, scoop, honey, lip));
-    const labelFold = fold('bookmark', t('Labels'), h('p', { class: 'muted small', text: t('A card slides into the front wall, behind the front row onto a ledge on the divider. It is printed separately with the text in the second color.') }), labelList);
+    const labelFold = fold('bookmark', t('Labels'), h('p', { class: 'muted small', text: t('The card sits at the back of the compartment, so the back rows stay readable too. It is printed separately with the text in the second color.') }), labelWay, labelList);
     const joinFold = fold('link', t('Join another box'), joins, joinNote);
     const filFold = fold('spool', t('Filaments'), fils);
     const savedFold = fold('bookmark', t('Saved boxes'), saved);
     const settings = h('div', { class: 'stack gf-set' }, rowsFold, shapeFold, labelFold, joinFold, filFold, savedFold);
     const boxView = h('div', { class: 'gf' },
-      h('div', { class: 'card stack gf-a' }, h('div', { class: 'gf-nums' }, nx, ny, hi), h('div', { class: 'gf-top' }, size, h('div', { class: 'gf-undo' }, undo, redo)), tools, types, hint, problem, plan, h('p', { class: 'muted small gf-front', text: t('front of the drawer') }), block),
+      h('div', { class: 'card stack gf-a' }, h('div', { class: 'gf-nums' }, nx, ny, hi), h('div', { class: 'gf-top' }, size, h('div', { class: 'gf-undo' }, undo, redo)), tools, types, cutSize, hint, problem, plan, h('p', { class: 'muted small gf-front', text: t('front of the drawer') }), block),
       h('div', { class: 'card stack gf-b' }, gl ? [shown, big] : note('warn', 'alert', t('This browser cannot show the 3D preview.'))),
       settings,
       h('div', { class: 'card stack gf-d' }, head('box', t('This box')), h('div', { class: 'field box' }, nameIn), h('div', { class: 'gf-nums' }, pieces, add, save), queue, clashNote, print, studio, opened));
@@ -901,10 +966,10 @@ const viewGridfinity = (() => {
         h('div', { class: 'gf-nums' }, size2('width', t('Shelf width in mm')), size2('depth', t('Shelf depth in mm'))),
         h('div', { class: 'gf-nums' },
           choose(t('Left over in width'), shelf.x[0], rest, (v) => { shelf.x[0] = v; }),
-          choose(t('on the side'), shelf.x[1], [['left', t('Left')], ['right', t('Right')]], (v) => { shelf.x[1] = v; })),
+          choose(t('on the side'), shelf.x[1], [['left', t('Left')], ['right', t('Right')], ['both', t('Half on each side')]], (v) => { shelf.x[1] = v; })),
         h('div', { class: 'gf-nums' },
           choose(t('Left over in depth'), shelf.y[0], rest, (v) => { shelf.y[0] = v; }),
-          choose(t('on the side'), shelf.y[1], [['front', t('Front')], ['back', t('Back side')]], (v) => { shelf.y[1] = v; })),
+          choose(t('on the side'), shelf.y[1], [['front', t('Front')], ['back', t('Back side')], ['both', t('Half on each side')]], (v) => { shelf.y[1] = v; })),
         choose(t('Fixing'), shelf.mount, [['', t('just laid or tape')], ['screws', t('countersunk screws Ø3 (head up to 6 mm)')], ['magnets', t('6 × 2 magnets, metal shelf')]], (v) => { shelf.mount = v; })));
     const shelfView = h('div', { class: 'gf gf-two' },
       h('div', { class: 'card stack' }, h('p', { class: 'muted small', text: t('Cut into pieces for the plate, joined from below by connectors.') }), shelfPlan, h('p', { class: 'muted small gf-front', text: t('front of the shelf') }), shelfInfo, shelfNarrow),
@@ -1011,11 +1076,16 @@ const viewGridfinity = (() => {
     function drawTools() {
       const bat = BATTERIES.includes(tool);
       const chip = (on, text, to) => h('button', { type: 'button', class: 'chip' + (on ? ' on' : ''), 'aria-pressed': on ? 'true' : 'false', onclick: () => { tool = to; if (BATTERIES.includes(to)) battery = to; drawTools(); drawPlan(plan); drawBlock(); } }, text);
-      put(tools, chip(!tool, t('Dividers'), ''), chip(tool === HEX, t('Honeycomb'), HEX), chip(tool === SOLID, t('Solid with holes'), SOLID), chip(bat, t('Batteries'), battery));
+      put(tools, chip(!tool, t('Dividers'), ''), chip(tool === HEX, t('Honeycomb'), HEX), chip(tool === CUT, t('Cut-out'), CUT), chip(tool === SOLID, t('Solid with holes'), SOLID), chip(bat, t('Batteries'), battery));
       types.hidden = !bat;
+      cutSize.hidden = tool !== CUT;
+      put(cutSize, [['Depth of the cut-out', [[25, '¼'], [50, '½'], [75, '¾'], [100, t('to the floor')]]], ['Width of the cut-out', [[50, '½'], [75, '¾'], [100, t('full width')]]]].map(([title, options], k) =>
+        h('div', { class: 'chips', style: 'flex-wrap:wrap;align-items:center', role: 'group', 'aria-label': t(title) }, h('span', { class: 'small', text: t(title) }),
+          options.map(([v, text]) => h('button', { type: 'button', class: 'chip' + (cut[k] === v ? ' on' : ''), 'aria-pressed': cut[k] === v ? 'true' : 'false', onclick: () => { cut[k] = v; drawTools(); } }, text)))));
       put(types, BATTERIES.map((b) => chip(b === tool, b === 'CR2032' ? t('CR2032 and 1632') : b, b)));
       hint.textContent = !tool ? t('Click a grid line to add a divider. Click a divider to remove only that part of it, click the gap to put it back. Click an edge to open that side for joining.')
         : tool === HEX ? t('Click a wall or a divider to give it honeycomb holes, click again to make it solid. Walls of filled compartments stay solid.')
+        : tool === CUT ? t('Click the front edge or a divider between rows to cut it out for your hand. Click again with the same depth and width to put the wall back.')
         : tool === SOLID ? t('Click a compartment to fill it with a solid block, then add holes to it below.')
         : COINS.includes(tool) ? t('Click a compartment to fill it with slots for {type} standing on edge. Click again to remove them.', { type: tool })
           : t('Click a compartment to fill it with holders for {type} standing upright. Click again to remove them.', { type: tool });
@@ -1078,11 +1148,12 @@ const viewGridfinity = (() => {
       labelFold.sum(String((data().labels || []).length || ''));
       joinFold.sum([t('Left'), t('Right'), t('Front'), t('Back side')].filter((_, i) => S.join[i]).join(', '));
       narrowW.hidden = !S.narrow; narrowD.hidden = !S.narrow_y;
+      put(labelWay, [[false, 'Lying, for a drawer'], [true, 'Upright, for a shelf']].map(([v, text]) => h('button', { type: 'button', class: 'chip' + (S.stand === v ? ' on' : ''), 'aria-pressed': S.stand === v ? 'true' : 'false', onclick: () => { S.stand = v; changed(); } }, t(text))));
       const offered = labelable();
       put(labelList, offered.length ? offered.map(([r, i]) => h('label', { class: 'gf-field' },
         h('span', { class: 'small', text: t('Row {r}, compartment {c}', { r: r + 1, c: i + 1 }) }),
         h('input', { class: 'gf-select', type: 'text', maxlength: 24, value: (S.rows[r].l || [])[i] || '', onchange: (e) => { (S.rows[r].l ||= [])[i] = e.target.value; changed(); } })))
-        : h('p', { class: 'muted small', text: t('A label needs an empty compartment at least 40 mm wide and height 3 or more.') }));
+        : h('p', { class: 'muted small', text: t('A label needs an empty compartment at least 39 mm wide, a wall behind it and height 3 or more.') }));
       put(problem, error ? note('err', 'alert', error) : null);
       drawPlan(plan);
       drawBlock();

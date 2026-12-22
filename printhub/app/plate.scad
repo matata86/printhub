@@ -8,9 +8,12 @@ mount = "";            // "screws" (countersunk Ø3 wood screws) / "magnets" (un
 part = "plate";        // "plate" / "bone"
 
 h = 4.65;              // height of the profile (verified print)
-sp_L = 20; sp_d = 3; sp_n = 1.6; sp_t = 1.8;  // connector: length, lobe, neck, thickness
-sp_vule = 0.15;        // clearance of the pocket per side
-spojka_v = 0.15;       // connector oversize per side (calibration knob)
+// connector: length, lobe, neck, thickness; 15 mm into each piece, along the solid strip between two cells (5.7 mm wide at the bottom)
+sp_L = 30; sp_d = 3; sp_n = 2; sp_t = 1.8;
+sp_vule = 0.15;        // clearance of the pocket per side; the connector is that much shorter, so its lobes pull the pieces together without pushing them up
+spojka_v = 0;          // connector oversize per side (calibration knob: loose = more, cannot be pressed in = less)
+sp_hra = 0.05;         // play along the connector per side: 0 = the seam closes tight (calibration knob)
+sp_hloubka = 2.2;      // depth of the pocket, 0.4 mm more than the connector: it never sticks out under the plate
 magnet_d = 6.2; magnet_h = 2.2;   // for a 6 x 2 magnet (calibration knobs)
 screw_d = 3.4; screw_head = 6.2;  // Ø3 countersunk wood screw, head up to 6 mm (calibration knobs)
 $fn = 40; e = 0.01;
@@ -34,11 +37,15 @@ module cell(w, d) {
         translate([0, 0, h])   linear_extrude(1)       rsq(w, d, 4);
     }
 }
-module bone(v) {
-    for (s = [-1, 1]) translate([s*(sp_L - sp_d)/2, 0]) circle(d = sp_d + 2*v);
-    square([sp_L - sp_d, sp_n + 2*v], center = true);
+module bone(v, l = sp_L) {
+    for (s = [-1, 1]) translate([s*(l - sp_d)/2, 0]) circle(d = sp_d + 2*v);
+    square([l - sp_d, sp_n + 2*v], center = true);
 }
-module pocket(x, y, a) translate([x, y, -e]) rotate(a) linear_extrude(sp_t + 0.2 + e) bone(sp_vule);
+// pocket from below, its mouth 0.4 mm wider and 0.4 mm high: the first layer squeezed into it does not hold the connector out
+module pocket(x, y, a) translate([x, y, 0]) rotate(a) {
+    translate([0, 0, -e]) linear_extrude(sp_hloubka + e) bone(sp_vule);
+    translate([0, 0, -e]) linear_extrude(0.4 + e) bone(sp_vule + 0.4);
+}
 // the four corner nodes of the piece (a piece one cell wide or deep has none)
 function ends(n) = n < 2 ? [] : n == 2 ? [1] : [1, n-1];
 module mounts() for (i = ends(len(cols)), j = ends(len(rows))) translate([xs(i), ys(j), 0]) {
@@ -53,16 +60,18 @@ module mounts() for (i = ends(len(cols)), j = ends(len(rows))) translate([xs(i),
 module plate() difference() {
     cube([W, D, h]);
     for (i = [0:len(cols)-1], j = [0:len(rows)-1]) translate([xs(i) + cols[i]/2, ys(j) + rows[j]/2, 0]) cell(cols[i], rows[j]);
-    // at every other cell boundary of a seam, the same on both pieces
-    if (len(rows) > 1) for (k = [1:2:len(rows)-1]) {
+    // at every cell boundary of a seam, the same on both pieces
+    if (len(rows) > 1) for (k = [1:len(rows)-1]) {
         if (pockets[0]) pocket(0, ys(k), 0);
         if (pockets[1]) pocket(W, ys(k), 0);
     }
-    if (len(cols) > 1) for (k = [1:2:len(cols)-1]) {
+    if (len(cols) > 1) for (k = [1:len(cols)-1]) {
         if (pockets[2]) pocket(xs(k), 0, 90);
         if (pockets[3]) pocket(xs(k), D, 90);
     }
     mounts();
 }
 if (part == "plate") plate();
-if (part == "bone") linear_extrude(sp_t) bone(spojka_v);
+// shorter by the clearance of both pockets (and the play); the first 0.2 mm narrower against the elephant foot
+bl = sp_L - 2*sp_vule - 2*sp_hra;
+if (part == "bone") { linear_extrude(0.2) bone(spojka_v - 0.2, bl); translate([0, 0, 0.2 - e]) linear_extrude(sp_t - 0.2 + e) bone(spojka_v, bl); }

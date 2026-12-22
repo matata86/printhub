@@ -34,7 +34,7 @@ The **Boxes** tab draws Gridfinity boxes (42 mm grid, 7 mm height units, up to 6
 
 **Honeycomb** puts hexagonal holes into walls and dividers: pick the tool and click a wall or a divider, or switch on **Honeycomb everywhere**. Walls of filled compartments stay solid and a joined side has no wall.
 
-**Baseplates for a shelf**: switch to them at the top of the page, enter the width and depth of the shelf, choose the side the rest goes to and whether it becomes a solid edge or narrow cells (from 15 mm), and the fixing: just laid or taped, Ø3 countersunk screws (head up to 6 mm), or 6 × 2 magnets for a metal shelf. The add-on cuts the shelf into pieces that fit the plate and adds the connectors that hold them from below. Screws and magnets sit near the four corners of each piece; a piece one cell wide has none. Boxes for narrow cells are drawn with **Narrow right column** and **Narrow back row**; the shelf card offers a button with the exact measure. Boxes are not mirrored for a rest on the left or in front (the narrow column is always right, the row at the back).
+**Baseplates for a shelf**: switch to them at the top of the page, enter the width and depth of the shelf, choose the side the rest goes to (or half on each side, so the grid sits in the middle) and whether it becomes a solid edge or narrow cells (from 15 mm), and the fixing: just laid or taped, Ø3 countersunk screws (head up to 6 mm), or 6 × 2 magnets for a metal shelf. The add-on cuts the shelf into pieces that fit the plate and adds 30 mm connectors that hold them from below at every cell boundary. Print the pieces and the connectors with the same version. Screws and magnets sit near the four corners of each piece; a piece one cell wide has none. Boxes for narrow cells are drawn with **Narrow right column** and **Narrow back row**; the shelf card offers a button with the exact measure. Boxes are not mirrored for a rest on the left or in front (the narrow column is always right, the row at the back).
 
 The button in the corner of the preview enlarges it; in the large preview drag to rotate the box and zoom with the wheel or two fingers.
 
@@ -48,9 +48,11 @@ The button in the corner of the preview enlarges it; in the large preview drag t
 | CR2032, CR1632 | 25.8 mm | 3 units |
 | LR44 | 17.4 mm | 3 units |
 
-A box longer than 6 cells is made of two or more pieces: open the facing sides under **Join another box**. Clips and wedges are added to the print automatically. **Narrow right column** and **Narrow back row** make the last column or the back row 15 to 41.9 mm (39.5 mm by default) for a drawer or shelf whose size is not a multiple of 42 mm.
+A box longer than 6 cells is made of two or more pieces: open the facing sides under **Join another box**. Clips for the floor and two wedges (one in each corner, as long as the box is high) are added to the print automatically. **Narrow right column** and **Narrow back row** make the last column or the back row 15 to 41.9 mm (39.5 mm by default) for a drawer or shelf whose size is not a multiple of 42 mm.
 
-**Labels**: under **Labels**, type a text (24 characters at most) for an empty compartment at least 40 mm wide in a box of height 3 or more. In the front row the 36 × 12 mm card slides from above into the front wall; in other rows it slides from the back onto a ledge on the divider and is read from above. The cards are printed on a plate of their own in two colors (the text in the lip color).
+**Labels**: under **Labels**, type a text (24 characters at most) for an empty compartment at least 39 mm wide in a box of height 3 or more. The 36 × 12 mm card sits at the back of the compartment, so the back rows stay readable. **Lying**, it slides from the front onto a ledge and is read from above (drawer); **upright**, it slides from above into a pocket and is read from the front (shelf). The compartment needs a wall behind it; when that wall has a cut-out, the card moves below it. The cards are printed on a plate of their own in two colors (the text in the lip color).
+
+**Cut-out for your hand**: pick the **Cut-out** tool, set the depth (¼ to the floor) and the width, and click the front edge or a divider between rows. A second click with the same settings puts the wall back. The wall has to be at least 28 mm wide.
 
 ## Requirements
 

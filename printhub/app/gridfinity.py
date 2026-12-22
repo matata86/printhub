@@ -1,10 +1,11 @@
 """Gridfinity boxes: checks the box from the panel, runs OpenSCAD (WebAssembly in Node) and writes a multi-plate 3MF.
 
-A box is {nx, ny, height, narrow, narrow_y?, labels?: [[r, i, text], ...], scoop, lip, join: [left, right, front, back], rows: [[depth, [widths], [fillings]?], ...], open?: [[r, i, k], ...]}
+A box is {nx, ny, height, narrow, narrow_y?, labels?: [[r, i, text], ...], stand?, cuts?: [[r, i, k, depth %, width %], ...], scoop, lip, join: [left, right, front, back], rows: [[depth, [widths], [fillings]?], ...], open?: [[r, i, k], ...]}
 with rows front to back and depths and widths in grid cells; gridfinity.scad draws it. A filling is "" (none), a battery or the list of holes
 in a solid block: [[shape, x, y, width, length, depth, angle], ...] in mm, x and y of the center from the front left corner of the free area.
 A baseplate for a shelf is {width, depth, x: [mode, side], y: [mode, side], mount} (plate_layout, plate.scad).
-open = no divider between compartment i of row r and compartment k of the row behind it; a filling of merged compartments belongs to the front one.
+open = no divider between compartment i of row r and compartment k of the row behind it; a filling of merged compartments belongs to the front one,
+a label to the back one. cuts = hand openings in the divider at the same place, r = -1 (and i = 0) in the front wall. stand = label cards stand upright.
 """
 import asyncio
 import json
@@ -107,23 +108,30 @@ def _cell(v) -> float:
 
 
 def _labels(box: dict, d, wide: float, deep: float) -> list:
-    """[[row, compartment, text]] of the label cards; the pocket needs a compartment 40 mm wide with its divider in place."""
+    """[[row, compartment, text]] of the label cards at the back of an empty compartment at least 39 mm wide."""
     bad = GridError(tr("Invalid box."))
     if not (isinstance(d, list) and len(d) <= MAX_LABELS and all(
             isinstance(q, list) and len(q) == 3 and type(q[0]) is int and type(q[1]) is int and isinstance(q[2], str) for q in d)):
         raise bad
-    rows, out = box["rows"], {}
+    rows, out, links, join = box["rows"], {}, box.get("open", []), box["join"]
+    full = {(r, i) for r, row in enumerate(rows) if len(row) > 2 for i, f in enumerate(row[2]) if f != ""}
+    for r, i, k in links:  # sorted front to back
+        if (r, i) in full:
+            full.add((r + 1, k))
     for r, i, text in d:
         text = " ".join("".join(c for c in text if c.isprintable()).split())
         if not text or not 0 <= r < len(rows) or not 0 <= i < len(rows[r][1]):
             continue
         if len(text) > MAX_TEXT:
             raise GridError(tr("A label can have at most {n} characters.", n=MAX_TEXT))
-        width = (wide - 2.4 - 1.2 * (len(rows[r][1]) - 1)) * rows[r][1][i] / sum(rows[r][1])
+        while behind := next((o for o in links if o[:2] == [r, i]), None):  # merged compartments: at their back
+            r, i = r + 1, behind[2]
+        n = len(rows[r][1])
+        width = (wide - 2.4 - 1.2 * (n - 1)) * rows[r][1][i] / sum(rows[r][1]) - 5 * (join[0] and i == 0) - 5 * (join[1] and i == n - 1)
+        room = (7 * box["height"] - 6.75) * (1 - max([0, *(c[3] for c in box.get("cuts", []) if c[:2] == [r, i])]) / 100)  # below a hand opening
         depth = (deep - 2.4 - 1.2 * (len(rows) - 1)) * rows[r][0] / sum(x[0] for x in rows)
-        if (box["height"] < 3 or width < 39.5 or (r > 0 and depth < 20) or (r == 0 and box["join"][2])
-                or (len(rows[r]) > 2 and rows[r][2][i] != "") or any(o[0] == r - 1 and o[2] == i for o in box.get("open", []))):
-            raise GridError(tr("No room for the label “{text}”: it needs an empty compartment at least 40 mm wide, with a wall in front of it and height 3 or more.", text=text))
+        if room < 14 or width < 39 or depth < (14 if box.get("stand") else 24) or (r == len(rows) - 1 and join[3]) or (r, i) in full:
+            raise GridError(tr("No room for the label “{text}”: it needs an empty compartment at least 39 mm wide and height 3 or more, with a wall behind it that is not cut out too deep.", text=text))
         out[r, i] = text
     return [[r, i, text] for (r, i), text in sorted(out.items())]
 
@@ -176,9 +184,34 @@ def check(d) -> dict:
         box["open"] = joined
     if d.get("hex") and (holes := _hex(box, d["hex"])):
         box["hex"] = holes
+    if d.get("cuts") and (cuts := _cuts(box, d["cuts"], wide)):
+        box["cuts"] = cuts
+    if d.get("stand") is True:
+        box["stand"] = True
     if d.get("labels") and (labels := _labels(box, d["labels"], wide, deep)):
         box["labels"] = labels
     return box
+
+
+def _cuts(box: dict, d, wide: float) -> list:
+    """Hand openings [[r, i, k, depth %, width %]]; what has no wall any more or is too narrow is dropped."""
+    if not (isinstance(d, list) and len(d) <= 200 and all(isinstance(q, list) and len(q) == 5 and all(type(n) is int for n in q)
+                                                          and 10 <= q[3] <= 100 and 10 <= q[4] <= 100 for q in d)):
+        raise GridError(tr("Invalid box."))
+    rows, out = box["rows"], {}
+
+    def side(r, i):
+        v = rows[r][1]
+        k = (wide - 2.4 - 1.2 * (len(v) - 1)) / sum(v)
+        return k * sum(v[:i]) + 1.2 * i, k * sum(v[:i + 1]) + 1.2 * i
+    for r, i, k, depth, width in d:
+        if not (-1 <= r < len(rows) - 1 and 0 <= k < len(rows[r + 1][1]) and (i == 0 if r < 0 else 0 <= i < len(rows[r][1]))) or (
+                box["join"][2] if r < 0 else [r, i, k] in box.get("open", [])):
+            continue
+        (a, b), (c, e) = side(max(r, 0), k if r < 0 else i), side(r + 1, k)
+        if min(b, e) - max(a, c) >= 28:
+            out[r, i, k] = [r, i, k, depth, width]
+    return [out[q] for q in sorted(out)]
 
 
 def _hex(box: dict, d) -> dict | None:
@@ -218,7 +251,7 @@ def check_plate(d) -> dict:
         if type(d.get(key)) not in (int, float) or not SHELF_MIN <= d[key] <= SHELF_MAX:
             raise GridError(tr("The shelf has to be {lo} to {hi} mm.", lo=SHELF_MIN, hi=SHELF_MAX))
         plate[key] = round(float(d[key]), 1)
-    for key, sides in (("x", ("right", "left")), ("y", ("back", "front"))):
+    for key, sides in (("x", ("right", "left", "both")), ("y", ("back", "front", "both"))):
         v = d.get(key)
         if not (isinstance(v, list) and len(v) == 2 and v[0] in ("edge", "narrow") and v[1] in sides):
             raise bad
@@ -229,12 +262,13 @@ def check_plate(d) -> dict:
     return plate
 
 
-def _axis(length: float, mode: str, at_start: bool) -> list[dict]:
-    """One direction of the shelf cut into pieces: [{cells: [mm], edge: [before, after]}]."""
+def _axis(length: float, mode: str, side: str) -> list[dict]:
+    """One direction of the shelf cut into pieces: [{cells: [mm], edge: [before, after]}]; side "both" halves the rest."""
     n = int((length - .5) // 42)          # .5 mm of play in the shelf
-    rest = round(length - .5 - n * 42, 1)
+    both = side == "both"
+    rest = round((length - .5 - n * 42) / (2 if both else 1), 2)
     narrow = mode == "narrow" and rest >= 15
-    cells = [42] * n + ([rest] if narrow else [])
+    cells = [rest] * (narrow and both) + [42] * n + [rest] * narrow
     edge = 0 if narrow or rest < 2 else rest   # a strip under 2 mm would only curl
     for k in range(1, len(cells) + 1):
         base, extra = divmod(len(cells), k)
@@ -243,18 +277,18 @@ def _axis(length: float, mode: str, at_start: bool) -> list[dict]:
             size = base + (i < extra)
             groups.append(cells[at:at + size])
             at += size
-        if all(sum(g) + (edge if i == k - 1 else 0) <= PIECE for i, g in enumerate(groups)):
+        if all(sum(g) + (edge if i == k - 1 else 0) + (edge if both and i == 0 else 0) <= PIECE for i, g in enumerate(groups)):
             break
-    out = [{"cells": g, "edge": [0, edge if i == len(groups) - 1 else 0]} for i, g in enumerate(groups)]
-    if at_start:  # the same, mirrored
+    out = [{"cells": g, "edge": [edge if both and i == 0 else 0, edge if i == len(groups) - 1 else 0]} for i, g in enumerate(groups)]
+    if side in ("left", "front"):  # the same, mirrored
         out = [{"cells": p["cells"][::-1], "edge": p["edge"][::-1]} for p in out[::-1]]
     return out
 
 
 def plate_layout(plate: dict) -> dict:
     """{pieces: [{col, row, x, y, w, d, cols, rows, edge, pockets}], connectors, cells: [nx, ny], rest: [x, y]}; x, y from the front left corner."""
-    xs = _axis(plate["width"], plate["x"][0], plate["x"][1] == "left")
-    ys = _axis(plate["depth"], plate["y"][0], plate["y"][1] == "front")
+    xs = _axis(plate["width"], *plate["x"])
+    ys = _axis(plate["depth"], *plate["y"])
     pieces, connectors, y = [], 0, 0
     for j, py in enumerate(ys):
         x = 0
@@ -263,7 +297,7 @@ def plate_layout(plate: dict) -> dict:
             pieces.append({"col": i, "row": j, "x": round(x, 1), "y": round(y, 1), "w": round(w, 1), "d": round(d, 1),
                            "cols": px["cells"], "rows": py["cells"], "edge": px["edge"] + py["edge"],
                            "pockets": [int(i > 0), int(i < len(xs) - 1), int(j > 0), int(j < len(ys) - 1)]})
-            connectors += (len(py["cells"]) // 2 if i else 0) + (len(px["cells"]) // 2 if j else 0)
+            connectors += (len(py["cells"]) - 1 if i else 0) + (len(px["cells"]) - 1 if j else 0)
             x += w
         y += d
     whole = [sum(c == 42 for p in a for c in p["cells"]) for a in (xs, ys)]
@@ -381,7 +415,7 @@ class Library:
 
 def _defs(box: dict) -> dict:
     return {"nx": box["nx"], "ny": box["ny"], "height": box["height"], "narrow": box["narrow"], "narrow_y": box.get("narrow_y", False),
-            "labels": [q[:2] for q in box.get("labels", [])],
+            "labels": [q[:2] for q in box.get("labels", [])], "stand": box.get("stand", False), "cuts": box.get("cuts", []),
             "scoop": 8 if box["scoop"] else 0, "join": [int(x) for x in box["join"]], "rows": box["rows"], "open": box.get("open", []),
             "hex": [[int(v) for v in h["walls"]], h["x"], h["y"]] if (h := box.get("hex")) else []}
 
@@ -455,10 +489,7 @@ def joints(items: list) -> list[tuple]:
     for (height, cells, short), n in sides.items():
         pairs = -(-n // 2)
         clips += (2 * cells - (_cell(short) < 36)) * pairs
-        groove = 7 * height - 1 - 5.75
-        wedge = min(14, int(groove * 5) / 5 - .2)  # = wh in gridfinity.scad
-        kind = min(height, 3)  # from height 3 up the wedge is the same 14 mm part
-        wedges[kind] = wedges.get(kind, 0) + 2 * pairs * int(groove // wedge)
+        wedges[height] = wedges.get(height, 0) + 2 * pairs  # one in each corner, as long as the box is high
     return [("clip", 3, clips)] * bool(clips) + [("wedge", h, n) for h, n in wedges.items() if n]
 
 

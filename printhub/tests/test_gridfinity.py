@@ -60,13 +60,20 @@ class Check(unittest.TestCase):
         self.assertEqual(a["pieces"][-1]["edge"], [0, 0, 0, 21.5])
         self.assertLessEqual(max(max(q["w"], q["d"]) for q in a["pieces"]), g.PIECE)
         self.assertEqual(sum(q["d"] for q in a["pieces"][::4]), 399.5)
-        self.assertEqual(a["connectors"], 3 * (2 + 2) + 4 * 2)
+        self.assertEqual(a["connectors"], 3 * (4 + 3) + 3 * 4 + 3)  # every cell boundary of a seam
         front = g.plate_layout({**p, "y": ["narrow", "front"]})
         self.assertEqual(front["pieces"][0]["rows"][0], 21.5)
         self.assertEqual(front["rest"], [1.5, 0])
         self.assertEqual(g.plate_layout({**p, "width": 100, "x": ["narrow", "left"]})["pieces"][0]["cols"], [15.5, 42, 42])
         self.assertEqual(g.plate_layout({**p, "width": 96, "x": ["narrow", "left"]})["pieces"][0]["edge"][:2], [11.5, 0])
         self.assertEqual(sum(n for defs, n in g.plate_parts(p) if not defs.get("part")), 8)
+        both = g.plate_layout({**p, "x": ["edge", "both"], "y": ["narrow", "both"]})  # the rest halved on both sides
+        self.assertEqual([both["pieces"][0]["edge"][0], both["pieces"][3]["edge"][1]], [0, 0])  # 0.75 mm, under 2: no strip
+        self.assertEqual([both["pieces"][0]["rows"][0], both["pieces"][-1]["rows"][-1]], [42, 42])  # 10.75 < 15: an edge
+        self.assertEqual([both["pieces"][0]["edge"][2], both["pieces"][-1]["edge"][3]], [10.75, 10.75])
+        wide = g.plate_layout({**p, "depth": 410, "y": ["narrow", "both"]})["pieces"]
+        self.assertEqual([wide[0]["rows"][0], wide[-1]["rows"][-1]], [15.75, 15.75])
+        self.assertLessEqual(max(q["d"] for q in wide), g.PIECE)
         spec = g.check_print({"plate": d, "filaments": [{"type": "PETG", "color": "#000000"}]})
         self.assertEqual((spec["boxes"], g.title(spec)), ([], "Gridfinity 800x400"))
         for bad in ({"width": 10}, {"x": ["edge", "back"]}, {"mount": "glue"}, {"depth": "400"}):
@@ -86,13 +93,28 @@ class Check(unittest.TestCase):
         box = g.check({**one, "labels": [[1, 0, "  běh \n x "], [0, 0, "a"], [0, 0, "b"], [5, 0, "gone"]]})
         self.assertEqual(box["labels"], [[0, 0, "b"], [1, 0, "běh x"]])
         self.assertEqual(g.check(box), box)
-        for bad in ({"labels": [[0, 0, "x" * 25]]}, {"labels": [[0, 0, "x"]], "height": 2}, {"labels": [[0, 0, "x"]], "join": [False, False, True, False]},
-                    {"labels": [[1, 0, "x"]], "open": [[0, 0, 0]]}, {"labels": [[0, 0, "x"]], "rows": [[1, [1, 1, 1]]]}, {"labels": "x"}):
+        for bad in ({"labels": [[0, 0, "x" * 25]]}, {"labels": [[0, 0, "x"]], "height": 2}, {"labels": [[1, 0, "x"]], "join": [False, False, False, True]},
+                    {"labels": [[0, 0, "x"]], "cuts": [[0, 0, 0, 50, 75]]}, {"labels": [[0, 0, "x"]], "open": [[0, 0, 0]], "rows": [[1, [1], ["AA"]], [1, [1]]]}, {"labels": [[0, 0, "x"]], "rows": [[1, [1, 1, 1]]]}, {"labels": "x"}):
             with self.assertRaises(g.GridError):
                 g.check({**one, **bad})
+        self.assertEqual(g.check({**one, "join": [False, False, True, False], "labels": [[0, 0, "x"]], "open": [[0, 0, 0]]})["labels"], [[1, 0, "x"]])  # goes to the back
+        self.assertIs(g.check({**one, "labels": [[0, 0, "x"]], "stand": True})["stand"], True)
         spec = g.check_print({"boxes": [{**one, "lip": False, "labels": [[0, 0, "a"]], "count": 1}], "filaments": [{"type": "PETG", "color": "#000000"}, {"type": "PETG", "color": "#FFFFFF"}]})
         self.assertEqual(len(spec["filaments"]), 2)
         self.assertEqual(g.joints([{"box": g.check({**OK, "nx": 2, "narrow": 20, "join": [False, False, True, False]}), "count": 1}])[0], ("clip", 3, 3))
+
+    def test_cuts(self):
+        one = {**OK, "nx": 2, "ny": 2, "height": 6, "rows": [[1, [1, 1]], [1, [1]]]}
+        cuts = [[0, 1, 0, 25, 100], [-1, 0, 0, 100, 75], [-1, 0, 5, 50, 50], [1, 0, 0, 50, 50]]
+        box = g.check({**one, "cuts": cuts})
+        self.assertEqual(box["cuts"], [[-1, 0, 0, 100, 75], [0, 1, 0, 25, 100]])
+        self.assertEqual(g.check(box), box)
+        self.assertEqual(g.check({**one, "cuts": cuts, "join": [False, False, True, False]})["cuts"], [[0, 1, 0, 25, 100]])
+        self.assertNotIn("cuts", g.check({**one, "cuts": cuts[:1], "open": [[0, 1, 0]]}))
+        self.assertNotIn("cuts", g.check({**one, "cuts": cuts[1:2], "rows": [[1, [1, 1, 1]], [1, [1]]]}))  # too narrow
+        for bad in ("x", [[0, 0, 0, 50]], [[0, 0, 0, 5, 50]], [[0, 0, 0, 50, 101]], [[0, 0, 0, 50.5, 50]], [[0, 0, 0, True, 50]]):
+            with self.assertRaises(g.GridError, msg=str(bad)):
+                g.check({**one, "cuts": bad})
 
     def test_height(self):
         for n in (2, 4, 33):  # 2 and 4 are in boxes saved before the panel offered steps of 3
@@ -262,6 +284,25 @@ class Model(unittest.IsolatedAsyncioTestCase):
             v = ((bx - ax) * (y - ay) - (x - ax) * (by - ay)) / det
             n += u >= 0 and v >= 0 and u + v <= 1 and az + u * (bz - az) + v * (cz - az) > z
         return n % 2 == 1
+
+    async def test_cuts_labels_wedge(self):
+        box = g.check({**OK, "nx": 2, "ny": 2, "height": 6, "rows": [[1, [1]], [1, [1]]], "cuts": [[-1, 0, 0, 100, 75], [0, 0, 0, 50, 75]], "labels": [[0, 0, "a"], [1, 0, "b"]]})
+        for stand in (False, True):
+            vs, tris = g.parse_off((await g._openscad({**g._defs({**box, "stand": stand}), "part": "body"}))[0])
+            for x, y, z, want in ((.1, -41.2, 12, False), (.1, -41.2, 5, True), (-38.1, -41.2, 12, True),   # front wall, down to the floor
+                                  (.1, .03, 25, False), (.1, .03, 18, True), (-38.1, .03, 25, True),         # divider, half
+                                  (.1, 41.2, 25, True)):
+                self.assertEqual(self.solid_at(tris, vs, x, y, z), want, (stand, x, y, z))
+            edges = {}
+            for t in tris:
+                for a, b in ((t[0], t[1]), (t[1], t[2]), (t[2], t[0])):
+                    edges[a, b] = edges.get((a, b), 0) + 1
+            self.assertTrue(all(edges.get((b, a)) == n for (a, b), n in edges.items()))  # watertight
+        for height, long in ((3, 14), (12, 77), (33, 224)):  # one wedge as long as the groove, lying on the plate
+            vs = g.parse_off((await g._openscad({"height": height, "part": "wedge"}))[0])[0]
+            size = sorted(max(v[k] for v in vs) - min(v[k] for v in vs) for k in range(3))
+            self.assertAlmostEqual(size[2], long, 3)
+            self.assertAlmostEqual(max(v[2] for v in vs) - min(v[2] for v in vs), 7, 3)
 
     async def test_open_and_holes(self):
         box = g.check({**OK, "nx": 2, "ny": 2, "rows": [[1, [1, 1]], [1, [1, 1]]], "open": [[0, 0, 0]]})
