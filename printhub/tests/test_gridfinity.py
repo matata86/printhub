@@ -306,7 +306,7 @@ class Model(unittest.IsolatedAsyncioTestCase):
             vs = g.parse_off((await g._openscad({"height": height, "part": "wedge"}))[0])[0]
             size = sorted(max(v[k] for v in vs) - min(v[k] for v in vs) for k in range(3))
             self.assertAlmostEqual(size[2], long, 3)
-            self.assertAlmostEqual(max(v[2] for v in vs) - min(v[2] for v in vs), 7, 3)
+            self.assertAlmostEqual(max(v[2] for v in vs) - min(v[2] for v in vs), 6.7, 3)  # 2 * (3.5 - jw)
 
     async def test_open_and_holes(self):
         box = g.check({**OK, "nx": 2, "ny": 2, "rows": [[1, [1, 1]], [1, [1, 1]]], "open": [[0, 0, 0]]})

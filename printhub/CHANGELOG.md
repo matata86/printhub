@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.13.2
+- Gridfinity: wedges of joined boxes are 0.15 mm thinner per side and tapered at one end. The old ones did not go in (test print); boxes already printed take the new wedges.
+- Baseplates: the connectors are 30 mm long and their lobes 0.2 mm wider across per side, so they grip in the pockets (test print). Plates already printed take the new connectors.
+
 ## 0.13.1
 - Gridfinity: the parts are placed in the middle of the build plate instead of its front left corner.
 

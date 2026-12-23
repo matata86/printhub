@@ -19,6 +19,7 @@ narrow_column = 39.5;
 join = [0, 0, 0, 0];   // sides to join to another box [left, right, front, back]: no wall there, clips in the floor + wedges in the corners
 jc = 0.05;             // joint clearance per side (calibration knob: loose = less, cannot be pushed in = more)
 jl = 0.1;              // the same for wedges longer than 40 mm, they rub along their whole length
+jw = 0.15;             // the wedge is that much thinner per side than its groove (test print 2026-12-23: 0.2 per side in total fits a 14 mm wedge)
 bc = 0.6;              // how much larger than the battery its hole is (calibration knob)
 part = "";             // "body" / "lip" = below / above the stacking plane (lip in another color), "clip" / "wedge" = joint parts, "cells" = the batteries (for checks)
 preview = [];          // [body color, lip color]: colored box with batteries
@@ -76,6 +77,7 @@ function axes_x(r) = [for (i = [1:1:len(rows[r][1])-1]) px(r, i) - tp/2];
 wo = 4.6; wl = 3.5;
 wh = floor((zp - zf)*5)/5 - 0.2;   // one piece per corner
 module bowtie(o) polygon([[0, .9+o], [wl+o, 1.8+o], [wl+o, -1.8-o], [0, -.9-o], [-wl-o, -1.8-o], [-wl-o, 1.8+o]]);
+module wedge() difference() { bowtie(-jw); for (a = [-1, 1], b = [-1, 1]) translate([a*(wl - jw), b*(1.8 - jw)]) rotate(45) square(.6, center = true); }   // profile of the wedge part
 // clip: 1 mm plate in the floor plane, legs go down into the feet of the boxes
 cw = 8;
 module clip(o, od) {
@@ -311,5 +313,8 @@ else if (part == "body") body();
 else if (part == "lip") rim();
 else if (part == "cells") all_cells();
 else if (part == "clip") translate([0, 0, zf]) rotate([180, 0, 0]) clip(0, 0);   // plate down on the bed
-else if (part == "wedge") rotate([0, 90, 0]) linear_extrude(wh) difference() { bowtie(0); for (a = [-1, 1], b = [-1, 1]) translate([a*wl, b*1.8]) rotate(45) square(.6, center = true); }   // lying, edges broken against the elephant foot
+else if (part == "wedge") rotate([0, 90, 0]) {   // lying, edges broken against the elephant foot, the tapered end goes in first
+    linear_extrude(wh - 2.5) wedge();
+    translate([0, 0, wh - 2.5 - eps]) linear_extrude(2.5 + eps, scale = 0.8) wedge();
+}
 else box();
