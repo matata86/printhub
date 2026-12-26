@@ -15,9 +15,9 @@ The browser (or the Home Assistant app) caches the card file. Reload the page wi
 
 The browser camera needs a page opened over **HTTPS**. Use the Home Assistant app (its own scanner), open Home Assistant over HTTPS, or type the code into the **Barcode** field (a USB reader works too). See [Barcodes and labels](barcodes.md).
 
-## Why did restarting Home Assistant during a print lose grams?
+## Will restarting Home Assistant during a print lose grams?
 
-An unfinished print is not stored. The per-slot weights from ha-bambulab still work, but the fallback by progress is lost for that print. Avoid restarting during a print.
+No, since version 0.20.3 the unfinished print is stored and the deduction goes on after the restart. The printer must still show the same job, though: when it is switched off or starts another job while Home Assistant is down, the first print is not deducted. Correct the stock by hand then.
 
 ## A different shade of the same colour became a new item
 

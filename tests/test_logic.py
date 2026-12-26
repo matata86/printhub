@@ -313,6 +313,35 @@ def test_previous_job_grams_are_not_deducted():
     assert t.update("finish", 100, 100.0, {}, slots()) == {GREY: 100.0}
 
 
+
+def test_job_survives_restart():
+    import json
+
+    w = {"AMS 1 Tray 1": 100.0}
+    slots = lambda n=0: {"AMS 1 Tray 1": (GREY, n == 1), "AMS 1 Tray 2": (BLACK, n == 2)}
+    results = []
+    for restart in (False, True):
+        t = JobTracker()
+        assert t.dump() is None
+        t.update("running", 10, 100.0, w, slots(1))
+        t.update("running", 60, 100.0, w, slots(2))  # auto refill: slot 1 ran out
+        if restart:
+            saved = json.loads(json.dumps(t.dump()))
+            t = JobTracker()
+            t.update("unavailable", None, None, {}, {})
+            t.restore(saved)
+        results.append(t.update("finish", 100, 100.0, w, slots(), {GREY: 30.0}))
+    assert results[0] == results[1] == {GREY: 30.0, BLACK: 70.0}
+    # an item merged during the print is deducted from its target
+    t = JobTracker()
+    t.update("running", 0, 100.0, {}, slots(1))
+    t.update("running", 60, 100.0, {}, slots(1))
+    saved = json.loads(json.dumps(t.dump()))
+    t = JobTracker()
+    t.restore(saved, {GREY: BLACK})
+    assert t.update("finish", 100, 100.0, {}, {}) == {BLACK: 100.0}
+
+
 def test_recolor_slots():
     slots = {
         "s1": {"filament_id": "P1", "color": "#DCDCDCFF", "active": True},

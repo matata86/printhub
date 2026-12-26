@@ -176,6 +176,8 @@ def item_facets(key: str, meta: dict, language: str = "en", brands: dict | None 
 class JobTracker:
     """Follows one print job and returns grams used per stock item when it ends."""
 
+    KEEP = ("weights", "total", "slot_items", "shares", "progress", "last_item", "slot", "backups")
+
     def __init__(self) -> None:
         self.idle: tuple[dict[str, float], float] = ({}, 0.0)  # grams last seen outside a job
         self.unweighed = False  # the job that just ended never got its grams
@@ -192,6 +194,25 @@ class JobTracker:
         self.slot: str | None = None  # slot active right now
         self.backups: dict[str, list[str]] = {}  # planned slot -> slots that took over when it ran out
         self.stale: tuple[dict[str, float], float] | None = None  # the previous job's grams, still on the sensor at the start
+
+    def dump(self) -> dict | None:
+        """The running job as JSON data, to survive a restart; None outside a job."""
+        return {key: getattr(self, key) for key in self.KEEP} if self.active else None
+
+    def restore(self, data: dict, aliases: dict[str, str] | None = None) -> None:
+        """Go on with a job from dump(); items merged since then (aliases) count as their target."""
+        self.reset()
+        self.active = True
+        for key in self.KEEP:
+            if key in data:
+                setattr(self, key, data[key])
+        aliases = aliases or {}
+        shares, self.shares = self.shares, {}
+        for item, points in shares.items():
+            target = aliases.get(item, item)
+            self.shares[target] = self.shares.get(target, 0.0) + points
+        self.slot_items = {slot: aliases.get(item, item) for slot, item in self.slot_items.items()}
+        self.last_item = aliases.get(self.last_item, self.last_item)
 
     def update(
         self,

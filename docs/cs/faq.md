@@ -15,9 +15,9 @@ Prohlížeč (nebo aplikace Home Assistant) drží soubor karty v cache. Načti 
 
 Kamera v prohlížeči potřebuje stránku otevřenou přes **HTTPS**. Použij aplikaci Home Assistant (má vlastní skener), otevři Home Assistant přes HTTPS, nebo zadej kód do pole **Čárový kód** (funguje i USB čtečka). Viz [Čárové kódy a štítky](barcodes.md).
 
-## Proč restart Home Assistantu během tisku ztratil gramy?
+## Ztratí restart Home Assistantu během tisku gramy?
 
-Rozpracovaný tisk se neukládá. Hmotnosti po slotech z ha-bambulab fungují dál, ale záloha podle průběhu se pro ten tisk ztratí. Během tisku Home Assistant radši nerestartuj.
+Ne, od verze 0.20.3 se rozpracovaný tisk ukládá a odečet po restartu pokračuje. Tiskárna ale musí pořád ukazovat stejnou úlohu: když ji během výpadku Home Assistantu vypneš nebo na ní začne jiný tisk, ten první se neodečte. Sklad pak oprav ručně.
 
 ## Jiný odstín stejné barvy je nová položka
 

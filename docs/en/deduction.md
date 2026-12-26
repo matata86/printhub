@@ -54,4 +54,4 @@ The stock is a number you can overwrite at any time: in the filament dialog, wit
 
 ## Limits
 
-An unfinished print is not stored: restarting Home Assistant during a print loses the progress fallback (the per-slot weights from ha-bambulab still work).
+An unfinished print is stored on every filament change and every 10 % of the progress. After a restart of Home Assistant the integration goes on with it when the printer still shows the same job, also when the print ended meanwhile. When another job started during the outage, the first one is not deducted.

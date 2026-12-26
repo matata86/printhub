@@ -54,4 +54,4 @@ Stav skladu je číslo, které můžeš kdykoli přepsat: v dialogu filamentu, e
 
 ## Omezení
 
-Rozpracovaný tisk se neukládá: restart Home Assistantu během tisku ztratí zálohu podle průběhu (rozpad po slotech z ha-bambulab funguje dál).
+Rozpracovaný tisk se ukládá při každé změně filamentu a po každých 10 % průběhu. Po restartu Home Assistantu na něj integrace naváže, pokud tiskárna pořád ukazuje stejnou úlohu, i když tisk mezitím skončil. Když během výpadku začala jiná úloha, ta první se neodečte.

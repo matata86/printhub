@@ -54,4 +54,4 @@ Der Bestand ist eine Zahl, die du jederzeit überschreiben kannst: im Filament-D
 
 ## Grenzen
 
-Ein unfertiger Druck wird nicht gespeichert: Ein Neustart von Home Assistant während eines Drucks verliert den Rückfall nach Fortschritt (die Gewichte pro Slot aus ha-bambulab funktionieren weiterhin).
+Ein unfertiger Druck wird bei jedem Filamentwechsel und alle 10 % des Fortschritts gespeichert. Nach einem Neustart von Home Assistant macht die Integration damit weiter, wenn der Drucker noch denselben Auftrag zeigt, auch wenn der Druck inzwischen beendet ist. Hat während des Ausfalls ein anderer Auftrag begonnen, wird der erste nicht abgezogen.

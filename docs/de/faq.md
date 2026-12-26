@@ -15,9 +15,9 @@ Der Browser (oder die Home-Assistant-App) speichert die Kartendatei zwischen. La
 
 Die Browser-Kamera braucht eine über **HTTPS** geöffnete Seite. Nutze die Home-Assistant-App (mit eigenem Scanner), öffne Home Assistant über HTTPS oder tippe den Code in das Feld **Barcode** (ein USB-Leser funktioniert ebenfalls). Siehe [Barcodes und Etiketten](barcodes.md).
 
-## Warum gingen beim Neustart von Home Assistant während eines Drucks Gramm verloren?
+## Gehen beim Neustart von Home Assistant während eines Drucks Gramm verloren?
 
-Ein unfertiger Druck wird nicht gespeichert. Die Gewichte pro Slot aus ha-bambulab funktionieren weiterhin, aber der Rückfall nach Fortschritt geht für diesen Druck verloren. Vermeide einen Neustart während eines Drucks.
+Nein, seit Version 0.20.3 wird der unfertige Druck gespeichert und der Abzug läuft nach dem Neustart weiter. Der Drucker muss aber noch denselben Auftrag zeigen: Wird er während des Ausfalls von Home Assistant ausgeschaltet oder beginnt ein anderer Druck, wird der erste nicht abgezogen. Korrigiere den Bestand dann von Hand.
 
 ## Ein anderer Farbton derselben Farbe wurde zu einem neuen Eintrag
 

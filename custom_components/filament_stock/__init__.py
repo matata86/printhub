@@ -21,6 +21,7 @@ from homeassistant.helpers.storage import Store
 from .const import CONF_LOW, CONF_PRINTER, CONF_SPOOL, CONF_WASTE, DEFAULTS, DOMAIN, SLOT_TTL, SOURCE_PLATFORM
 from .logic import (
     FACTS,
+    NO_INFO,
     JobTracker,
     filament_settings,
     is_custom,
@@ -83,6 +84,9 @@ class Stock:
         self.aliases: dict[str, str] = {}  # merged item key -> the item that holds its grams and barcodes
         self.profiles: dict[str, dict] = {}  # profile id -> ha-bambulab filament data
         self.tracker = JobTracker()
+        self._job_name: str | None = None  # last known name of the job
+        self._saved_job: dict | None = None  # job stored before a restart, waits for the job name to be known
+        self._job_mark: tuple | None = None  # what the stored job was saved at
         self.signal_new = f"{DOMAIN}_new_{entry.entry_id}"
         self.signal_update = f"{DOMAIN}_update_{entry.entry_id}"
         self._store: Store = Store(hass, 1, f"{DOMAIN}.{entry.entry_id}")
@@ -129,6 +133,7 @@ class Stock:
         self.meta = data.get("meta", {})
         self.brands = data.get("brands", {})
         self.aliases = data.get("aliases", {})
+        self._saved_job = data.get("job")
 
     async def async_sync_profiles(self, _now=None) -> dict | None:
         """Read the profile list from ha-bambulab again and apply new names and items."""
@@ -349,6 +354,7 @@ class Stock:
                 for k, v in weight.attributes.items()
                 if k.startswith(("AMS", "External")) and isinstance(v, (int, float))
             }
+        self._restore_job()
         factor = 1 + self.option(CONF_WASTE) / 100
         usage = self.tracker.update(
             status.state if status else None,
@@ -359,6 +365,10 @@ class Stock:
             # Grams a spool that runs out can still give to the model; the waste comes from it too.
             {key: grams / factor for key, grams in self.items.items()},
         )
+        mark = (self.tracker.active, self.tracker.slot, bool(self.tracker.weights), int(self.tracker.progress) // 10)
+        if mark != self._job_mark:
+            self._job_mark = mark
+            self._save()
         if not self.tracker.active:
             self._checked = False
             self._stale = None
@@ -377,6 +387,17 @@ class Stock:
                 self.set(key, self.items.get(key, 0.0) - grams * factor)
         elif usage is not None and self.tracker.unweighed:
             self.warn_unweighed()
+
+    @callback
+    def _restore_job(self) -> None:
+        """Go on with the job stored before a restart, when the printer still shows the same one."""
+        state = self.hass.states.get(self.watch_entities.get("job", ""))
+        if state is None or state.state in NO_INFO:
+            return
+        self._job_name = state.state
+        saved, self._saved_job = self._saved_job, None
+        if saved and saved.get("name") == self._job_name:
+            self.tracker.restore(saved, self.aliases)
 
     @callback
     def warn_unweighed(self) -> None:
@@ -513,7 +534,15 @@ class Stock:
         self._store.async_delay_save(self._data, 5)
 
     def _data(self) -> dict:
-        return {"schema": SCHEMA, "items": self.items, "meta": self.meta, "brands": self.brands, "aliases": self.aliases}
+        job = self.tracker.dump()
+        return {
+            "schema": SCHEMA,
+            "items": self.items,
+            "meta": self.meta,
+            "brands": self.brands,
+            "aliases": self.aliases,
+            "job": self._saved_job or (job and {"name": self._job_name, **job}),
+        }
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:

@@ -148,6 +148,7 @@ The menu also has **Rename filament** (only the name shown in Home Assistant, em
 - Fallback (a print without a cloud job, for example from the display): the total weight is split by how much of the progress each slot was active.
 - `finish` deducts 100 %; any other end (`failed`, `idle`) deducts the share reached by the progress.
 - The extra for waste is added to the deduction.
+- An unfinished print is stored, so a restart of Home Assistant during a print, or over its end, does not lose the deduction.
 - At print start the job is compared with the spools in the AMS (the opened spool is assumed to be the loaded one); when a filament falls short, a notification and the event `filament_stock_shortage` (for a phone push via an automation).
 
 Details: [How deduction works](https://matata86.github.io/printhub/deduction/).
@@ -155,7 +156,6 @@ Details: [How deduction works](https://matata86.github.io/printhub/deduction/).
 ## Known limitations
 
 - The grams in a slot are a guess: the stock does not know which spool is loaded. It assumes the opened spool (stock modulo the spool weight) is in the AMS.
-- An unfinished print is not stored: restarting Home Assistant during a print loses the progress fallback (the per-slot weights still work).
 - A built-in profile is split by the exact hex colour: a different shade in a slot is a new item.
 - Own profiles saved with **Save as** share the id of the built-in profile, are not listed by ha-bambulab and are not recognised in a slot.
 - Two shades with the same nearest basic colour get the same name and differ only by the colour dot.
